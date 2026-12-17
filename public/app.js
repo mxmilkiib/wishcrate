@@ -60,7 +60,10 @@ placement.onchange=event=>{
 }
 function updateScrollControls() {
   if (appearance.folded) $('#queue').classList.toggle('pinned',$('.layout').getBoundingClientRect().top<=0)
-  $('#scroll-controls').hidden=scrollY<=1 || scrollY+innerHeight>=document.documentElement.scrollHeight-1
+  const atTop=scrollY<=1,atBottom=scrollY+innerHeight>=document.documentElement.scrollHeight-1
+  $('#to-top').hidden=atTop
+  $('#to-bottom').hidden=atBottom
+  $('#scroll-controls').hidden=atTop&&atBottom
 }
 window.addEventListener('scroll',updateScrollControls,{passive:true})
 window.addEventListener('resize',updateScrollControls)
