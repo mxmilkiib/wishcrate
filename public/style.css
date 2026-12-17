@@ -114,6 +114,13 @@ img {width:54px;height:54px;flex:none;border-radius:4px;background:#efede7;objec
 .preview svg {width:32px;height:32px;filter:drop-shadow(0 1px 3px #0007)}
 .cover:hover .preview,.preview:focus-visible {opacity:1}
 .preview:hover {color:var(--accent)}
+.now-playing .cover {outline:2px solid var(--accent);outline-offset:1px;border-radius:3px}
+.now-playing .preview {opacity:1;color:var(--accent)}
+.now-playing .preview svg {animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse {
+  0%,100% {transform:scale(1)}
+  50% {transform:scale(1.18)}
+}
 #player {
   position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:4;
   display:flex;align-items:center;gap:10px;width:min(720px,calc(100% - 16px));

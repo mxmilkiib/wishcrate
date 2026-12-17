@@ -260,6 +260,10 @@ function release(i) {
     <div class="meta"><a title="${esc(i.title)}" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a><span>${esc(i.artist)}</span></div>`
 }
 let playing
+function markPlaying() {
+  for (const el of document.querySelectorAll('.now-playing')) el.classList.remove('now-playing')
+  if (playing) for (const el of document.querySelectorAll(`[data-id="${playing}"]`)) el.classList.add('now-playing')
+}
 function preview(item) {
   playing=item.id
   const type=item.id[0]==='t'?'track':'album'
@@ -269,6 +273,7 @@ function preview(item) {
   $('#player-title').href=item.url
   $('#player').hidden=false
   document.body.classList.add('playing')
+  markPlaying()
   updateScrollControls()
 }
 function closePlayer() {
@@ -276,6 +281,7 @@ function closePlayer() {
   $('#player').hidden=true
   $('#player iframe').src='about:blank'
   document.body.classList.remove('playing')
+  markPlaying()
   updateScrollControls()
 }
 $('#player-close').onclick=closePlayer
@@ -395,7 +401,7 @@ function render() {
   $('#count').textContent=items.length
   $('#results').textContent=`Showing ${rows.length} of ${items.length} releases`
   $('tbody').innerHTML=rows.map(i=>{
-    const states=[queue.includes(i.id)?'queued':'',skipped.has(i.id)?'skipped':'']
+    const states=[queue.includes(i.id)?'queued':'',skipped.has(i.id)?'skipped':'',playing===i.id?'now-playing':'']
     return `<tr draggable="true" data-id="${i.id}" class="${states.join(' ').trim()}">${cells(i)}</tr>`
   }).join('')
   $('#empty').hidden=!!rows.length
@@ -418,7 +424,7 @@ function renderQueue() {
       const shown=converted(i)
       totals.set(shown.currency,(totals.get(shown.currency)||0)+shown.price)
     }
-    return `<div class="entry" tabindex="0" draggable="true" data-id="${i.id}">
+    return `<div class="entry${playing===i.id?' now-playing':''}" tabindex="0" draggable="true" data-id="${i.id}">
       ${icon('grip')}<b>${n+1}</b>${release(i)}<span class="price">${price(i)}</span>
       <div class="moves">${n?button('up','Move up'):''}${n<queue.length-1?button('down','Move down'):''}</div>
       ${button('x','Remove from Buy next','toggle')}</div>`
