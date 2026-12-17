@@ -332,6 +332,11 @@ function money(value,code) {
   if (!formatters.has(code)) formatters.set(code,new Intl.NumberFormat('en-US',{style:'currency',currency:code}))
   return formatters.get(code).format(value)
 }
+function currencySymbol(code) {
+  if (!/^[A-Z]{3}$/.test(code||'')) return '¤'
+  if (!formatters.has(code)) formatters.set(code,new Intl.NumberFormat('en-US',{style:'currency',currency:code}))
+  return formatters.get(code).formatToParts(1).find(p=>p.type==='currency')?.value||'¤'
+}
 function price(i) {
   if (!i.tags && i.url && !i.failed) return '...'
   if (i.price==null) return '-'
@@ -357,7 +362,7 @@ function cells(i) {
     <td><div class="tags">${tagList(i.tags)}</div></td>
     <td class="price">${price(i)}</td>
     <td><div class="actions">
-    ${i.buy&&i.url?`<a class="buy" href="${esc(i.url)}" target="_blank" rel="noopener">Buy ${icon('external')}</a>`:'<small>Unavailable</small>'}
+    ${i.buy&&i.url?`<a class="buy" href="${esc(i.url)}" target="_blank" rel="noopener" title="Buy on Bandcamp" aria-label="Buy on Bandcamp">${currencySymbol(i.currency)}</a>`:'<small>Unavailable</small>'}
     ${skipped.has(i.id)?button('show','Unskip release','skip'):button('skip','Skip release')}
     ${added?`<button class="ordernum" data-action="toggle" title="Position ${queue.indexOf(i.id)+1} in Buy next - press to remove" aria-label="Remove from Buy next">${queue.indexOf(i.id)+1}</button>`:button('plus','Add to Buy next','toggle')}</div></td>`
 }

@@ -99,9 +99,9 @@ th:nth-child(2) {width:33%}
   .wide .layout {grid-template-columns:minmax(0,1fr) 330px}
   .wide .banner {background-size:42% auto}
 }
-th:nth-child(3) {width:72px}
+th:nth-child(3) {width:64px}
 td.price {padding-right:6px}
-th:last-child {width:164px;text-align:center;padding-right:10px}
+th:last-child {width:128px;text-align:center;padding-right:10px}
 td,th {padding:0}
 td {height:84px;border-top:1px solid #eae9e4;padding:11px 0}
 tr:hover {background:#fdfbf7}
@@ -160,8 +160,7 @@ body.playing #scroll-controls {bottom:72px}
 .actions button {color:#777871}
 .actions button:hover,.buy:hover,.entry button:hover {color:#bc441a;background:var(--soft)}
 .buy,.actions button:last-child {border:1px solid #dcddd6;font-weight:700;color:var(--ink)}
-.buy {width:65px;font-size:13px;gap:4px}
-.buy svg {width:15px;stroke-width:2.2}
+.buy {width:auto;min-width:33px;padding:0 5px;font-size:13px}
 .actions [title="Remove from Buy next"]:last-child {background:var(--soft);color:#e7551d;border-color:#ffcfb9}
 tbody tr.queued {background:var(--soft);box-shadow:inset 4px 0 var(--accent)}
 tbody tr.skipped {background:#efefec}
