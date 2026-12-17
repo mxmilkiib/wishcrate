@@ -1,0 +1,128 @@
+import json
+import re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+import requests
+from bs4 import BeautifulSoup
+
+
+ROOT = Path(__file__).parent / "public"
+FILES = {"/": "text/html", "/app.js": "text/javascript", "/style.css": "text/css",
+         "/crate.svg": "image/svg+xml"}
+BASE = "https://bandcamp.com"
+RELEASE = re.compile(r"https://[a-z0-9-]+\.bandcamp\.com/(album|track)/[\w-]+")
+
+
+def page(url):
+    response = requests.get(url, timeout=15)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.content, "html.parser")
+    if soup.title and "client challenge" in soup.title.get_text().lower():
+        raise requests.RequestException("Bandcamp requires browser verification.")
+    return soup
+
+
+def release(item):
+    hints = item.get("url_hints") or {}
+    url = item.get("item_url") or ""
+    if hints.get("subdomain") and hints.get("slug"):
+        url = f"https://{hints['subdomain']}.bandcamp.com/{item['item_type']}/{hints['slug']}"
+    return dict(id=f"{item['item_type'][0]}{item['item_id']}", title=item["item_title"],
+                artist=item["band_name"], art=item.get("item_art_id"),
+                url=url if RELEASE.fullmatch(url) else "", buy=item.get("is_purchasable", True))
+
+
+def wishlist(name):
+    if not re.fullmatch(r"[a-z0-9_-]{1,80}", name):
+        raise ValueError("Enter a Bandcamp username, not a URL.")
+    data = page(f"{BASE}/{name}/wishlist").select_one("#pagedata[data-blob]")
+    if not data:
+        raise ValueError("No public fan profile found. Check the username.")
+    profile = json.loads(data["data-blob"])
+    wish = profile["wishlist_data"]
+    if wish.get("hidden"):
+        raise ValueError("This wishlist is private.")
+    cache = profile["item_cache"]["wishlist"]
+    items = [release(cache[key]) for key in wish["sequence"]]
+    fan = profile["fan_data"]
+    return dict(items=items, fan=fan["fan_id"], avatar=(fan.get("photo") or {}).get("image_id"),
+                total=wish["item_count"],
+                next=wish["last_token"] if len(items) < wish["item_count"] else None)
+
+
+def more(fan, token):
+    response = requests.post(f"{BASE}/api/fancollection/1/wishlist_items", timeout=20,
+                             json=dict(fan_id=int(fan), older_than_token=token, count=100))
+    response.raise_for_status()
+    data = response.json()
+    return dict(items=[release(item) for item in data["items"]],
+                next=data["last_token"] if data["more_available"] else None)
+
+
+def details(url):
+    if not RELEASE.fullmatch(url):
+        raise ValueError("Invalid Bandcamp release.")
+    soup = page(url)
+    tags = list(dict.fromkeys(a.get_text(strip=True) for a in soup.select(".tralbum-tags .tag")))
+    button = soup.select_one(".buyItem.digital .main-button")
+    result = dict(tags=tags, price=None, currency="", plus=False)
+    if button:
+        amount = button.select_one(".base-text-color")
+        currency = button.select_one(".buyItemExtra:not(.buyItemNyp)")
+        if amount and currency:
+            value = re.sub(r"[^\d.]", "", amount.text)
+            if value:
+                result.update(price=float(value), currency=currency.text.strip(),
+                              plus=bool(button.select_one(".buyItemNyp")))
+        if "name your price" in button.text.lower():
+            result.update(price=0, plus=True)
+        elif "free download" in button.text.lower():
+            result.update(price=0)
+    return result
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        req = urlsplit(self.path)
+        if req.path in FILES:
+            file = ROOT / ("index.html" if req.path == "/" else req.path[1:])
+            self.reply(200, file.read_bytes(), FILES[req.path])
+            return
+        args = dict((key, values[0]) for key, values in parse_qs(req.query).items())
+        try:
+            if req.path == "/api/wishlist":
+                data = wishlist(args["name"])
+            elif req.path == "/api/more":
+                data = more(args["fan"], args["token"])
+            elif req.path == "/api/details":
+                data = details(args["url"])
+            else:
+                self.send_error(404)
+                return
+            status = 200
+        except requests.HTTPError as err:
+            status = err.response.status_code
+            data = {"error": {404: "No public wishlist found. Check the username.",
+                              429: "Bandcamp rate limit reached. Try again later."}.get(
+                                  status, "Bandcamp couldn't serve this request. Try again later.")}
+        except (requests.RequestException, KeyError, TypeError, json.JSONDecodeError):
+            status, data = 502, {"error": "Couldn't read Bandcamp's response. Try again later."}
+        except ValueError as err:
+            status, data = 400, {"error": str(err)}
+        self.reply(status, json.dumps(data).encode(), "application/json")
+
+    def reply(self, status, body, mime):
+        self.send_response(status)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+if __name__ == "__main__":
+    server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
+    print("Wishcrate: http://127.0.0.1:8765", flush=True)
+    server.serve_forever()
