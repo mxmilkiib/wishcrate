@@ -373,21 +373,21 @@ function fitTags() {
   requestAnimationFrame(()=>{
     fitting=false
     const table=$('table')
-    const on=document.documentElement.classList.contains('nowrap')
-    if (!on) {
-      table.style.width=''
-      table.style.removeProperty('--tagsw')
-      return
-    }
+    const th=table.tHead.rows[0].cells[1]
     table.style.width=''
-    table.style.removeProperty('--tagsw')
-    if (matchMedia('(max-width:700px)').matches) return
-    const cell=table.tHead.rows[0].cells[1].offsetWidth
+    th.style.width=''
+    if (!document.documentElement.classList.contains('nowrap')) return
+    if (!matchMedia('(min-width:1200px)').matches) return
+    table.classList.add('measuring')
     let max=0
     for (const el of table.querySelectorAll('tbody .tags')) max=Math.max(max,el.scrollWidth+4)
-    if (max>cell) {
-      table.style.setProperty('--tagsw',max+'px')
-      table.style.width=(table.offsetWidth+max-cell)+'px'
+    table.classList.remove('measuring')
+    if (!max) return
+    const width=Math.min(max,Math.round(window.innerWidth*0.55))
+    const cell=th.offsetWidth
+    if (width>cell) {
+      th.style.width=width+'px'
+      table.style.width=(table.offsetWidth+width-cell)+'px'
     }
   })
 }

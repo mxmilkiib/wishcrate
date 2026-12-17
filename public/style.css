@@ -147,6 +147,8 @@ body.playing #scroll-controls {bottom:72px}
 .tag,.more {font-size:12px;font-weight:600;border-radius:3px;padding:5px 9px;max-width:100%;overflow-wrap:anywhere}
 .tag:hover {box-shadow:inset 0 0 0 1px}
 .tag.active,.tag.active:hover {box-shadow:inset 0 0 0 2px;font-weight:800}
+.measuring .tags {flex-wrap:nowrap}
+.measuring .tags>* {flex-shrink:0;white-space:nowrap;max-width:none;overflow-wrap:normal}
 .more {color:var(--muted);padding:4px}
 .c0 {background:#dff1e8;color:#28644d}
 .c1 {background:#ede7fc;color:#624698}
@@ -362,7 +364,6 @@ html:not(.folded) [data-placement="floating"] .banner {background-size:auto 100%
 .dark .jump {background:#343532}
 .dark #scroll-controls {color:var(--surface)}
 
-@media(min-width:701px) {
-  .nowrap th:nth-child(2) {width:var(--tagsw,30%)}
-  .nowrap .tags {flex-wrap:nowrap}
+@media(min-width:1200px) {
+  .nowrap .tag,.nowrap .more {white-space:nowrap;overflow-wrap:normal}
 }
