@@ -340,7 +340,7 @@ function currencySymbol(code) {
 function price(i) {
   if (!i.tags && i.url && !i.failed) return '...'
   if (i.price==null) return '-'
-  if (!i.price) return i.plus?'Name price':'Free'
+  if (!i.price) return i.plus?'<span title="Name your price">NYP</span>':'Free'
   const shown=converted(i)
   return `<span title="${money(i.price,i.currency)} ${esc(i.currency)}">${money(shown.price,shown.currency)}${i.plus?'+':''}</span>`
 }
