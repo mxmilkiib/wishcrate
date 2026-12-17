@@ -1,0 +1,8 @@
+.wrangler/
+.venv/
+**/__pycache__/
+*.bak
+old/
+worker.js
+wrangler.jsonc
+public/.assetsignore
