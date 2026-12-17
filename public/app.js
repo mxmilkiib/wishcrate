@@ -15,6 +15,7 @@ const paths = {
   skip: '<path d="M3 3l18 18M9 5.5C15 4 20 9 22 12l-3 4m-3 2C9 21 4 16 2 12l3-4m5 2a3 3 0 0 0 4 4"/>',
   show: '<path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   refresh: '<path d="M20 10a8 8 0 1 0 0 5m0-11v6h-6"/>',
+  play: '<circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M10 8.5v7l6-3.5z"/>',
   grip: [5,12,19].map(y => `<path stroke-width="3.6" d="M8 ${y}h.01M16 ${y}h.01"/>`).join('')
 }
 const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[key]}</svg>`
@@ -33,7 +34,8 @@ const samples = [
   ['Immunity','Jon Hopkins',36221028,'jonhopkins/immunity','Electronic,Ambient',9.99,'GBP'],
   ['3FOR82','Machinedrum',2165546291,'machinedrum/3for82','Bass,Drum & Bass',10]
 ].map(([title,artist,art,path,tags,price,currency='USD'],i) => ({
-  id:`d${i}`,title,artist,art,url:`https://${path.replace('/','.bandcamp.com/album/')}`,
+  id:'a'+[2414419453,1204527868,2357320501,2384954380,1841959426,397431580,4180907877,3340619266,2855467910,414184384,861575204][i],
+  title,artist,art,url:`https://${path.replace('/','.bandcamp.com/album/')}`,
   tags:tags.split(','),price,currency,buy:true
 }))
 
@@ -163,7 +165,7 @@ async function load(name, refresh=false) {
   $('#name').value=user
   items=releases.map(item=>({...item,...(!refresh && read('detail:'+item.id))}))
   byId=new Map(items.map(item=>[item.id,item]))
-  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['d1','d2','d5'],skipped:['d4']})
+  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['a1204527868','a2357320501','a397431580'],skipped:['a1841959426']})
   queue=plan.queue.filter(id=>byId.has(id))
   skipped=new Set(plan.skipped)
   $('#hide').checked=!!plan.hide
@@ -241,9 +243,30 @@ function button(key,label,action=key) {
 }
 function release(i) {
   const art=String(i.art).padStart(10,'0')
-  return `<img loading="lazy" alt="" src="https://f4.bcbits.com/img/a${art}_7.jpg">
+  return `<span class="cover"><img loading="lazy" alt="" src="https://f4.bcbits.com/img/a${art}_7.jpg">
+    <button class="preview" data-action="preview" title="Preview release" aria-label="Preview ${esc(i.title)}">${icon('play')}</button></span>
     <div class="meta"><a title="${esc(i.title)}" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a><span>${esc(i.artist)}</span></div>`
 }
+let playing
+function preview(item) {
+  playing=item.id
+  const type=item.id[0]==='t'?'track':'album'
+  const frame=$('#player iframe')
+  frame.src=`https://bandcamp.com/EmbeddedPlayer/${type}=${item.id.slice(1)}/size=small/bgcol=ffffff/linkcol=ff6635/transparent=true/autoplay=true/`
+  $('#player-title').textContent=`${item.title} - ${item.artist}`
+  $('#player-title').href=item.url
+  $('#player').hidden=false
+  document.body.classList.add('playing')
+  updateScrollControls()
+}
+function closePlayer() {
+  playing=null
+  $('#player').hidden=true
+  $('#player iframe').src='about:blank'
+  document.body.classList.remove('playing')
+  updateScrollControls()
+}
+$('#player-close').onclick=closePlayer
 const currencySelect=$('#currency')
 const formatters=new Map()
 let currency=read('currency')??'GBP'
@@ -384,6 +407,7 @@ document.addEventListener('click',e=>{
     case 'refresh': return load(user,true)
     case 'return': return load(read('last'))
     case 'expand': control.parentElement.innerHTML=byId.get(id).tags.map(tag).join(''); return
+    case 'preview': preview(byId.get(id)); return
     case 'filter': $('#genre').value=control.textContent; break
     case 'skip': skipped.has(id)?skipped.delete(id):skipped.add(id); break
     case 'toggle': queue.includes(id)?queue.splice(queue.indexOf(id),1):queue.push(id); break
