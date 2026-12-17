@@ -134,6 +134,8 @@ body.playing #scroll-controls {bottom:72px}
 .release .meta a {white-space:normal;overflow-wrap:anywhere}
 .meta span {color:var(--muted);margin-top:4px;font-size:14px}
 .tags {flex-wrap:wrap;gap:5px;padding-right:6px}
+.ordernum {font-weight:800;font-size:14px;color:#e7551d}
+.ordernum:hover {color:#bc441a}
 .tag,.more {font-size:12px;font-weight:600;border-radius:4px;padding:5px 9px;max-width:100%;overflow-wrap:anywhere}
 .tag:hover {box-shadow:inset 0 0 0 1px}
 .more {color:var(--muted);padding:4px}
