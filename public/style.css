@@ -106,7 +106,7 @@ td,th {padding:0}
 td {height:84px;border-top:1px solid #eae9e4;padding:11px 0}
 tr:hover {background:#fdfbf7}
 [draggable=true] {cursor:grab}
-.release,.entry {padding:0 14px;gap:14px}
+.release,.entry {padding:0 10px;gap:10px}
 .release>svg,.entry>svg {color:#bbbcb7;width:16px}
 img {width:54px;height:54px;flex:none;border-radius:2px;background:#efede7;object-fit:cover;box-shadow:0 0 0 1px #0001}
 .cover {position:relative;display:grid;flex:none}
