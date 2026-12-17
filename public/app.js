@@ -89,6 +89,16 @@ for (const input of document.querySelectorAll('#appearance input[type=checkbox]'
     save('appearance',appearance)
   }
 }
+// Follow the browser's dark mode until the user picks a side explicitly.
+const systemDark=matchMedia('(prefers-color-scheme: dark)')
+function applyDark() {
+  const dark=appearance.dark??systemDark.matches
+  $('#dark').checked=dark
+  document.documentElement.classList.toggle('dark',dark)
+}
+applyDark()
+systemDark.onchange=()=>{ if (appearance.dark==null) applyDark() }
+$('#dark').addEventListener('change',()=>{ appearance.dark=$('#dark').checked })
 const tagCount=$('#tag-count')
 const savedChoice=[...tagCount.elements].find(input=>input.value===String(appearance.tagsShown))
 if (savedChoice) savedChoice.checked=true
