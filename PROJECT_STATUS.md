@@ -9,10 +9,11 @@ Last updated: 2026-12-17
 | Local Wrangler, port 8787 | JavaScript Worker and static UI. Live public wishlist, pagination and release requests work locally. |
 | Local Python, port 8765 | Alternative implementation using Requests and Beautiful Soup. Shares the same UI and API contract. |
 | [Cloudflare production](https://wishcrate.github-76c.workers.dev/) | UI and pagination deployed. Bandcamp returns a Client Challenge for profile and release requests from the Cloudflare network. New imports do not work there. |
-| Vercel | Prepared, not deployed. Vercel runs Python remotely, so visitors need no local server. Live Bandcamp access from Vercel remains unverified. |
+| [Vercel production](https://bandcamp-wishlist-list.vercel.app/) | Live and verified. Wishlist import, pagination, avatars, tags and prices all work against real Bandcamp data. Python runs as serverless functions; visitors need no local server. |
 
-The Cloudflare deployment predates the profile photo, floating scroll controls and
-challenge error handling. Local edits do not automatically update either host.
+Vercel is the primary host. The Cloudflare deployment predates the profile photo,
+floating scroll controls, preview player and challenge error handling. Local edits
+do not automatically update any host; redeploy with `vercel deploy --prod`.
 
 ## Request flow
 
@@ -33,6 +34,10 @@ challenge error handling. Local edits do not automatically update either host.
    A username initial stands in for an unavailable photo. Frankfurter rates
    are cached for 24 hours. Estimates default to GBP, with separate totals
    for unsupported currencies. Buy opens Bandcamp; Wishcrate never checks out.
+6. Preview uses Bandcamp's official embedded player iframe, built from the
+   release type and numeric ID already present in wishlist data. It loads in a
+   floating bar on demand, so no per-release requests are needed. Bandcamp may
+   occasionally answer an embed with a browser challenge instead of audio.
 
 ## Browser state
 
@@ -52,12 +57,14 @@ has independent storage. Moving hosts does not transfer a queue.
 ## Deployment checks
 
 See [README](README.md) for local and Cloudflare commands. Vercel uses
-`vercel.json` to publish `public/` and `api/[route].py` to reuse the Python
-handler. `requirements.txt` lists runtime dependencies. No Python service needs
-to run on the developer's machine after deployment.
+`vercel.json` to publish `public/` and the three Python endpoints in `api/`,
+which each reuse the shared handler in `server.py`. `requirements.txt` lists
+runtime dependencies. No Python service needs to run on the developer's
+machine after deployment.
 
 1. Sign in with `vercel login`, verify the account with `vercel whoami`, then
-   run `vercel` from the project root for a preview. Use the Other framework preset.
+   run `vercel deploy` from the project root for a preview. Use the Other
+   framework preset if asked.
 2. On the preview, import a public fan with multiple pages. Verify the avatar,
    later releases, tags and digital prices. HTTP 200 alone is insufficient:
    Bandcamp can return a browser challenge instead of release data.
