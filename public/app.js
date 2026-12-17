@@ -342,7 +342,8 @@ function price(i) {
 function tag(t) {
   const palette={ambient:0,electronic:1,house:2,funk:3,psychedelic:4,jazz:5,downtempo:0,techno:3}
   const color=palette[t.toLowerCase()]??t.length%6
-  return `<button class="tag c${color}" data-action="filter">${esc(t)}</button>`
+  const active=$('#genre').value===t?' active':''
+  return `<button class="tag c${color}${active}" data-action="filter" title="${active?'Clear filter':'Filter by'} ${esc(t)}">${esc(t)}</button>`
 }
 function tagList(tags=[]) {
   const limit=tagLimit||tags.length
@@ -453,7 +454,7 @@ document.addEventListener('click',e=>{
     case 'return': return load(read('last'))
     case 'expand': control.parentElement.innerHTML=byId.get(id).tags.map(tag).join(''); return
     case 'preview': preview(byId.get(id)); return
-    case 'filter': $('#genre').value=control.textContent; break
+    case 'filter': $('#genre').value=$('#genre').value===control.textContent?'':control.textContent; break
     case 'skip': skipped.has(id)?skipped.delete(id):skipped.add(id); break
     case 'toggle': queue.includes(id)?queue.splice(queue.indexOf(id),1):queue.push(id); break
     case 'up': return step(id,-1)
