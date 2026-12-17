@@ -134,6 +134,7 @@ body.playing #scroll-controls {bottom:72px}
 .release .meta a {white-space:normal;overflow-wrap:anywhere}
 .meta span {color:var(--muted);margin-top:4px;font-size:14px}
 .tags {flex-wrap:wrap;gap:5px;padding-right:6px}
+.nowrap section>.panel {overflow-x:auto}
 .ordernum {font-weight:800;font-size:14px;color:#e7551d}
 .ordernum:hover {color:#bc441a}
 .tag,.more {font-size:12px;font-weight:600;border-radius:4px;padding:5px 9px;max-width:100%;overflow-wrap:anywhere}
@@ -353,3 +354,8 @@ html:not(.folded) [data-placement="floating"] .banner {background-size:auto 100%
 .dark :is(#details,.actions [title="Remove from Buy next"]:last-child,a:hover,button:not(.primary):hover) {color:#ff9b73}
 .dark .jump {background:#343532}
 .dark #scroll-controls {color:var(--surface)}
+
+@media(min-width:701px) {
+  .nowrap th:nth-child(2) {width:var(--tagsw,30%)}
+  .nowrap .tags {flex-wrap:nowrap}
+}

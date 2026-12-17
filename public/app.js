@@ -87,6 +87,7 @@ for (const input of document.querySelectorAll('#appearance input[type=checkbox]'
     document.documentElement.classList.toggle(input.id,input.checked)
     appearance[input.id]=input.checked
     save('appearance',appearance)
+    if (input.id==='nowrap') fitTags()
   }
 }
 // Follow the browser's dark mode until the user picks a side explicitly.
@@ -219,6 +220,7 @@ async function pump() {
     const row=$(`tbody [data-id="${item.id}"]`)
     if (row) row.innerHTML=cells(item)
     if (queue.includes(item.id)) renderQueue()
+    fitTags()
     updateFilters()
     if (!active && !pending.size) {
       loadingAll=false
@@ -352,6 +354,32 @@ function cells(i) {
     ${skipped.has(i.id)?button('show','Unskip release','skip'):button('skip','Skip release')}
     ${added?`<button class="ordernum" data-action="toggle" title="Position ${queue.indexOf(i.id)+1} in Buy next - press to remove" aria-label="Remove from Buy next">${queue.indexOf(i.id)+1}</button>`:button('plus','Add to Buy next','toggle')}</div></td>`
 }
+let fitting
+function fitTags() {
+  if (fitting) return
+  fitting=true
+  requestAnimationFrame(()=>{
+    fitting=false
+    const table=$('table')
+    const on=document.documentElement.classList.contains('nowrap')
+    if (!on) {
+      table.style.width=''
+      table.style.removeProperty('--tagsw')
+      return
+    }
+    table.style.width=''
+    table.style.removeProperty('--tagsw')
+    if (matchMedia('(max-width:700px)').matches) return
+    const cell=table.tHead.rows[0].cells[1].offsetWidth
+    let max=0
+    for (const el of table.querySelectorAll('tbody .tags')) max=Math.max(max,el.scrollWidth+4)
+    if (max>cell) {
+      table.style.setProperty('--tagsw',max+'px')
+      table.style.width=(table.offsetWidth+max-cell)+'px'
+    }
+  })
+}
+window.addEventListener('resize',fitTags)
 function render() {
   observer.disconnect()
   pending.clear()
@@ -375,6 +403,7 @@ function render() {
   $('#empty').textContent=items.length?'No matching releases. Try changing the filters.':'This wishlist is empty.'
   for (const row of $('tbody').rows) if (!byId.get(row.dataset.id).tags) observer.observe(row)
   renderQueue()
+  fitTags()
   if (loadingAll) items.forEach(requestDetail)
   pump()
 }
