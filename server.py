@@ -80,6 +80,16 @@ def details(url):
             result.update(price=0, plus=True)
         elif "free download" in button.text.lower():
             result.update(price=0)
+    if not result["currency"]:
+        for el in soup.select("[data-blob]"):
+            try:
+                sellers = json.loads(el["data-blob"]).get("item_sellers") or {}
+            except (ValueError, TypeError):
+                continue
+            currencies = [s["currency"] for s in sellers.values() if s.get("currency")]
+            if currencies:
+                result["currency"] = currencies[0]
+                break
     return result
 
 

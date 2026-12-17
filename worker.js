@@ -68,7 +68,7 @@ async function details(url) {
   if (!releaseURL.test(url)) fail(400,'Invalid Bandcamp release.')
   const tags=new Set()
   const button='.buyItem.digital .main-button'
-  let tag='',label='',amount='',currency='',plus=false
+  let tag='',label='',amount='',currency='',seller='',plus=false
   await parse(url,new HTMLRewriter()
     .on('.tralbum-tags .tag',{
       element(el) {
@@ -80,7 +80,16 @@ async function details(url) {
     .on(button,{text(chunk) { label+=chunk.text }})
     .on(`${button} .base-text-color`,{text(chunk) { amount+=chunk.text }})
     .on(`${button} .buyItemExtra:not(.buyItemNyp)`,{text(chunk) { currency+=chunk.text }})
-    .on(`${button} .buyItemNyp`,{element() { plus=true }}))
+    .on(`${button} .buyItemNyp`,{element() { plus=true }})
+    .on('div[data-blob]',{element(el) {
+      const blob=el.getAttribute('data-blob')||''
+      if (seller || !blob.includes('item_sellers')) return
+      try {
+        const sellers=JSON.parse(decode(blob)).item_sellers||{}
+        seller=Object.values(sellers).find(s=>s.currency)?.currency||''
+      } catch {}
+    }}))
+  if (!currency) currency=seller
   const value=decode(amount).replace(/[^\d.]/g,'')
   currency=currency.trim()
   let price=value&&currency?Number(value):null
