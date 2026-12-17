@@ -53,9 +53,9 @@ let user, items, queue, skipped, byId, generation=0, dragging, loadingAll
 const appearance=read('appearance')||{}
 const placement=$('#queue-position')
 for (const choice of placement.elements) choice.checked=choice.value===(appearance.placement||'end')
-$('.layout').dataset.placement=placement.querySelector(':checked').value
+$('.layout').dataset.placement=document.documentElement.dataset.placement=placement.querySelector(':checked').value
 placement.onchange=event=>{
-  $('.layout').dataset.placement=appearance.placement=event.target.value
+  $('.layout').dataset.placement=document.documentElement.dataset.placement=appearance.placement=event.target.value
   save('appearance',appearance)
 }
 function updateScrollControls() {
