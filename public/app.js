@@ -91,7 +91,13 @@ for (const input of document.querySelectorAll('#appearance input[type=checkbox]'
     appearance[input.id]=input.checked
     save('appearance',appearance)
     if (input.id==='nowrap') fitTags()
+    if (input.id==='convert') render()
   }
+}
+// Conversion is on unless explicitly switched off, so default the box to checked.
+if (appearance.convert==null) {
+  $('#convert').checked=true
+  document.documentElement.classList.add('convert')
 }
 // Follow the browser's dark mode until the user picks a side explicitly.
 const systemDark=matchMedia('(prefers-color-scheme: dark)')
@@ -327,6 +333,7 @@ currencySelect.onchange=()=>{
   render()
 }
 function converted(i) {
+  if (appearance.convert===false) return i
   if (!i.price || !rates[currency] || !rates[i.currency] || currency===i.currency) return i
   return {price:i.price*rates[currency]/rates[i.currency],currency}
 }
