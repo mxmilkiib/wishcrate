@@ -1,0 +1,448 @@
+const $ = selector => document.querySelector(selector)
+const paths = {
+  bc: '<path fill="#249aae" stroke="none" d="M0 19 7 5h17l-7 14z"/>',
+  arrow: '<path d="M3 12h17m-7-7 7 7-7 7"/>',
+  help: '<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12 12 14m0 3h.01"/>',
+  search: '<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
+  sliders: '<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
+  sort: '<path d="M7 20V4L3 8m4-4 4 4m6-4v16l4-4m-4 4-4-4"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  up: '<path d="m6 15 6-6 6 6"/>',
+  plus: '<path d="M5 12h14M12 5v14"/>',
+  x: '<path d="m6 6 12 12M6 18 18 6"/>',
+  check: '<path d="m4 12 5 5L20 6"/>',
+  external: '<path d="M5 19 19 5M6 5h13v13"/>',
+  skip: '<path d="M3 3l18 18M9 5.5C15 4 20 9 22 12l-3 4m-3 2C9 21 4 16 2 12l3-4m5 2a3 3 0 0 0 4 4"/>',
+  show: '<path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  refresh: '<path d="M20 10a8 8 0 1 0 0 5m0-11v6h-6"/>',
+  grip: [5,12,19].map(y => `<path stroke-width="3.6" d="M8 ${y}h.01M16 ${y}h.01"/>`).join('')
+}
+const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[key]}</svg>`
+document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon))
+
+const samples = [
+  ['Awake','Tycho',3370493783,'tycho/awake','Ambient,Electronic',10],
+  ['Cascade','Floating Points',3720949005,'floatingpoints/cascade','Electronic,House,Jazz',9],
+  ['Mordechai','Khruangbin',911513519,'khruangbin/mordechai','Funk,Psychedelic',10],
+  ['There Is Love In You','Four Tet',3028234383,'fourtet/there-is-love-in-you','Electronic,Ambient,IDM',5,'GBP'],
+  ['Black Focus','Yussef Kamaal',2077159990,'yussefkamaal/black-focus','Jazz,Broken Beat',9,'GBP'],
+  ['Fragments','Bonobo',1926443246,'bonobomusic/fragments','Downtempo,Electronic',10],
+  ['Inner Song','Kelly Lee Owens',1503838412,'kellyleeowens/inner-song','Dream Pop,Techno',13],
+  ['Persona','Rival Consoles',3859105941,'rivalconsoles/persona','Electronic,Ambient',9,'GBP'],
+  ['MAHAL','Toro y Moi',140446860,'toroymoi/mahal','Psychedelic,Pop',10],
+  ['Immunity','Jon Hopkins',36221028,'jonhopkins/immunity','Electronic,Ambient',9.99,'GBP'],
+  ['3FOR82','Machinedrum',2165546291,'machinedrum/3for82','Bass,Drum & Bass',10]
+].map(([title,artist,art,path,tags,price,currency='USD'],i) => ({
+  id:`d${i}`,title,artist,art,url:`https://${path.replace('/','.bandcamp.com/album/')}`,
+  tags:tags.split(','),price,currency,buy:true
+}))
+
+const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const read = key => JSON.parse(localStorage.getItem('wishcrate:'+key))
+function notice(text='') {
+  $('#notice').hidden = !text
+  $('#notice').textContent = text
+}
+function save(key, data) {
+  try { localStorage.setItem('wishcrate:'+key,JSON.stringify(data)) }
+  catch { notice('Browser storage full. New changes may not persist.') }
+}
+let user, items, queue, skipped, byId, generation=0, dragging, loadingAll
+const appearance=read('appearance')||{}
+const placement=$('#queue-position')
+for (const choice of placement.elements) choice.checked=choice.value===(appearance.placement||'end')
+$('.layout').dataset.placement=placement.querySelector(':checked').value
+placement.onchange=event=>{
+  $('.layout').dataset.placement=appearance.placement=event.target.value
+  save('appearance',appearance)
+}
+function updateScrollControls() {
+  if (appearance.folded) $('#queue').classList.toggle('pinned',$('.layout').getBoundingClientRect().top<=0)
+  $('#scroll-controls').hidden=scrollY<=1 || scrollY+innerHeight>=document.documentElement.scrollHeight-1
+}
+window.addEventListener('scroll',updateScrollControls,{passive:true})
+window.addEventListener('resize',updateScrollControls)
+new ResizeObserver(updateScrollControls).observe(document.body)
+$('#to-top').onclick=()=>window.scrollTo(0,0)
+$('#to-bottom').onclick=()=>window.scrollTo(0,document.documentElement.scrollHeight)
+function setFolded(folded) {
+  document.documentElement.classList.toggle('folded',folded)
+  updateScrollControls()
+  $('#fold').setAttribute('aria-expanded',String(!folded))
+  $('#fold').title=folded?'Expand Buy next':'Collapse Buy next'
+}
+setFolded(!!appearance.folded)
+$('#fold').onclick=()=>{
+  appearance.folded=!appearance.folded
+  setFolded(appearance.folded)
+  save('appearance',appearance)
+  if (!appearance.folded && appearance.placement!=='floating') $('#queue').scrollIntoView({block:'nearest'})
+}
+for (const input of document.querySelectorAll('#appearance input[type=checkbox]')) {
+  input.checked=!!appearance[input.id]
+  document.documentElement.classList.toggle(input.id,input.checked)
+  input.onchange=()=>{
+    document.documentElement.classList.toggle(input.id,input.checked)
+    appearance[input.id]=input.checked
+    save('appearance',appearance)
+  }
+}
+const tagCount=$('#tag-count')
+const savedChoice=[...tagCount.elements].find(input=>input.value===String(appearance.tagsShown))
+if (savedChoice) savedChoice.checked=true
+let tagLimit=Number(tagCount.querySelector(':checked').value)
+tagCount.onchange=event=>{
+  tagLimit=Number(event.target.value)
+  appearance.tagsShown=tagLimit
+  save('appearance',appearance)
+  for (const row of $('tbody').rows) {
+    row.querySelector('.tags').innerHTML=tagList(byId.get(row.dataset.id).tags)
+  }
+}
+const queuedItems = () => queue.map(id => byId.get(id))
+function persist() {
+  save('plan:'+user,{queue,skipped:[...skipped],hide:$('#hide').checked})
+}
+async function api(path, params) {
+  const response = await fetch(`/api/${path}?${new URLSearchParams(params)}`)
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error)
+  return data
+}
+async function showAvatar(name) {
+  const target=$('#avatar')
+  let photo=read('avatar:'+name)
+  if (photo===null) {
+    // Older cached lists predate profile photos. Fetch just the first page.
+    try {
+      photo=(await api('wishlist',{name})).avatar||0
+      save('avatar:'+name,photo)
+    } catch { return }
+  }
+  if (!photo || !target.isConnected) return
+  const image=new Image()
+  image.alt=''
+  image.onload=()=>target.replaceChildren(image)
+  image.src=`https://f4.bcbits.com/img/${String(photo).padStart(10,'0')}_41.jpg`
+}
+async function load(name, refresh=false) {
+  const run = ++generation
+  loadingAll=false
+  notice()
+  let releases = name ? read('list:'+name) : samples
+  if (!releases || refresh) {
+    try {
+      notice(`Loading @${name}...`)
+      const first = await api('wishlist',{name})
+      releases = first.items
+      let token = first.next
+      const seen = new Set()
+      while (token && run===generation) {
+        if (seen.has(token)) throw new Error('Bandcamp repeated a page. Try refreshing later.')
+        seen.add(token)
+        notice(`Loading @${name}: ${releases.length} of ${first.total} releases...`)
+        const page = await api('more',{fan:first.fan,token})
+        releases.push(...page.items)
+        token = page.next
+      }
+      if (run!==generation) return
+      releases = [...new Map(releases.map(item=>[item.id,item])).values()]
+      save('avatar:'+name,first.avatar||0)
+      save('list:'+name,releases)
+    } catch (error) {
+      if (run===generation) {
+        notice(error.message)
+        if (items) render()
+      }
+      return
+    }
+  }
+  notice()
+  user=name
+  if (user) save('last',user)
+  $('#name').value=user
+  items=releases.map(item=>({...item,...(!refresh && read('detail:'+item.id))}))
+  byId=new Map(items.map(item=>[item.id,item]))
+  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['d1','d2','d5'],skipped:['d4']})
+  queue=plan.queue.filter(id=>byId.has(id))
+  skipped=new Set(plan.skipped)
+  $('#hide').checked=!!plan.hide
+  const last=read('last')
+  $('#source').innerHTML=user
+    ? `<a href="https://bandcamp.com/${encodeURIComponent(user)}/wishlist" target="_blank" rel="noopener"><span id="avatar" aria-hidden="true">${esc(user[0].toUpperCase())}</span>@${esc(user)}</a>${button('refresh','Refresh wishlist')}`
+    : `<span class="demo">Demo - sample releases</span>${last?`<button data-action="return">Back to @${esc(last)}</button>`:''}`
+  if (user) showAvatar(user)
+  document.title=`${user?'@'+user:'Demo'} wishlist - Wishcrate`
+  $('#genre').innerHTML=''
+  $('#search').value=''
+  $('#sort').value='recent'
+  render()
+}
+
+const pending=new Set()
+let active=0
+const observer=new IntersectionObserver(entries=>{
+  for (const e of entries) if (e.isIntersecting && e.target.isConnected) requestDetail(byId.get(e.target.dataset.id))
+  pump()
+},{rootMargin:'250px'})
+function requestDetail(item) {
+  if (item.url && !item.tags && !item.busy && !item.failed) pending.add(item)
+}
+async function pump() {
+  if (active>=3 || !pending.size) return
+  const item=pending.values().next().value
+  pending.delete(item)
+  if (byId.get(item.id)!==item) return pump()
+  item.busy=true
+  active++
+  pump()
+  try {
+    const data=await api('details',{url:item.url})
+    Object.assign(item,data)
+    save('detail:'+item.id,data)
+  } catch { item.failed=true }
+  active--
+  item.busy=false
+  if (!dragging && byId.get(item.id)===item) {
+    const row=$(`tbody [data-id="${item.id}"]`)
+    if (row) row.innerHTML=cells(item)
+    if (queue.includes(item.id)) renderQueue()
+    updateFilters()
+    if (!active && !pending.size) {
+      loadingAll=false
+      if (['low','high'].includes($('#sort').value) || $('#search').value || $('#genre').value) render()
+      else updateFilters()
+    }
+  }
+  pump()
+}
+function updateFilters() {
+  const genre=$('#genre'), previous=genre.value
+  const tags=[...new Set(items.flatMap(i=>i.tags||[]))].sort((a,b)=>a.localeCompare(b))
+  genre.innerHTML='<option value="">All genres</option>'+tags.map(t=>`<option>${esc(t)}</option>`).join('')
+  genre.value=previous
+  const missing=items.filter(i=>i.url&&!i.tags).length
+  $('#details').hidden=!missing
+  $('.foot').hidden=!missing && $('tbody').rows.length===items.length
+  $('#details').disabled=loadingAll
+  $('#details').textContent=`${loadingAll?'Loading':'Load all'} details (${missing} left)`
+}
+$('#details').onclick=()=>{
+  loadingAll=true
+  for (const item of items) {
+    item.failed=false
+    requestDetail(item)
+  }
+  updateFilters()
+  pump()
+}
+function button(key,label,action=key) {
+  return `<button data-action="${action}" title="${label}" aria-label="${label}">${icon(key)}</button>`
+}
+function release(i) {
+  const art=String(i.art).padStart(10,'0')
+  return `<img loading="lazy" alt="" src="https://f4.bcbits.com/img/a${art}_7.jpg">
+    <div class="meta"><a title="${esc(i.title)}" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a><span>${esc(i.artist)}</span></div>`
+}
+const currencySelect=$('#currency')
+const formatters=new Map()
+let currency=read('currency')??'GBP'
+let rates=read('rates')||{GBP:1}
+function updateCurrencies() {
+  const codes=new Set(['GBP','EUR','USD',...Object.keys(rates).sort(),currency])
+  currencySelect.replaceChildren(...[...codes].map(code=>new Option(code||'Original',code)))
+  if (!codes.has('')) currencySelect.add(new Option('Original',''))
+  currencySelect.value=currency
+}
+async function fetchRates() {
+  updateCurrencies()
+  const saved=read('ratesTime')||0
+  if (Date.now()-saved<86400000) return
+  try {
+    const response=await fetch('https://api.frankfurter.dev/v2/rates?base=GBP',{signal:AbortSignal.timeout(10000)})
+    if (!response.ok) throw new Error()
+    const quotes=await response.json()
+    const next={GBP:1}
+    for (const {quote,rate} of quotes) {
+      if (/^[A-Z]{3}$/.test(quote) && rate>0) next[quote]=rate
+    }
+    if (!next.USD || !next.EUR) throw new Error()
+    rates=next
+    save('rates',rates)
+    save('ratesTime',Date.now())
+    updateCurrencies()
+    if (items) render()
+  } catch {
+    $('#rates-status').hidden=false
+    $('#rates-status').textContent=saved?'Using cached exchange rates.':'Exchange rates unavailable. Showing original prices.'
+  }
+}
+currencySelect.onchange=()=>{
+  currency=currencySelect.value
+  save('currency',currency)
+  render()
+}
+function converted(i) {
+  if (!i.price || !rates[currency] || !rates[i.currency] || currency===i.currency) return i
+  return {price:i.price*rates[currency]/rates[i.currency],currency}
+}
+function money(value,code) {
+  if (!/^[A-Z]{3}$/.test(code)) return esc(`${value} ${code}`)
+  if (!formatters.has(code)) formatters.set(code,new Intl.NumberFormat('en-US',{style:'currency',currency:code}))
+  return formatters.get(code).format(value)
+}
+function price(i) {
+  if (!i.tags && i.url && !i.failed) return '...'
+  if (i.price==null) return '-'
+  if (!i.price) return i.plus?'Name price':'Free'
+  const shown=converted(i)
+  return `<span title="${money(i.price,i.currency)} ${esc(i.currency)}">${money(shown.price,shown.currency)}${i.plus?'+':''}</span>`
+}
+function tag(t) {
+  const palette={ambient:0,electronic:1,house:2,funk:3,psychedelic:4,jazz:5,downtempo:0,techno:3}
+  const color=palette[t.toLowerCase()]??t.length%6
+  return `<button class="tag c${color}" data-action="filter">${esc(t)}</button>`
+}
+function tagList(tags=[]) {
+  const limit=tagLimit||tags.length
+  const hidden=tags.slice(limit)
+  const more=hidden.length?`<button class="more" data-action="expand" title="${esc(hidden.join(', '))}">+${hidden.length}</button>`:''
+  return tags.slice(0,limit).map(tag).join('')+more
+}
+function cells(i) {
+  const added=queue.includes(i.id)
+  return `<td><div class="release">${icon('grip')}${release(i)}</div></td>
+    <td><div class="tags">${tagList(i.tags)}</div></td>
+    <td class="price">${price(i)}</td>
+    <td><div class="actions">
+    ${i.buy&&i.url?`<a class="buy" href="${esc(i.url)}" target="_blank" rel="noopener">Buy ${icon('external')}</a>`:'<small>Unavailable</small>'}
+    ${skipped.has(i.id)?button('show','Unskip release','skip'):button('skip','Skip release')}
+    ${added?button('check','Remove from Buy next','toggle'):button('plus','Add to Buy next','toggle')}</div></td>`
+}
+function render() {
+  observer.disconnect()
+  pending.clear()
+  updateFilters()
+  const query=$('#search').value.trim().toLowerCase(), genre=$('#genre').value, sort=$('#sort').value
+  const rows=items.filter(i=>
+    (!$('#hide').checked||!skipped.has(i.id)) && (!genre||i.tags?.includes(genre)) &&
+    [i.title,i.artist,...(i.tags||[])].some(s=>s.toLowerCase().includes(query)))
+  if (sort==='old') rows.reverse()
+  if (['title','artist'].includes(sort)) rows.sort((a,b)=>a[sort].localeCompare(b[sort]))
+  if (['low','high'].includes(sort)) rows.sort((a,b)=>
+    (a.price==null)-(b.price==null) || (converted(a).price-converted(b).price)*(sort==='low'?1:-1))
+  $('#count').textContent=items.length
+  $('#results').textContent=`Showing ${rows.length} of ${items.length} releases`
+  $('tbody').innerHTML=rows.map(i=>{
+    const states=[queue.includes(i.id)?'queued':'',skipped.has(i.id)?'skipped':'']
+    return `<tr draggable="true" data-id="${i.id}" class="${states.join(' ').trim()}">${cells(i)}</tr>`
+  }).join('')
+  $('#empty').hidden=!!rows.length
+  $('.foot').hidden=$('#details').hidden && rows.length===items.length
+  $('#empty').textContent=items.length?'No matching releases. Try changing the filters.':'This wishlist is empty.'
+  for (const row of $('tbody').rows) if (!byId.get(row.dataset.id).tags) observer.observe(row)
+  renderQueue()
+  if (loadingAll) items.forEach(requestDetail)
+  pump()
+}
+function renderQueue() {
+  $('#jumpCount').textContent=$('#queued').textContent=queue.length
+  const totals=new Map()
+  let unknown=0
+  $('#list').innerHTML=queuedItems().map((i,n)=>{
+    requestDetail(i)
+    if (i.price==null) unknown++
+    else if (i.price) {
+      const shown=converted(i)
+      totals.set(shown.currency,(totals.get(shown.currency)||0)+shown.price)
+    }
+    return `<div class="entry" tabindex="0" draggable="true" data-id="${i.id}">
+      ${icon('grip')}<b>${n+1}</b>${release(i)}<span class="price">${price(i)}</span>
+      <div class="moves">${n?button('up','Move up'):''}${n<queue.length-1?button('down','Move down'):''}</div>
+      ${button('x','Remove from Buy next','toggle')}</div>`
+  }).join('')
+  $('#total').innerHTML=[...totals].map(([c,v])=>money(v,c)).join('<br>') || (unknown?'Pending':money(0,currency))
+  $('#unknown').textContent=unknown?`${unknown} not yet priced`:''
+}
+function move(id,index) {
+  queue=queue.filter(q=>q!==id)
+  queue.splice(index,0,id)
+  persist()
+  render()
+}
+function step(id,delta) {
+  const index=queue.indexOf(id)+delta
+  if (index<0||index>=queue.length) return
+  move(id,index)
+  $(`#list [data-id="${id}"]`).focus()
+}
+document.addEventListener('click',e=>{
+  const control=e.target.closest('[data-action]')
+  if (!control) return
+  const id=control.closest('[data-id]')?.dataset.id
+  switch(control.dataset.action) {
+    case 'refresh': return load(user,true)
+    case 'return': return load(read('last'))
+    case 'expand': control.parentElement.innerHTML=byId.get(id).tags.map(tag).join(''); return
+    case 'filter': $('#genre').value=control.textContent; break
+    case 'skip': skipped.has(id)?skipped.delete(id):skipped.add(id); break
+    case 'toggle': queue.includes(id)?queue.splice(queue.indexOf(id),1):queue.push(id); break
+    case 'up': return step(id,-1)
+    case 'down': return step(id,1)
+  }
+  persist()
+  render()
+})
+$('#list').onkeydown=e=>{
+  if (['ArrowUp','ArrowDown'].includes(e.key)) {
+    e.preventDefault()
+    step(e.target.closest('.entry').dataset.id,e.key==='ArrowUp'?-1:1)
+  }
+}
+document.ondragstart=e=>{
+  dragging=e.target.closest('[data-id]')?.dataset.id
+  if (!dragging) return
+  e.dataTransfer.setData('text/plain',dragging)
+  $('#queue').classList.add('drag')
+}
+function clearMark() {
+  $('.before')?.classList.remove('before')
+}
+$('#queue').ondragover=e=>{
+  if (!dragging) return
+  e.preventDefault()
+  clearMark()
+  if (appearance.folded) return
+  const next=[...$('#list').children].find(el=>el.dataset.id!==dragging && el.getBoundingClientRect().top+el.offsetHeight/2>e.clientY)
+  ;(next||$('.drop')).classList.add('before')
+}
+function endDrag() {
+  clearMark()
+  dragging=null
+  $('#queue').classList.remove('drag')
+}
+document.ondragend=()=>{
+  endDrag()
+  render()
+}
+$('#queue').ondrop=e=>{
+  e.preventDefault()
+  if (!dragging) return
+  const id=dragging
+  const index=queue.filter(q=>q!==id).indexOf($('.before')?.dataset.id)
+  endDrag()
+  move(id,index<0?queue.length:index)
+}
+$('#search').oninput=render
+$('#genre').onchange=$('#sort').onchange=render
+$('#hide').onchange=()=>{persist();render()}
+$('form').onsubmit=e=>{
+  e.preventDefault()
+  const name=$('#name').value.trim().toLowerCase()
+  if (name) load(name)
+}
+$('#help').onclick=()=>$('dialog').showModal()
+$('#close').onclick=()=>$('dialog').close()
+$('#demo').onclick=()=>{$('dialog').close();load('')}
+fetchRates()
+load(read('last')||'')

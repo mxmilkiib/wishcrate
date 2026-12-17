@@ -1,0 +1,7 @@
+.wrangler/
+.vercel/
+.venv/
+__pycache__/
+*.pyc
+*.bak
+old/

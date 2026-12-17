@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wishcrate - Bandcamp wishlist planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <svg viewBox="0 0 56 48" width="53" aria-hidden="true">
+        <path d="M0 14H29M5 23H28M0 32H23" stroke="currentColor" stroke-width="4"/>
+        <circle cx="32" cy="24" r="22"/><circle cx="32" cy="24" r="10" fill="#ff652e"/>
+        <circle cx="32" cy="24" r="2.6"/>
+        <path d="M15 24a17 17 0 0 1 17-17M49 24a17 17 0 0 1-17 17" fill="none" stroke="white" stroke-width="1.5"/>
+      </svg>Wishcrate
+    </div>
+    <form>
+      <label class="field username"><span data-icon="bc"></span><input id="name" required placeholder="Bandcamp username" aria-label="Bandcamp username" autocapitalize="none" spellcheck="false"></label>
+      <button class="primary">Load wishlist <span data-icon="arrow"></span></button>
+    </form>
+    <button id="view" popovertarget="appearance" title="Appearance"><span data-icon="sliders"></span>View</button>
+    <div id="appearance" popover>
+      <strong>Appearance</strong>
+      <fieldset id="tag-count">
+        <legend>Tags per release</legend>
+        <div>
+          <label><input type="radio" name="tagsShown" value="1">1</label>
+          <label><input type="radio" name="tagsShown" value="2" checked>2</label>
+          <label><input type="radio" name="tagsShown" value="3">3</label>
+          <label><input type="radio" name="tagsShown" value="4">4</label>
+          <label><input type="radio" name="tagsShown" value="0">All</label>
+        </div>
+      </fieldset>
+      <fieldset id="queue-position">
+        <legend>Buy next when expanded</legend>
+        <div>
+          <label><input type="radio" name="placement" value="end" checked>End</label>
+          <label><input type="radio" name="placement" value="floating">Floating</label>
+          <label><input type="radio" name="placement" value="top">Top</label>
+        </div>
+      </fieldset>
+      <label class="switch">Wider wishlist table<input type="checkbox" id="wide"></label>
+      <label class="switch">Dark mode<input type="checkbox" id="dark"></label>
+      <label class="switch">Compact wishlist<input type="checkbox" id="compact-table"></label>
+      <label class="switch">Compact Buy next<input type="checkbox" id="compact-queue"></label>
+      <label class="switch">Tighter section spacing<input type="checkbox" id="tight"></label>
+    </div>
+    <button id="help" title="How it works" aria-label="How it works" data-icon="help"></button>
+  </div>
+</header>
+<main class="wrap">
+  <p id="notice" role="status" hidden></p>
+  <div class="layout">
+    <section>
+      <div class="heading">
+        <h1>Wishlist</h1><b class="count" id="count"></b>
+        <div id="source"></div>
+        <label class="field option currency">
+          <select id="currency" aria-label="Display currency"></select><span data-icon="down"></span>
+        </label>
+        <label class="switch"><input type="checkbox" id="hide">Hide skipped</label>
+      </div>
+      <small id="rates-status" role="status" hidden></small>
+      <div class="tools">
+        <label class="field"><span data-icon="search"></span><input id="search" type="search" placeholder="Search releases, artists, tags..." aria-label="Search wishlist"></label>
+        <label class="field option"><span data-icon="sliders"></span><select id="genre" aria-label="Genre"></select><span data-icon="down"></span></label>
+        <label class="field option"><span data-icon="sort"></span><select id="sort" aria-label="Sort by">
+          <option value="recent">Newest first</option><option value="old">Oldest first</option>
+          <option value="artist">Artist A-Z</option><option value="title">Title A-Z</option>
+          <option value="low">Price: low first</option><option value="high">Price: high first</option>
+        </select><span data-icon="down"></span></label>
+      </div>
+      <div class="foot"><span id="results"></span><button id="details"></button></div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Release</th><th>Genre tags</th><th>Price</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="empty" hidden></p>
+      </div>
+      <a class="jump" href="#queue">Buy next <span id="jumpCount"></span><span data-icon="down"></span></a>
+    </section>
+    <aside class="panel" id="queue">
+      <div class="banner">
+        <h2><button id="fold" aria-expanded="true" aria-controls="list">
+          Buy next <b class="count" id="queued"></b><span data-icon="up"></span>
+        </button></h2>
+        <p>Drag releases here to<br>plan your purchases.</p>
+      </div>
+      <div id="list"></div>
+      <div class="drop"><span data-icon="plus"></span> Drop release here</div>
+      <div class="totals"><span>Estimated total</span><strong id="total"></strong></div>
+      <small id="unknown"></small>
+    </aside>
+  </div>
+</main>
+<nav id="scroll-controls" aria-label="Page navigation" hidden>
+  <button id="to-top" title="Back to top" aria-label="Back to top" data-icon="up"></button>
+  <button id="to-bottom" title="Go to bottom" aria-label="Go to bottom" data-icon="down"></button>
+</nav>
+<dialog>
+  <button id="close" aria-label="Close" data-icon="x"></button>
+  <h2>Using Wishcrate</h2>
+  <p>Enter the username from bandcamp.com/username to load a public fan wishlist. The demo uses sample prices and tags.</p>
+  <p>Drag a release to Buy next or press +. Drag again to reorder, or focus a queue item and use the up and down arrow keys. On touchscreens use the arrow buttons.</p>
+  <p>The eye button dims a release without removing it from Bandcamp. Skips, queue order and wishlist data stay in this browser. Reloading a saved username uses the cache. Use refresh to check for changes.</p>
+  <p>Prices and tags load as releases come into view. Use Load all details for complete filters and sorting. Currency estimates use Frankfurter exchange rates before tax and fees. Hover over a price or select Original for Bandcamp prices. Buy opens Bandcamp in a new tab.</p>
+  <button class="primary" id="demo">Open demo wishlist</button>
+</dialog>
+</html>
