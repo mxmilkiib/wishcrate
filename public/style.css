@@ -6,11 +6,15 @@
   --paper:#faf9f6;
   --line:#e3e1da;
   --accent:#ff6635;
+  --accent-deep:#e7551d;
   --soft:#fff0e7;
   font:15px "DM Sans","Liberation Sans",sans-serif;
   color:var(--ink);
   background:linear-gradient(100deg,#f8f7f3,var(--paper) 55%,#f8f7f3);
 }
+:root[data-theme="ocean"] {--accent:#2273c4;--accent-deep:#1a5a9e;--soft:#e4eefb}
+:root[data-theme="forest"] {--accent:#3d8a4f;--accent-deep:#2c6b3c;--soft:#e5f1e4}
+:root[data-theme="plum"] {--accent:#8f4da0;--accent-deep:#723a82;--soft:#f3e5f8}
 * {box-sizing:border-box}
 body,h1,h2,p {margin:0}
 button,input,select {font:inherit;color:inherit;background:none;border:0;padding:0;min-width:0}
@@ -19,7 +23,7 @@ button,a,.field,.switch,.heading,.top,form,.tools,.actions,.tags,.release,.entry
   display:flex;align-items:center
 }
 button,a {justify-content:center;gap:6px;text-decoration:none;color:inherit}
-button:hover,a:hover {color:#c44719}
+button:hover,a:hover {color:var(--accent-deep)}
 svg {width:19px;height:19px;flex:none}
 [data-icon] {display:grid;place-items:center}
 .wrap {width:min(92%,1336px);margin:auto}
@@ -47,11 +51,13 @@ input::placeholder {color:#85857f}
 .primary svg {stroke-width:2.3}
 #help {color:var(--muted)}
 #view {font-size:14px;font-weight:600}
+#view:has(+#appearance:popover-open) {color:var(--accent-deep);background:var(--soft);border-radius:4px}
 #appearance {
   position:fixed;inset:76px max(4%,(100% - 1336px)/2) auto auto;margin:0;
   background:white;color:inherit;border:1px solid var(--line);box-shadow:0 10px 32px #17150f24;
-  border-radius:6px;padding:18px 20px;width:min(270px,94vw);max-height:calc(100dvh - 88px)
+  border-radius:6px;padding:18px 20px;width:min(296px,94vw);max-height:calc(100dvh - 88px);overflow-y:auto
 }
+#appearance fieldset label {font-size:12.5px}
 #appearance .switch {justify-content:space-between;padding-top:16px}
 #appearance fieldset {border:0;border-bottom:1px solid var(--line);padding:0 0 16px;margin:16px 0 0;font-size:14px}
 #appearance legend {padding:0 0 8px;font-weight:500}
@@ -148,8 +154,8 @@ body.playing #scroll-controls {bottom:72px}
 .meta span {color:var(--muted);margin-top:4px;font-size:14px}
 .tags {flex-wrap:wrap;gap:5px;padding-right:2px}
 .nowrap section>.panel {overflow-x:auto}
-.ordernum {font-weight:800;font-size:14px;color:#e7551d}
-.ordernum:hover {color:#bc441a}
+.ordernum {font-weight:800;font-size:14px;color:var(--accent-deep)}
+.ordernum:hover {color:var(--accent-deep)}
 .tag,.more {font-size:12px;font-weight:600;border-radius:3px;padding:5px 9px;max-width:100%;overflow-wrap:anywhere}
 .tag:hover {box-shadow:inset 0 0 0 1px}
 .tag.active,.tag.active:hover {box-shadow:inset 0 0 0 2px;font-weight:800}
@@ -168,10 +174,10 @@ body.playing #scroll-controls {bottom:72px}
 .actions {gap:7px}
 .actions>* {height:33px;width:33px;border-radius:3px}
 .actions button {color:#777871}
-.actions button:hover,.buy:hover,.entry button:hover {color:#bc441a;background:var(--soft)}
+.actions button:hover,.buy:hover,.entry button:hover {color:var(--accent-deep);background:var(--soft)}
 .buy,.actions button:last-child {border:1px solid #dcddd6;font-weight:700;color:var(--ink)}
 .buy {width:auto;min-width:33px;padding:0 5px;font-size:13px}
-.actions [title="Remove from Buy next"]:last-child {background:var(--soft);color:#e7551d;border-color:#ffcfb9}
+.actions [title="Remove from Buy next"]:last-child {background:var(--soft);color:var(--accent-deep);border-color:#ffcfb9}
 tbody tr.queued {background:var(--soft);box-shadow:inset 4px 0 var(--accent)}
 tbody tr.skipped {background:#efefec}
 .dark tbody tr.skipped {background:#303032}
@@ -179,7 +185,7 @@ tbody tr.skipped {background:#efefec}
 .foot,.totals {justify-content:space-between}
 .foot,#empty {padding:18px 4px;font-size:14px;color:var(--muted)}
 .foot {padding:0 2px 14px;gap:10px;font-size:13px}
-#details {color:#ad411b;font-weight:600;text-align:right}
+#details {color:var(--accent-deep);font-weight:600;text-align:right}
 .jump {display:none}
 #scroll-controls:not([hidden]) {
   display:flex;position:fixed;right:14px;bottom:12px;z-index:3;border-radius:22px;
@@ -246,7 +252,7 @@ dialog p {line-height:1.55;margin:16px 0}
   .top {gap:14px}
   .moves {display:flex}
   .jump {display:flex;position:sticky;bottom:12px;width:max-content;background:var(--ink);color:white;border-radius:22px;margin:12px auto 0;padding:10px 16px;font-weight:600;box-shadow:0 3px 10px #0002}
-  #jumpCount {color:#ff986e}
+  #jumpCount {color:var(--accent)}
 }
 @media(max-width:700px) {
   .wrap {width:93%}

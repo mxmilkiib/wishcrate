@@ -123,6 +123,27 @@ tagCount.onchange=event=>{
     row.querySelector('.tags').innerHTML=tagList(byId.get(row.dataset.id).tags)
   }
 }
+const uiSize=$('#ui-size')
+const savedSize=[...uiSize.elements].find(input=>input.value===String(appearance.uiSize))
+if (savedSize) savedSize.checked=true
+function applySize() {
+  document.documentElement.style.zoom=uiSize.querySelector(':checked').value
+}
+applySize()
+uiSize.onchange=event=>{
+  appearance.uiSize=Number(event.target.value)
+  save('appearance',appearance)
+  applySize()
+  fitColumns()
+}
+const themePicker=$('#theme')
+const savedTheme=[...themePicker.elements].find(input=>input.value===(appearance.theme??''))
+if (savedTheme) savedTheme.checked=true
+document.documentElement.dataset.theme=themePicker.querySelector(':checked').value
+themePicker.onchange=event=>{
+  document.documentElement.dataset.theme=appearance.theme=event.target.value
+  save('appearance',appearance)
+}
 const queuedItems = () => queue.map(id => byId.get(id))
 function persist() {
   save('plan:'+user,{queue,skipped:[...skipped],hide:$('#hide').checked})

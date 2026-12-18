@@ -41,6 +41,14 @@
     <button id="view" popovertarget="appearance" title="Appearance"><span data-icon="sliders"></span>View</button>
     <div id="appearance" popover>
       <strong>Appearance</strong>
+      <fieldset id="ui-size">
+        <legend>Interface size</legend>
+        <div>
+          <label><input type="radio" name="uiSize" value="0.85">Small</label>
+          <label><input type="radio" name="uiSize" value="1" checked>Medium</label>
+          <label><input type="radio" name="uiSize" value="1.15">Large</label>
+        </div>
+      </fieldset>
       <fieldset id="tag-count">
         <legend>Tags per release</legend>
         <div>
@@ -59,13 +67,22 @@
           <label><input type="radio" name="placement" value="top">Top</label>
         </div>
       </fieldset>
-      <label class="switch">Wider wishlist table<input type="checkbox" id="wide"></label>
       <label class="switch">Never wrap genre tags<input type="checkbox" id="nowrap"></label>
+      <label class="switch">Wider wishlist table<input type="checkbox" id="wide"></label>
       <label class="switch">Convert currencies<input type="checkbox" id="convert"></label>
-      <label class="switch">Dark mode<input type="checkbox" id="dark"></label>
       <label class="switch">Compact wishlist<input type="checkbox" id="compact-table"></label>
       <label class="switch">Compact Buy next<input type="checkbox" id="compact-queue"></label>
       <label class="switch">Tighter section spacing<input type="checkbox" id="tight"></label>
+      <label class="switch">Dark mode<input type="checkbox" id="dark"></label>
+      <fieldset id="theme">
+        <legend>Theme</legend>
+        <div>
+          <label><input type="radio" name="theme" value="" checked>Ember</label>
+          <label><input type="radio" name="theme" value="ocean">Ocean</label>
+          <label><input type="radio" name="theme" value="forest">Forest</label>
+          <label><input type="radio" name="theme" value="plum">Plum</label>
+        </div>
+      </fieldset>
     </div>
     <button id="help" title="How it works" aria-label="How it works" data-icon="help"></button>
   </div>
