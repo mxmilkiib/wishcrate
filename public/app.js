@@ -18,7 +18,8 @@ const paths = {
   play: '<circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M10 8.5v7l6-3.5z"/>',
   prev: '<path fill="currentColor" stroke="none" d="M16 6v12l-9-6z"/><path stroke-width="2.4" d="M7 6v12"/>',
   next: '<path fill="currentColor" stroke="none" d="M8 6v12l9-6z"/><path stroke-width="2.4" d="M17 6v12"/>',
-  grip: [5,12,19].map(y => `<path stroke-width="3.6" d="M8 ${y}h.01M16 ${y}h.01"/>`).join('')
+  grip: [5,12,19].map(y => `<path stroke-width="3.6" d="M8 ${y}h.01M16 ${y}h.01"/>`).join(''),
+  move: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>'
 }
 const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[key]}</svg>`
 document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon))
@@ -60,6 +61,7 @@ placement.onchange=event=>{
   $('.layout').dataset.placement=document.documentElement.dataset.placement=appearance.placement=event.target.value
   save('appearance',appearance)
   fitColumns()
+  applyFloatBottom()
 }
 function updateScrollControls() {
   if (appearance.folded) $('#queue').classList.toggle('pinned',$('.layout').getBoundingClientRect().top<=0)
@@ -68,6 +70,66 @@ function updateScrollControls() {
   $('#to-bottom').hidden=atBottom
   $('#scroll-controls').hidden=atTop&&atBottom
 }
+const floatHandle=$('#queue-move')
+function floatingActive() {
+  return !appearance.folded && document.documentElement.dataset.placement==='floating'
+}
+function floatLimits() {
+  const edge=12
+  return {min:edge,max:Math.max(edge,innerHeight-$('#queue').offsetHeight-edge)}
+}
+function clampFloatBottom(value) {
+  const {min,max}=floatLimits()
+  return Math.min(Math.max(value,min),max)
+}
+function setFloatBottom(bottom) {
+  $('#queue').style.bottom=bottom+'px'
+  floatHandle.setAttribute('aria-valuenow',Math.round(bottom))
+  floatHandle.setAttribute('aria-valuetext',`${Math.round(bottom)} pixels from the bottom`)
+}
+function applyFloatBottom() {
+  const queue=$('#queue')
+  if (!floatingActive()) {
+    queue.style.bottom=''
+    return
+  }
+  const {min,max}=floatLimits()
+  floatHandle.setAttribute('aria-valuemin',min)
+  floatHandle.setAttribute('aria-valuemax',max)
+  setFloatBottom(clampFloatBottom(appearance.floatBottom??64))
+}
+let floatDrag
+floatHandle.addEventListener('pointerdown',event=>{
+  if (!floatingActive() || (event.pointerType==='mouse' && event.button!==0)) return
+  floatDrag={pointerId:event.pointerId,y:event.clientY,bottom:clampFloatBottom(appearance.floatBottom??64),moved:false}
+  floatDrag.current=floatDrag.bottom
+  floatHandle.setPointerCapture(event.pointerId)
+})
+floatHandle.addEventListener('pointermove',event=>{
+  if (!floatDrag || event.pointerId!==floatDrag.pointerId) return
+  floatDrag.current=clampFloatBottom(floatDrag.bottom+floatDrag.y-event.clientY)
+  floatDrag.moved=true
+  setFloatBottom(floatDrag.current)
+})
+function endFloatDrag(event) {
+  if (!floatDrag || event.pointerId!==floatDrag.pointerId) return
+  if (floatDrag.moved) {
+    appearance.floatBottom=floatDrag.current
+    save('appearance',appearance)
+  }
+  floatDrag=null
+}
+floatHandle.addEventListener('pointerup',endFloatDrag)
+floatHandle.addEventListener('pointercancel',endFloatDrag)
+floatHandle.addEventListener('keydown',event=>{
+  if (!['ArrowUp','ArrowDown'].includes(event.key) || !floatingActive()) return
+  event.preventDefault()
+  const step=event.shiftKey?80:24
+  const current=clampFloatBottom(appearance.floatBottom??64)
+  appearance.floatBottom=clampFloatBottom(current+(event.key==='ArrowUp'?step:-step))
+  save('appearance',appearance)
+  applyFloatBottom()
+})
 let scrolling,scrollEndTimer
 function noteScrolling() {
   scrolling=true
@@ -83,8 +145,12 @@ window.addEventListener('scroll',()=>{
   noteScrolling()
   updateScrollControls()
 },{passive:true})
-window.addEventListener('resize',updateScrollControls)
+window.addEventListener('resize',()=>{
+  updateScrollControls()
+  applyFloatBottom()
+})
 new ResizeObserver(updateScrollControls).observe(document.body)
+new ResizeObserver(applyFloatBottom).observe($('#queue'))
 function scrollAnchor() {
   const focus=innerHeight*2/3
   let row=document.elementFromPoint(100,focus)?.closest('tbody tr')
@@ -110,6 +176,7 @@ $('#to-bottom').onclick=()=>window.scrollTo(0,document.documentElement.scrollHei
 function setFolded(folded) {
   document.documentElement.classList.toggle('folded',folded)
   updateScrollControls()
+  applyFloatBottom()
   $('#fold').setAttribute('aria-expanded',String(!folded))
   $('#fold').title=folded?'Expand Buy next':'Collapse Buy next'
 }

@@ -228,7 +228,11 @@ tbody tr.skipped {background:#efefec}
 #empty {padding:35px;text-align:center}
 aside {align-self:start;position:sticky;top:18px}
 #queue {max-height:calc(100vh - 36px);display:flex;flex-direction:column}
-.banner {flex:none;padding:25px 23px;height:136px;background:#ffe6ce url("/crate.svg") no-repeat right bottom;background-size:auto 96%;border-bottom:1px solid #eed7c4}
+.banner {position:relative;flex:none;padding:25px 23px;height:136px;background:#ffe6ce url("/crate.svg") no-repeat right bottom;background-size:auto 96%;border-bottom:1px solid #eed7c4}
+#queue-move {display:none;position:absolute;top:8px;right:8px;width:29px;height:29px;border-radius:50%;color:#74503c;background:#ffffff57}
+#queue-move:hover {color:var(--accent-deep);background:white}
+.dark #queue-move {color:#f8d4bc;background:#0003}
+.dark #queue-move:hover {color:var(--accent);background:#0006}
 #fold {gap:9px;letter-spacing:inherit}
 #fold span {border-radius:50%;background:#ffffff52;width:25px;height:25px}
 h2 {font-size:26px;letter-spacing:-1px;font-weight:800}
@@ -377,6 +381,8 @@ html:not(.folded) [data-placement="floating"] #queue {
   box-shadow:0 8px 36px #0003
 }
 html:not(.folded) [data-placement="floating"] .banner {background-size:auto 100%;height:auto;padding:14px 18px}
+html:not(.folded) [data-placement="floating"] #queue-move {display:grid;cursor:grab;touch-action:none}
+html:not(.folded) [data-placement="floating"] #queue-move:active {cursor:grabbing}
 @media(max-height:600px) {
   [data-placement]:not([data-placement="side"]) .banner p,
   [data-placement]:not([data-placement="side"]) .drop {display:none}

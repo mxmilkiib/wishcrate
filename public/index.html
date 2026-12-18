@@ -125,6 +125,7 @@
     </section>
     <aside class="panel" id="queue">
       <div class="banner">
+        <div id="queue-move" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Move Buy next up or down" aria-valuemin="12" aria-valuemax="1000" aria-valuenow="64" title="Move Buy next up or down" data-icon="move"></div>
         <h2><button id="fold" aria-expanded="true" aria-controls="list">
           Buy next <b class="count" id="queued"></b><span data-icon="up"></span>
         </button></h2>
@@ -153,6 +154,7 @@
   <h2>Using Wishcrate</h2>
   <p>Enter the username from bandcamp.com/username to load a public fan wishlist. The demo uses sample prices and tags.</p>
   <p>Drag a release to Buy next or press +. Drag again to reorder, or focus a queue item and use the up and down arrow keys. On touchscreens use the arrow buttons.</p>
+  <p>When Buy next is floating, drag the vertical arrows in its header to move it up or down the right edge. The position is remembered. Focus the arrows to use the keyboard.</p>
   <p>The eye button dims a release without removing it from Bandcamp. Skips, queue order and wishlist data stay in this browser. Reloading a saved username uses the cache. Use refresh to check for changes.</p>
   <p>Press the play button on artwork to preview a release in Bandcamp's embedded player. It keeps playing while scrolling or filtering. Some releases may ask Bandcamp for verification instead of playing.</p>
   <p>Prices and tags load as releases come into view. Use Load all details for complete filters and sorting. Currency estimates use Frankfurter exchange rates before tax and fees. Hover over a price or select Original for Bandcamp prices. Buy opens Bandcamp in a new tab.</p>
