@@ -69,3 +69,8 @@ release page, not an automatic checkout.
 Reloading a username uses the browser cache. Refresh beside the username
 fetches the wishlist again and reloads details as releases come into view.
 Bandcamp may limit requests or change its page structure.
+
+## License
+
+Wishcrate is distributed under the GNU Affero General Public License,
+version 3. See [LICENSE](LICENSE).
