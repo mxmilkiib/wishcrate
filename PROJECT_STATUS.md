@@ -92,8 +92,9 @@ has independent storage. Moving hosts does not transfer a queue.
   It gives Release at least 34% of the natural panel width (up to 400px) to
   reduce multi-line titles, then expands the table so the widest tag row fits
   on one line, capped at 55% of the viewport width. Rows wider than that cap
-  can overflow because their tags remain on one line. When the option is off
-  the table keeps its natural width and tags wrap freely.
+  keep their tag chips unbreakable, but the chips can wrap onto further lines.
+  When the option is off the table keeps its natural width and tags wrap
+  freely.
 - Details are prefetched 600px beyond the viewport. Arriving details are
   batched, and wheel or touch scrolling defers row mutations until shortly
   after scrolling stops. When applied, row updates and column fitting preserve
