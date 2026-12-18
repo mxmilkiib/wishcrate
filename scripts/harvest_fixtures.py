@@ -9,6 +9,7 @@ parser consumes. Run when Bandcamp markup changes or fixtures go missing:
 """
 
 import json
+import sys
 from pathlib import Path
 
 import requests
@@ -36,8 +37,7 @@ def harvest_album():
     sellers = blob.get("item_sellers") or {}
     keep = {k: {kk: v[kk] for kk in ("currency", "category") if kk in v} for k, v in list(sellers.items())[:1]}
     blob_el["data-blob"] = json.dumps({"item_sellers": keep})
-    html = "\n".join([SHELL_HEAD, str(tags), str(buy), str(blob_el), SHELL_TAIL])
-    (FIXTURES / "album.html").write_text(html)
+    return "\n".join([SHELL_HEAD, str(tags), str(buy), str(blob_el), SHELL_TAIL])
 
 
 def harvest_fan():
@@ -60,13 +60,46 @@ def harvest_fan():
     slim["wishlist_data"]["sequence"] = keep
     slim["wishlist_data"]["item_count"] = len(keep)
     pd["data-blob"] = json.dumps(slim)
-    html = SHELL_HEAD + "\n" + str(pd) + "\n" + SHELL_TAIL
-    (FIXTURES / "fan.html").write_text(html)
+    return SHELL_HEAD + "\n" + str(pd) + "\n" + SHELL_TAIL
+
+
+def parseable(fixture):
+    """True when HTML still parses into the shapes the app relies on."""
+    import server
+    soup = BeautifulSoup(fixture, "html.parser")
+    original = server.page
+    server.page = lambda url: soup
+    try:
+        if soup.select_one(".tralbum-tags"):
+            result = server.details("https://example.bandcamp.com/album/x")
+            return bool(result["tags"]) and bool(result["currency"])
+        return bool(server.wishlist("andrewjervis")["items"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
+    finally:
+        server.page = original
 
 
 if __name__ == "__main__":
+    if "--check" in sys.argv:
+        # Compare live markup with the committed fixtures without overwriting:
+        # failure means Bandcamp rearranged something or the fixtures aged.
+        sys.path.insert(0, str(ROOT))
+        stale = []
+        for name, harvest in (("album.html", harvest_album), ("fan.html", harvest_fan)):
+            fresh = harvest()
+            current = (FIXTURES / name).read_text() if (FIXTURES / name).exists() else ""
+            if not parseable(fresh):
+                print(f"{name}: live markup no longer parses - parser needs attention")
+                stale.append(name)
+            elif not parseable(current):
+                print(f"{name}: committed fixture no longer parses - regenerate fixtures")
+                stale.append(name)
+            else:
+                print(f"{name}: live markup still parses")
+        raise SystemExit(1 if stale else 0)
     FIXTURES.mkdir(parents=True, exist_ok=True)
-    harvest_album()
-    harvest_fan()
+    (FIXTURES / "album.html").write_text(harvest_album())
+    (FIXTURES / "fan.html").write_text(harvest_fan())
     for fixture in sorted(FIXTURES.iterdir()):
         print(f"{fixture.name}: {fixture.stat().st_size} bytes")
