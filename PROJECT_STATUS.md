@@ -177,3 +177,23 @@ Bandcamp API.
    top and bottom controls midway through the list at desktop and mobile widths.
 4. After confirming the preview, publish with `vercel --prod`. Record the URL
    and results here. Verify again on production because network behaviour can differ.
+
+## Deployment log
+
+2026-12-18 - deployed to https://bandcamp-wishlist-list.vercel.app through the
+preview at bandcamp-wishlist-list-nyfwor9lt-milkii-brewsters-projects.vercel.app.
+Preview deployments sit behind Vercel Authentication, so preview verification
+used `vercel curl`: the wishlist endpoint returned the avatar, fan ID and 718
+total with correct first-page items, `/api/more` paginated (page two yielded 100
+further releases) and `/api/details` returned correct tags, prices and the
+minimum-price flag against live Bandcamp.
+
+Production verification afterwards, in headless Chromium against the live
+site with the 718-release list: all rows rendered, the avatar image loaded,
+tags and prices arrived for the visible rows, queue and skip entries survived
+a reload, the floating scroll controls appeared midway through the list, and
+the mobile grid stayed intact at 390px. The detail endpoint answered the first
+request with `x-vercel-cache: MISS` and the repeat with `x-vercel-cache: HIT`,
+confirming the shared edge cache works as designed. Vercel strips the
+`s-maxage` and stale directives downstream after consuming them, so browsers
+see only `public, max-age=0` - expected behaviour.
