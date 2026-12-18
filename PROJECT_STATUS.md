@@ -18,7 +18,12 @@ do not automatically update any host; redeploy with `vercel deploy --prod`.
 ## Request flow
 
 1. `public/index.html`, `public/style.css` and `public/app.js` implement the browser
-   interface. On first visit the editable demo uses sample releases, not a fan account.
+   interface. On first visit the editable demo uses sample releases, not a fan
+   account. DM Sans is self-hosted as variable woff2 files under `public/fonts/`,
+   so the interface makes no third-party render-blocking requests. Both server
+   surfaces send a Content Security Policy allowing only same-origin scripts,
+   styles and fonts, bcbits images, the bandcamp.com player frame and the
+   Frankfurter rates API.
 2. Bandcamp does not permit direct cross-origin browser reads. The browser calls
    same-origin `/api/` endpoints. `worker.js` uses Cloudflare HTMLRewriter;
    `server.py` parses the same public data for local Python and Vercel.
@@ -79,7 +84,8 @@ has independent storage. Moving hosts does not transfer a queue.
   refetched lazily; entries written before timestamps existed count as expired.
   Refreshing a wishlist bypasses the cache entirely.
 - `plan:<username>` holds queue order, skipped IDs and the hide-skipped setting.
-  Neither skipping nor reordering changes Bandcamp.
+  Neither skipping nor reordering changes Bandcamp. Other open tabs following
+  the same user pick up plan changes live through storage events.
 - `appearance` stores theme, density, tag count, table width, currency
   conversion, row-action visibility, never-wrap tags and Buy next placement,
   folding and floating vertical position. `currency`, `rates` and `ratesTime`
@@ -118,8 +124,10 @@ has independent storage. Moving hosts does not transfer a queue.
   it after the wishlist, and Side keeps the original sticky sidebar. The
   floating panel's vertical-arrow slider can be dragged or adjusted with the
   arrow keys. Its distance from the bottom of the viewport is remembered and
-  clamped so the panel stays 12px inside the viewport. Folding always turns it
-  into a compact strip above the list.
+  clamped so the panel stays 12px inside the viewport. When the player is
+  open and horizontally overlaps the queue, the lower clamp lifts to keep
+  the queue clear of it. Folding always turns it into a compact strip above
+  the list.
 - Wider wishlist table applies to the main content wrap in every placement.
   Non-side placements use the normal width unless the option is enabled, so
   the toggle still changes the table width while Buy next is floating.
@@ -162,7 +170,8 @@ checks and `python3 -m unittest discover -s tests` for the parser tests.
 The smoke script starts the Python server if needed, drives headless
 Chromium against the deterministic demo list and exits non-zero on failure.
 The parser tests run offline against trimmed real-world fixtures in
-`tests/fixtures/`, regenerated with `python3 scripts/harvest_fixtures.py`.
+`tests/fixtures/`, regenerated with `python3 scripts/harvest_fixtures.py`; running it with `--check`
+compares live Bandcamp markup against the fixtures without overwriting them.
 Neither catches Bandcamp markup changes directly: live wishlist behaviour
 still needs the manual checks below because the demo does not exercise the
 Bandcamp API.
