@@ -15,6 +15,10 @@ FILES = {"/": "text/html", "/app.js": "text/javascript", "/style.css": "text/css
          "/fonts/dm-sans-latin.woff2": "font/woff2", "/fonts/dm-sans-latin-ext.woff2": "font/woff2"}
 BASE = "https://bandcamp.com"
 RELEASE = re.compile(r"https://[a-z0-9-]+\.bandcamp\.com/(album|track)/[\w-]+")
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; "
+       "img-src 'self' https://*.bcbits.com; frame-src https://bandcamp.com; "
+       "connect-src 'self' https://api.frankfurter.dev; object-src 'none'; "
+       "base-uri 'none'; form-action 'self'; frame-ancestors 'self'")
 
 
 def page(url):
@@ -133,6 +137,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Cache-Control", cache)
+        self.send_header("Content-Security-Policy", CSP)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
