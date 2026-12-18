@@ -6,7 +6,7 @@
   --paper:#faf9f6;
   --line:#e3e1da;
   --accent:#ff6635;
-  --accent-deep:#e7551d;
+  --accent-deep:#bf3f0f;
   --soft:#fff0e7;
   font:15px "DM Sans","Liberation Sans",sans-serif;
   color:var(--ink);
@@ -15,7 +15,7 @@
 :root[data-theme="ocean"] {--accent:#2273c4;--accent-deep:#1a5a9e;--soft:#e4eefb}
 :root[data-theme="forest"] {--accent:#3d8a4f;--accent-deep:#2c6b3c;--soft:#e5f1e4}
 :root[data-theme="plum"] {--accent:#8f4da0;--accent-deep:#723a82;--soft:#f3e5f8}
-:root[data-theme="amber"] {--accent:#f0a91f;--accent-deep:#a96f00;--soft:#fff0c8}
+:root[data-theme="amber"] {--accent:#f0a91f;--accent-deep:#966200;--soft:#fff0c8}
 :root[data-theme="rose"] {--accent:#e14e72;--accent-deep:#ad2947;--soft:#fbe2e8}
 :root[data-theme="teal"] {--accent:#159e97;--accent-deep:#0d716c;--soft:#dcf1ef}
 :root[data-theme="indigo"] {--accent:#7375d8;--accent-deep:#4f51aa;--soft:#e6e7fa}
@@ -415,6 +415,7 @@ html:not(.folded)[data-placement="floating"] #scroll-controls:not([hidden]) {rig
   --line:#41413f;
   --soft:#472e24;
   --surface:#242524;
+  --accent-deep:#ff9b73;
   background:linear-gradient(100deg,#171817,#1c1d1c 55%,#171817)
 }
 .dark :is(header,.panel,dialog,#appearance),.dark .field {background:var(--surface);border-color:var(--line)}
