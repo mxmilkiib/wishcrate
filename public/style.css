@@ -87,8 +87,8 @@ select {appearance:none;padding:0 34px 0 40px;height:100%;font-weight:600;outlin
 #genre {width:143px}
 #sort {width:166px}
 .heading .currency {margin-left:auto;height:34px;padding:0;max-width:none}
-.currency select {padding:0 31px 0 10px;width:84px}
-.currency:has([value=""]:checked) select {width:99px}
+.currency select {padding:0 31px 0 10px;width:102px}
+.currency:has([value=""]:checked) select {width:106px}
 .heading .switch {margin-left:0}
 #rates-status {color:var(--muted)}
 .price {overflow-wrap:anywhere}
