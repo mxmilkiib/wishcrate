@@ -1,6 +1,6 @@
 # Wishcrate project status
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 ## Where it runs
 
@@ -27,13 +27,17 @@ do not automatically update any host; redeploy with `vercel deploy --prod`.
    `GET /api/more?fan=...&token=...` fetches up to 100 more items per request.
    The browser follows tokens, detects repeated pages and deduplicates by release ID.
 4. `GET /api/details?url=...` reads genre tags and the digital purchase price
-   from a Bandcamp album or track page. The browser requests visible and queued
+   from a Bandcamp album or track page. Pure name-your-price pages show no
+   amount, so the seller's currency is recovered from the page's embedded
+   `item_sellers` data instead. The browser requests visible and queued
    releases first, with up to three requests in flight. Load all details fills
    in the remainder for filtering and price sorting. A missing price is not zero.
 5. The browser loads artwork and profile photos from Bandcamp's image CDN.
    A username initial stands in for an unavailable photo. Frankfurter rates
    are cached for 24 hours. Estimates default to GBP, with separate totals
-   for unsupported currencies. Buy opens Bandcamp; Wishcrate never checks out.
+   for unsupported currencies. A Convert currencies view option toggles
+   conversion; with it off, prices and queue totals stay in their original
+   currencies. Buy opens Bandcamp; Wishcrate never checks out.
 6. Preview uses Bandcamp's official embedded player iframe, built from the
    release type and numeric ID already present in wishlist data. It loads in a
    floating bar on demand, so no per-release requests are needed. Bandcamp may
@@ -51,8 +55,35 @@ has independent storage. Moving hosts does not transfer a queue.
 - `detail:<release ID>` holds tags, original currency, price and minimum-price flag.
 - `plan:<username>` holds queue order, skipped IDs and the hide-skipped setting.
   Neither skipping nor reordering changes Bandcamp.
-- `appearance` stores theme, density, tag count, table width and Buy next placement
-  and folding. `currency`, `rates` and `ratesTime` control price presentation.
+- `appearance` stores theme, density, tag count, table width, currency
+  conversion, never-wrap tags and Buy next placement and folding.
+  `currency`, `rates` and `ratesTime` control price presentation.
+
+## Interface behaviour
+
+- The table uses fixed layout. The Release column width is measured from the
+  widest title in the loaded items (capped at 500px and 45% of the table) and
+  the genre tags column absorbs the remaining width, so empty title space
+  cannot starve the tags. Measurement happens synchronously inside one
+  animation frame with a `measuring` class that stops flex items shrinking.
+- The Never wrap genre tags option only acts at viewports of 1200px or wider.
+  The table width expands so the widest tag row fits on one line, capped at
+  55% of the viewport width; rows beyond that cap wrap as usual. When the
+  option is off the table keeps its natural width and tags wrap freely.
+- Row actions (skip, buy, queue) are always visible in a 128px column, except
+  when never-wrap is active at 1200px or wider on a hover-capable device: the
+  column collapses to a 14px sticky stub and the buttons appear as a floating
+  overlay on row hover or focus, pinned to the visible right edge even when
+  the widened table scrolls horizontally within its panel.
+- Queued rows show their Buy next position number in place of the add button.
+  Clicking a genre tag filters by it, highlights matching tags across the
+  table and clicking again clears the filter. The playing release keeps an
+  accent-outlined cover with a pulsing indicator in both lists.
+- Dragging a row dims it and gives it a dashed accent outline until the drag
+  ends. The floating scroll controls hide only the arrow for the edge the
+  page is already at, keeping the opposite direction available.
+- Dark mode follows the browser's preferred colour scheme until the user
+  toggles it explicitly, after which the saved choice wins.
 
 ## Deployment checks
 
