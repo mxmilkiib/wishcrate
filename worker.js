@@ -48,7 +48,8 @@ async function wishlist(name) {
   if (!blob) fail(404,'No public fan profile found. Check the username.')
   const profile=JSON.parse(decode(blob))
   const wish=profile.wishlist_data
-  if (!wish || wish.hidden) fail(404,'No public wishlist found.')
+  if (!wish) fail(404,'No public wishlist found.')
+  if (wish.hidden) fail(400,'This wishlist is private.')
   const items=wish.sequence.map(key=>release(profile.item_cache.wishlist[key]))
   return {items,fan:profile.fan_data.fan_id,avatar:profile.fan_data.photo?.image_id??null,total:wish.item_count,
     next:items.length<wish.item_count?wish.last_token:null}
