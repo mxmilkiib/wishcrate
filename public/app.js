@@ -553,7 +553,8 @@ function fitTableColumns() {
   const width=table.parentElement.clientWidth
   const fixed=head[2].offsetWidth+head[3].offsetWidth
   const nowrap=document.documentElement.classList.contains('nowrap') && matchMedia('(min-width:1200px)').matches
-  const releaseWidth=Math.min(typicalRelease+2,500,Math.round(width*0.45))
+  const balancedRelease=nowrap?Math.round(width*0.34):0
+  const releaseWidth=Math.min(Math.max(typicalRelease+2,balancedRelease),nowrap?400:500,Math.round(width*0.45))
   head[0].style.width=releaseWidth+'px'
   if (!nowrap) {
     table.style.width=''
