@@ -317,7 +317,7 @@ function flushDetails() {
     }
     if (queueChanged) renderQueue()
   })
-  fitColumns()
+  if (nowrapActive()) fitColumns()
   updateFilters()
   if (!active && !pending.size) {
     loadingAll=false
@@ -533,6 +533,9 @@ function measureTags(tags) {
   const gap=parseFloat(getComputedStyle(tags).columnGap)||0
   return [...tags.children].reduce((width,child)=>width+child.offsetWidth,0)+gap*(count-1)+4
 }
+function nowrapActive() {
+  return document.documentElement.classList.contains('nowrap') && matchMedia('(min-width:1200px)').matches
+}
 function fitTableColumns() {
   const table=$('table')
   const head=table.tHead.rows[0].cells
@@ -552,7 +555,7 @@ function fitTableColumns() {
   // one compilation outlier should not narrow the tags on every row.
   const width=table.parentElement.clientWidth
   const fixed=head[2].offsetWidth+head[3].offsetWidth
-  const nowrap=document.documentElement.classList.contains('nowrap') && matchMedia('(min-width:1200px)').matches
+  const nowrap=nowrapActive()
   const balancedRelease=nowrap?Math.round(width*0.34):0
   const releaseWidth=Math.min(Math.max(typicalRelease+2,balancedRelease),nowrap?400:500,Math.round(width*0.45))
   head[0].style.width=releaseWidth+'px'
