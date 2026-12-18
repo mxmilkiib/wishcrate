@@ -122,7 +122,9 @@ class Handler(BaseHTTPRequestHandler):
             status = 200
         except requests.HTTPError as err:
             status = err.response.status_code
-            data = {"error": {404: "No public wishlist found. Check the username.",
+            missing = "This release is no longer available." if req.path == "/api/details" \
+                else "No public wishlist found. Check the username."
+            data = {"error": {404: missing,
                               429: "Bandcamp rate limit reached. Try again later."}.get(
                                   status, "Bandcamp couldn't serve this request. Try again later.")}
         except (requests.RequestException, KeyError, TypeError, json.JSONDecodeError):
