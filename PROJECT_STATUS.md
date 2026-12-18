@@ -29,7 +29,7 @@ do not automatically update any host; redeploy with `vercel deploy --prod`.
 4. `GET /api/details?url=...` reads genre tags and the digital purchase price
    from a Bandcamp album or track page. Pure name-your-price pages show no
    amount, so the seller's currency is recovered from the page's embedded
-   `item_sellers` data instead. The browser requests visible and queued
+   `item_sellers` data instead. The browser requests visible, nearby and queued
    releases first, with up to three requests in flight. Load all details fills
    in the remainder for filtering and price sorting. A missing price is not zero.
 5. The browser loads artwork and profile photos from Bandcamp's image CDN.
@@ -40,8 +40,13 @@ do not automatically update any host; redeploy with `vercel deploy --prod`.
    currencies. Buy opens Bandcamp; Wishcrate never checks out.
 6. Preview uses Bandcamp's official embedded player iframe, built from the
    release type and numeric ID already present in wishlist data. It loads in a
-   floating bar on demand, so no per-release requests are needed. Bandcamp may
+   floating bar on demand, so no per-release requests are needed. Dark mode
+   gives newly loaded embeds a matching dark background. Bandcamp may
    occasionally answer an embed with a browser challenge instead of audio.
+
+The Worker currently disables server-side reuse with `Cache-Control: no-store`,
+so every API request reaches Bandcamp. Browser localStorage is the only
+persistent cache.
 
 ## Browser state
 
@@ -56,25 +61,39 @@ has independent storage. Moving hosts does not transfer a queue.
 - `plan:<username>` holds queue order, skipped IDs and the hide-skipped setting.
   Neither skipping nor reordering changes Bandcamp.
 - `appearance` stores theme, density, tag count, table width, currency
-  conversion, never-wrap tags and Buy next placement and folding.
-  `currency`, `rates` and `ratesTime` control price presentation.
+  conversion, row-action visibility, never-wrap tags and Buy next placement
+  and folding. `currency`, `rates` and `ratesTime` control price presentation.
 
 ## Interface behaviour
 
+- The header holds the loaded release count beside the user identity and the
+  display-currency selector. Hide skipped remains a per-user filter but is
+  exposed in the View menu rather than stored as an appearance preference.
 - The table uses fixed layout. The Release column width is measured from the
-  widest title in the loaded items (capped at 500px and 45% of the table) and
-  the genre tags column absorbs the remaining width, so empty title space
-  cannot starve the tags. Measurement happens synchronously inside one
-  animation frame with a `measuring` class that stops flex items shrinking.
+  85th percentile of natural release widths (capped at 500px and 45% of the
+  table), so long compilation titles can wrap without narrowing the tags on
+  every row. The genre tags column absorbs the remaining width. Measurement
+  happens synchronously inside one animation frame with a `measuring` class
+  that shrink-wraps releases and stops flex items shrinking.
 - The Never wrap genre tags option only acts at viewports of 1200px or wider.
   The table width expands so the widest tag row fits on one line, capped at
   55% of the viewport width; rows beyond that cap wrap as usual. When the
   option is off the table keeps its natural width and tags wrap freely.
-- Row actions (skip, buy, queue) are always visible in a 128px column, except
-  when never-wrap is active at 1200px or wider on a hover-capable device: the
-  column collapses to a 14px sticky stub and the buttons appear as a floating
-  overlay on row hover or focus, pinned to the visible right edge even when
-  the widened table scrolls horizontally within its panel.
+- Details are prefetched 600px beyond the viewport. When details still arrive
+  during scrolling, row updates and column fitting preserve the position of a
+  row about two-thirds down the viewport. Native scroll anchoring is disabled
+  in the results panel so the two mechanisms do not double-compensate.
+- Buy next placement applies while the panel is expanded. Top places it before
+  the wishlist, Floating overlays the lower right of the viewport, End places
+  it after the wishlist, and Side keeps the original sticky sidebar. Folding
+  always turns it into a compact strip above the list.
+- Row actions (skip, buy, queue) are always visible in a 128px right-aligned
+  sticky column by default. The price column is sticky beside it, keeping both
+  available when the widened table scrolls horizontally within its panel. Show
+  row actions on hover only removes the action column's width at viewports of
+  701px or wider on hover-capable devices; the buttons appear over the price
+  on row hover or focus, hiding it. Devices without hover keep the actions
+  visible.
 - Queued rows show their Buy next position number in place of the add button.
   Clicking a genre tag filters by it, highlights matching tags across the
   table and clicking again clears the filter. The playing release keeps an
