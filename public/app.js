@@ -59,6 +59,7 @@ $('.layout').dataset.placement=document.documentElement.dataset.placement=placem
 placement.onchange=event=>{
   $('.layout').dataset.placement=document.documentElement.dataset.placement=appearance.placement=event.target.value
   save('appearance',appearance)
+  fitColumns()
 }
 function updateScrollControls() {
   if (appearance.folded) $('#queue').classList.toggle('pinned',$('.layout').getBoundingClientRect().top<=0)
