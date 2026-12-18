@@ -483,7 +483,7 @@ function button(key,label,action=key) {
   return `<button data-action="${action}" title="${label}" aria-label="${label}">${icon(key)}</button>`
 }
 function release(i) {
-  const art=String(i.art).padStart(10,'0')
+  const art=esc(String(i.art).padStart(10,'0'))
   return `<span class="cover"><img loading="lazy" alt="" src="https://f4.bcbits.com/img/a${art}_7.jpg">
     <button class="preview" data-action="preview" title="Preview release" aria-label="Preview ${esc(i.title)}">${icon('play')}</button></span>
     <div class="meta"><a title="${esc(i.title)}" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a><span>${esc(i.artist)}</span></div>`
@@ -714,7 +714,7 @@ function render() {
   $('#results').textContent=`Showing ${rows.length} of ${items.length} releases`
   $('tbody').innerHTML=rows.map(i=>{
     const states=[queue.includes(i.id)?'queued':'',skipped.has(i.id)?'skipped':'',playing===i.id?'now-playing':'']
-    return `<tr draggable="true" data-id="${i.id}" class="${states.join(' ').trim()}">${cells(i)}</tr>`
+    return `<tr draggable="true" data-id="${esc(i.id)}" class="${states.join(' ').trim()}">${cells(i)}</tr>`
   }).join('')
   $('#empty').hidden=!!rows.length
   $('.foot').hidden=$('#details').hidden && rows.length===items.length
@@ -736,7 +736,7 @@ function renderQueue() {
       const shown=converted(i)
       totals.set(shown.currency,(totals.get(shown.currency)||0)+shown.price)
     }
-    return `<div class="entry${playing===i.id?' now-playing':''}" tabindex="0" draggable="true" data-id="${i.id}">
+    return `<div class="entry${playing===i.id?' now-playing':''}" tabindex="0" draggable="true" data-id="${esc(i.id)}">
       ${icon('grip')}<b>${n+1}</b>${release(i)}<span class="price">${price(i)}</span>
       <div class="moves">${n?button('up','Move up'):''}${n<queue.length-1?button('down','Move down'):''}</div>
       ${button('x','Remove from Buy next','toggle')}</div>`
