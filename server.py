@@ -54,6 +54,8 @@ def wishlist(name):
 
 
 def more(fan, token):
+    if not re.fullmatch(r"\d+", fan) or not token or len(token) > 256:
+        raise ValueError("Invalid wishlist page.")
     response = requests.post(f"{BASE}/api/fancollection/1/wishlist_items", timeout=20,
                              json=dict(fan_id=int(fan), older_than_token=token, count=100))
     response.raise_for_status()
@@ -104,11 +106,11 @@ class Handler(BaseHTTPRequestHandler):
         args = dict((key, values[0]) for key, values in parse_qs(req.query).items())
         try:
             if req.path == "/api/wishlist":
-                data = wishlist(args["name"])
+                data = wishlist(args.get("name", ""))
             elif req.path == "/api/more":
-                data = more(args["fan"], args["token"])
+                data = more(args.get("fan", ""), args.get("token", ""))
             elif req.path == "/api/details":
-                data = details(args["url"])
+                data = details(args.get("url", ""))
             else:
                 self.send_error(404)
                 return
