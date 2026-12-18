@@ -588,7 +588,12 @@ $('form').onsubmit=e=>{
   const name=$('#name').value.trim().toLowerCase()
   if (name) load(name)
 }
-$('#help').onclick=()=>$('dialog').showModal()
+if (!read('help-seen')) $('#help').classList.add('pulse')
+$('#help').onclick=()=>{
+  $('#help').classList.remove('pulse')
+  save('help-seen',true)
+  $('dialog').showModal()
+}
 $('#close').onclick=()=>$('dialog').close()
 $('#demo').onclick=()=>{$('dialog').close();load('')}
 fetchRates()
