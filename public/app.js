@@ -338,7 +338,11 @@ async function load(name, refresh=false, urlMode='push') {
   updateUrlUser(user,urlMode)
   if (user) save('last',user)
   $('#name').value=user
-  items=releases.map(item=>({...item,...(!refresh && read('detail:'+item.id))}))
+  items=releases.map(item=>{
+    const detail=!refresh&&read('detail:'+item.id)
+    const fresh=detail&&Date.now()-(detail.time||0)<14*86400000
+    return {...item,...(fresh?detail:null)}
+  })
   byId=new Map(items.map(item=>[item.id,item]))
   const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['a1204527868','a2357320501','a397431580'],skipped:['a1841959426']})
   queue=plan.queue.filter(id=>byId.has(id))
@@ -425,7 +429,7 @@ async function pump() {
     Object.assign(item,data)
     delete item.failed
     rateStreak=0
-    save('detail:'+item.id,data)
+    save('detail:'+item.id,{...data,time:Date.now()})
   } catch (error) {
     if (error.status===429 && (item.attempts=(item.attempts||0)+1)<3) {
       rateStreak++
