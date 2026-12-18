@@ -47,9 +47,10 @@ do not automatically update any host; redeploy with `vercel deploy --prod`.
 Release details are the worthwhile shared-cache candidate: they are public,
 identical for every visitor and account for up to one Bandcamp page request per
 release. The Python/Vercel detail endpoint therefore sends `Cache-Control:
-public, max-age=0, s-maxage=21600, stale-while-revalidate=86400`. Browsers
-still revalidate, while Vercel's CDN can reuse a warm detail response for six
-hours and refresh it in the background for another day. Wishlist and pagination
+public, max-age=0, s-maxage=21600, stale-while-revalidate=86400,
+stale-if-error=86400`. Browsers still revalidate, while Vercel's CDN can reuse
+a warm detail response for six hours, refresh it in the background for another
+day and keep serving it for a day if Bandcamp errors. Wishlist and pagination
 responses remain uncached because they are more volatile and account for few
 requests beside detail lookups. The Cloudflare Worker also remains uncached:
 Bandcamp currently challenges its production network, so a cache there cannot
