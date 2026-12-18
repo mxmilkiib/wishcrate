@@ -1,6 +1,6 @@
 const $ = selector => document.querySelector(selector)
 const paths = {
-  bc: '<path fill="#249aae" stroke="none" d="M0 19 7 5h17l-7 14z"/>',
+  bc: '<path fill="#1da0c3" stroke="none" d="M0 19 7 5h17l-7 14z"/>',
   arrow: '<path d="M3 12h17m-7-7 7 7-7 7"/>',
   help: '<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12 12 14m0 3h.01"/>',
   search: '<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
