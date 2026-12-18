@@ -573,12 +573,17 @@ async function fetchRates() {
   const saved=read('ratesTime')||0
   if (Date.now()-saved<86400000) return
   try {
-    const response=await fetch('https://api.frankfurter.dev/v2/rates?base=GBP',{signal:AbortSignal.timeout(10000)})
-    if (!response.ok) throw new Error()
-    const quotes=await response.json()
+    const [ratesRes,metaRes]=await Promise.all([
+      fetch('https://api.frankfurter.dev/v2/rates?base=GBP',{signal:AbortSignal.timeout(10000)}),
+      fetch('https://api.frankfurter.dev/v2/currencies',{signal:AbortSignal.timeout(10000)})
+    ])
+    if (!ratesRes.ok || !metaRes.ok) throw new Error()
+    const quotes=await ratesRes.json()
+    const meta=await metaRes.json()
+    const fiat=new Set(meta.filter(c=>c.type==='currency'&&c.iso_code!=='XDR').map(c=>c.iso_code))
     const next={GBP:1}
     for (const {quote,rate} of quotes) {
-      if (/^[A-Z]{3}$/.test(quote) && rate>0) next[quote]=rate
+      if (fiat.has(quote) && rate>0) next[quote]=rate
     }
     if (!next.USD || !next.EUR) throw new Error()
     rates=next
