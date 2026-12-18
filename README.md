@@ -52,6 +52,14 @@ Open http://127.0.0.1:8765 and enter the fan name from `bandcamp.com/username`.
 The first visit shows an editable demo. The question mark opens help and a way
 back to the demo.
 
+To run the layout regression checks against the demo in headless Chromium:
+
+```sh
+ node scripts/smoke.mjs
+```
+
+The script starts the Python server itself if port 8765 is free.
+
 ## Interface notes
 
 The View menu controls density, width, themes and Buy next placement. When
@@ -68,7 +76,9 @@ The Python server binds to loopback for local use only.
 
 Wishlist imports follow Bandcamp's pagination. Digital prices and tags need
 one additional request per release, so they load on demand. Load all details
-before filtering an entire list by genre or sorting by price. The currency
+before filtering an entire list by genre or sorting by price. Rate-limited
+requests pause and retry automatically; a `!` price means loading failed and
+can be retried with the button beside Load all details. The currency
 selector defaults to GBP. Prices, sorting and totals use Frankfurter rates
 cached for a day. Original mode and currencies without rates retain their
 listed amounts, with separate totals per currency. A dash means no price was available. Buy opens the

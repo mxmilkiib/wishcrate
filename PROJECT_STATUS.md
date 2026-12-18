@@ -32,6 +32,11 @@ do not automatically update any host; redeploy with `vercel deploy --prod`.
    `item_sellers` data instead. The browser requests visible, nearby and queued
    releases first, with up to three requests in flight. Load all details fills
    in the remainder for filtering and price sorting. A missing price is not zero.
+   A rate-limit answer pauses all detail loading with exponential backoff
+   (5 to 30 seconds) and retries each release up to three times. Releases that
+   still fail show `!` in the price column, and a Retry button beside Load all
+   details reports and reloads the failures. Other errors fail immediately
+   rather than retrying.
 5. The browser loads artwork and profile photos from Bandcamp's image CDN.
    A username initial stands in for an unavailable photo. Frankfurter rates
    are cached for 24 hours. Estimates default to GBP, with separate totals
@@ -115,7 +120,12 @@ has independent storage. Moving hosts does not transfer a queue.
   the toggle still changes the table width while Buy next is floating.
 - The player uses 4px of vertical inner padding. Tighter section spacing
   reduces the search-row controls to 38px high and reduces the horizontal
-  padding inside the search field to 10px.
+  padding inside the search field to 10px. At viewports of 700px or narrower
+  the player drops its title link and tightens its gaps so the embedded
+  controls keep most of the width.
+- While Buy next is floating, the scroll controls sit left of the panel at
+  wider viewports. At 520px or narrower the floating panel spans nearly the
+  whole viewport, so the controls hide rather than covering it.
 - Row actions (skip, buy, queue) are always visible in a 128px right-aligned
   sticky column by default. The price column is sticky beside it, keeping both
   available when the widened table scrolls horizontally within its panel. Show
@@ -138,9 +148,15 @@ has independent storage. Moving hosts does not transfer a queue.
 
 See [README](README.md) for local and Cloudflare commands. Vercel uses
 `vercel.json` to publish `public/` and the three Python endpoints in `api/`,
-which each reuse the shared handler in `server.py`. `requirements.txt` lists
+which each reuse the shared handler in `server.py`. `requirements.txt` pins
 runtime dependencies. No Python service needs to run on the developer's
 machine after deployment.
+
+Before deploying, run `node scripts/smoke.mjs` for the layout regression
+checks. The script starts the Python server if needed, drives headless
+Chromium against the deterministic demo list and exits non-zero on failure.
+Live wishlist behaviour still needs the manual checks below because the demo
+does not exercise the Bandcamp API.
 
 1. Sign in with `vercel login`, verify the account with `vercel whoami`, then
    run `vercel deploy` from the project root for a preview. Use the Other
