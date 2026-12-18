@@ -158,6 +158,15 @@ window.addEventListener('resize',()=>{
   updateScrollControls()
   applyFloatBottom()
 })
+window.addEventListener('storage',e=>{
+  if (e.key!=='wishcrate:plan:'+user||!byId.size) return
+  const plan=read('plan:'+user)
+  if (!plan) return
+  queue=plan.queue.filter(id=>byId.has(id))
+  skipped=new Set(plan.skipped)
+  $('#hide').checked=!!plan.hide
+  render()
+})
 new ResizeObserver(updateScrollControls).observe(document.body)
 new ResizeObserver(applyFloatBottom).observe($('#queue'))
 function scrollAnchor() {
