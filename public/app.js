@@ -348,7 +348,8 @@ function updateCurrencies() {
   const codes=new Set(['GBP','EUR','USD',...Object.keys(rates).sort(),currency])
   currencySelect.replaceChildren(...[...codes].map(code=>{
     const symbol=currencySymbol(code)
-    return new Option(!code?'Original':symbol===code?code:`${code} ${symbol}`,code)
+    const shown=symbol===code?currencySymbol(code,true):symbol
+    return new Option(!code?'Original':shown===code?code:`${code} ${shown}`,code)
   }))
   if (!codes.has('')) currencySelect.add(new Option('Original',''))
   currencySelect.value=currency
@@ -391,10 +392,13 @@ function money(value,code) {
   if (!formatters.has(code)) formatters.set(code,new Intl.NumberFormat('en-US',{style:'currency',currency:code}))
   return formatters.get(code).format(value)
 }
-function currencySymbol(code) {
+function currencySymbol(code,narrow=false) {
   if (!/^[A-Z]{3}$/.test(code||'')) return '¤'
-  if (!formatters.has(code)) formatters.set(code,new Intl.NumberFormat('en-US',{style:'currency',currency:code}))
-  return formatters.get(code).formatToParts(1).find(p=>p.type==='currency')?.value||'¤'
+  const key=narrow?code+':narrow':code
+  if (!formatters.has(key)) {
+    formatters.set(key,new Intl.NumberFormat('en-US',{style:'currency',currency:code,currencyDisplay:narrow?'narrowSymbol':'symbol'}))
+  }
+  return formatters.get(key).formatToParts(1).find(p=>p.type==='currency')?.value||'¤'
 }
 function price(i) {
   if (!i.tags && i.url && !i.failed) return '...'
