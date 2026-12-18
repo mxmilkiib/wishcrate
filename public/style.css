@@ -97,8 +97,8 @@ th:first-child {padding-left:48px;width:38%}
   .wide .layout {grid-template-columns:minmax(0,1fr) 330px}
   .wide .banner {background-size:42% auto}
 }
-th:nth-child(3) {width:64px}
-td.price {padding-right:6px}
+th:nth-child(3) {width:60px}
+td.price {padding-right:2px}
 th:last-child {width:128px;text-align:center;padding-right:10px}
 td,th {padding:0}
 td {height:84px;border-top:1px solid #eae9e4;padding:11px 0}
@@ -138,7 +138,7 @@ body.playing #scroll-controls {bottom:72px}
 .meta a {font-size:16px;font-weight:700;letter-spacing:-.35px}
 .release .meta a {white-space:normal;overflow-wrap:anywhere}
 .meta span {color:var(--muted);margin-top:4px;font-size:14px}
-.tags {flex-wrap:wrap;gap:5px;padding-right:6px}
+.tags {flex-wrap:wrap;gap:5px;padding-right:2px}
 .nowrap section>.panel {overflow-x:auto}
 .ordernum {font-weight:800;font-size:14px;color:#e7551d}
 .ordernum:hover {color:#bc441a}
