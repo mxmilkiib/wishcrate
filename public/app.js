@@ -71,6 +71,26 @@ function updateScrollControls() {
 window.addEventListener('scroll',updateScrollControls,{passive:true})
 window.addEventListener('resize',updateScrollControls)
 new ResizeObserver(updateScrollControls).observe(document.body)
+function scrollAnchor() {
+  const focus=innerHeight*2/3
+  let row=document.elementFromPoint(100,focus)?.closest('tbody tr')
+  if (!row) for (const candidate of $('tbody').rows) {
+    if (candidate.getBoundingClientRect().bottom>focus) {
+      row=candidate
+      break
+    }
+  }
+  return row&&{id:row.dataset.id,top:row.getBoundingClientRect().top}
+}
+function preserveScroll(change) {
+  const anchor=scrollAnchor()
+  change()
+  if (!anchor) return
+  const row=$(`tbody [data-id="${anchor.id}"]`)
+  if (!row) return
+  const delta=row.getBoundingClientRect().top-anchor.top
+  if (delta) scrollBy(0,delta)
+}
 $('#to-top').onclick=()=>window.scrollTo(0,0)
 $('#to-bottom').onclick=()=>window.scrollTo(0,document.documentElement.scrollHeight)
 function setFolded(folded) {
@@ -84,6 +104,7 @@ $('#fold').onclick=()=>{
   appearance.folded=!appearance.folded
   setFolded(appearance.folded)
   save('appearance',appearance)
+  fitColumns()
   if (!appearance.folded && appearance.placement!=='floating') $('#queue').scrollIntoView({block:'nearest'})
 }
 for (const input of document.querySelectorAll('#appearance input[type=checkbox]')) {
@@ -123,6 +144,7 @@ tagCount.onchange=event=>{
   for (const row of $('tbody').rows) {
     row.querySelector('.tags').innerHTML=tagList(byId.get(row.dataset.id).tags)
   }
+  fitColumns()
 }
 const uiSize=$('#ui-size')
 const savedSize=[...uiSize.elements].find(input=>input.value===String(appearance.uiSize))
@@ -237,7 +259,7 @@ let active=0
 const observer=new IntersectionObserver(entries=>{
   for (const e of entries) if (e.isIntersecting && e.target.isConnected) requestDetail(byId.get(e.target.dataset.id))
   pump()
-},{rootMargin:'250px'})
+},{rootMargin:'600px'})
 function requestDetail(item) {
   if (item.url && !item.tags && !item.busy && !item.failed) pending.add(item)
 }
@@ -257,9 +279,11 @@ async function pump() {
   active--
   item.busy=false
   if (!dragging && byId.get(item.id)===item) {
-    const row=$(`tbody [data-id="${item.id}"]`)
-    if (row) row.innerHTML=cells(item)
-    if (queue.includes(item.id)) renderQueue()
+    preserveScroll(()=>{
+      const row=$(`tbody [data-id="${item.id}"]`)
+      if (row) row.innerHTML=cells(item)
+      if (queue.includes(item.id)) renderQueue()
+    })
     fitColumns()
     updateFilters()
     if (!active && !pending.size) {
@@ -439,34 +463,40 @@ function fitColumns() {
   fitting=true
   requestAnimationFrame(()=>{
     fitting=false
-    const table=$('table')
-    const head=table.tHead.rows[0].cells
-    table.style.width=''
-    head[0].style.width=''
-    if (!matchMedia('(min-width:701px)').matches) return
-    const rows=table.tBodies[0].rows
-    if (!rows.length) return
-    table.classList.add('measuring')
-    let widestRelease=0,widestTags=0
-    for (const row of rows) {
-      const release=row.querySelector('.release'),tags=row.querySelector('.tags')
-      if (release) widestRelease=Math.max(widestRelease,release.scrollWidth)
-      if (tags) widestTags=Math.max(widestTags,tags.scrollWidth+4)
-    }
-    table.classList.remove('measuring')
-    if (!widestRelease) return
-    // The Release column is capped at the widest title so the tags column,
-    // which absorbs the remaining width, is not starved by empty title space.
-    const width=table.offsetWidth
-    const fixed=head[2].offsetWidth+head[3].offsetWidth
-    const releaseWidth=Math.min(widestRelease+2,500,Math.round(width*0.45))
-    head[0].style.width=releaseWidth+'px'
-    if (!document.documentElement.classList.contains('nowrap')) return
-    if (!matchMedia('(min-width:1200px)').matches) return
-    const needed=Math.min(widestTags,Math.round(window.innerWidth*0.55))
-    const current=width-releaseWidth-fixed
-    if (needed>current) table.style.width=(width+needed-current)+'px'
+    preserveScroll(fitTableColumns)
   })
+}
+function fitTableColumns() {
+  const table=$('table')
+  const head=table.tHead.rows[0].cells
+  table.style.width=''
+  head[0].style.width=''
+  if (!matchMedia('(min-width:701px)').matches) return
+  const rows=table.tBodies[0].rows
+  if (!rows.length) return
+  table.classList.add('measuring')
+  const releaseWidths=[]
+  let widestTags=0
+  for (const row of rows) {
+    const release=row.querySelector('.release'),tags=row.querySelector('.tags')
+    if (release) releaseWidths.push(release.offsetWidth)
+    if (tags) widestTags=Math.max(widestTags,tags.scrollWidth+4)
+  }
+  table.classList.remove('measuring')
+  if (!releaseWidths.length) return
+  releaseWidths.sort((a,b)=>a-b)
+  const typicalRelease=releaseWidths[Math.ceil(releaseWidths.length*.85)-1]
+  // Use a high percentile rather than the widest release because titles can wrap;
+  // one compilation outlier should not narrow the tags on every row.
+  const width=table.offsetWidth
+  const fixed=head[2].offsetWidth+head[3].offsetWidth
+  const releaseWidth=Math.min(typicalRelease+2,500,Math.round(width*0.45))
+  head[0].style.width=releaseWidth+'px'
+  if (!document.documentElement.classList.contains('nowrap')) return
+  if (!matchMedia('(min-width:1200px)').matches) return
+  const needed=Math.min(widestTags,Math.round(window.innerWidth*0.55))
+  const current=width-releaseWidth-fixed
+  if (needed>current) table.style.width=(width+needed-current)+'px'
 }
 window.addEventListener('resize',fitColumns)
 function render() {
