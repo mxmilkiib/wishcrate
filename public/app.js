@@ -580,6 +580,12 @@ function converted(i) {
   if (!i.price || !rates[currency] || !rates[i.currency] || currency===i.currency) return i
   return {price:i.price*rates[currency]/rates[i.currency],currency}
 }
+function baseValue(i) {
+  if (i.price==null) return null
+  if (!i.price) return 0
+  const rate=rates[i.currency]
+  return rate?i.price/rate:null
+}
 function money(value,code) {
   if (!/^[A-Z]{3}$/.test(code)) return esc(`${value} ${code}`)
   if (!formatters.has(code)) formatters.set(code,new Intl.NumberFormat('en-US',{style:'currency',currency:code}))
@@ -700,8 +706,10 @@ function render() {
     [i.title,i.artist,...(i.tags||[])].some(s=>s.toLowerCase().includes(query)))
   if (sort==='old') rows.reverse()
   if (['title','artist'].includes(sort)) rows.sort((a,b)=>a[sort].localeCompare(b[sort]))
-  if (['low','high'].includes(sort)) rows.sort((a,b)=>
-    (a.price==null)-(b.price==null) || (converted(a).price-converted(b).price)*(sort==='low'?1:-1))
+  if (['low','high'].includes(sort)) rows.sort((a,b)=>{
+    const av=baseValue(a),bv=baseValue(b)
+    return (av==null)-(bv==null) || ((av||0)-(bv||0))*(sort==='low'?1:-1)
+  })
   $('#count').textContent=items.length
   $('#results').textContent=`Showing ${rows.length} of ${items.length} releases`
   $('tbody').innerHTML=rows.map(i=>{
