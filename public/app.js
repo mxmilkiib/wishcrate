@@ -122,11 +122,17 @@ function endFloatDrag(event) {
 floatHandle.addEventListener('pointerup',endFloatDrag)
 floatHandle.addEventListener('pointercancel',endFloatDrag)
 floatHandle.addEventListener('keydown',event=>{
-  if (!['ArrowUp','ArrowDown'].includes(event.key) || !floatingActive()) return
-  event.preventDefault()
-  const step=event.shiftKey?80:24
+  if (!floatingActive()) return
+  const steps={ArrowUp:24,ArrowDown:-24,PageUp:80,PageDown:-80}
+  const {min,max}=floatLimits()
   const current=clampFloatBottom(appearance.floatBottom??64)
-  appearance.floatBottom=clampFloatBottom(current+(event.key==='ArrowUp'?step:-step))
+  let next
+  if (event.key in steps) next=current+Math.sign(steps[event.key])*(event.shiftKey?80:Math.abs(steps[event.key]))
+  else if (event.key==='Home') next=min
+  else if (event.key==='End') next=max
+  else return
+  event.preventDefault()
+  appearance.floatBottom=clampFloatBottom(next)
   save('appearance',appearance)
   applyFloatBottom()
 })
