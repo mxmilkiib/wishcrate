@@ -191,9 +191,15 @@ async function load(name, refresh=false) {
   $('#hide').checked=!!plan.hide
   const last=read('last')
   $('#source').innerHTML=user
-    ? `<a href="https://bandcamp.com/${encodeURIComponent(user)}/wishlist" target="_blank" rel="noopener"><span id="avatar" aria-hidden="true">${esc(user[0].toUpperCase())}</span>@${esc(user)}</a>${button('refresh','Refresh wishlist')}`
+    ? ''
     : `<span class="demo">Demo - sample releases</span>${last?`<button data-action="return">Back to @${esc(last)}</button>`:''}`
-  if (user) showAvatar(user)
+  $('#avatar-link').hidden=!user
+  $('#refresh').hidden=!user
+  if (user) {
+    $('#avatar-link').href=`https://bandcamp.com/${encodeURIComponent(user)}/wishlist`
+    $('#avatar').textContent=user[0].toUpperCase()
+    showAvatar(user)
+  }
   document.title=`${user?'@'+user:'Demo'} wishlist - Wishcrate`
   $('#genre').innerHTML=''
   $('#search').value=''
@@ -285,6 +291,7 @@ function preview(item) {
   markPlaying()
   updateScrollControls()
 }
+$('#refresh').onclick=()=>load(user,true)
 function closePlayer() {
   playing=null
   $('#player').hidden=true

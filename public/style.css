@@ -25,9 +25,16 @@ svg {width:19px;height:19px;flex:none}
 .wrap {width:min(92%,1336px);margin:auto}
 header {background:#fffefa;border-bottom:1px solid var(--line)}
 .top {height:88px;gap:26px}
-.brand {font-size:30px;letter-spacing:-1.8px;font-weight:900;gap:9px;margin-right:auto}
+.brand {font-size:30px;letter-spacing:-1.8px;font-weight:900;gap:9px}
 .brand svg {width:51px;height:48px}
-form {gap:10px;width:min(52%,550px)}
+.brand .disc-label {fill:var(--accent)}
+.brand-text {display:flex;flex-direction:column;line-height:1.05}
+.brand-text small {font-size:12px;letter-spacing:.2px;font-weight:600;color:var(--muted)}
+.user {display:flex;align-items:center;justify-content:center;gap:10px;flex:1;min-width:0}
+#avatar-link,#refresh {flex:none}
+#refresh {color:var(--muted)}
+#refresh:hover {color:var(--accent-deep)}
+form {gap:10px;flex:1;max-width:550px}
 .field,.primary {height:44px;border-radius:4px;font-size:14px;gap:10px;white-space:nowrap}
 .field {border:1px solid #d9d8d1;padding:0 14px;background:white;flex:1;min-width:0;box-shadow:0 1px 2px #23150706}
 .field:focus-within {outline:2px solid var(--accent)}
@@ -250,7 +257,8 @@ dialog p {line-height:1.55;margin:16px 0}
   .currency span:last-child {right:5px}
   .brand {font-size:25px}
   .brand svg {width:40px;height:36px}
-  form {order:3;width:100%;gap:7px}
+  .user {order:3;flex-basis:100%}
+  form {max-width:none;gap:7px}
   .primary,.field {font-size:13px;gap:6px;padding:0 9px;height:41px}
   .username svg {width:17px}
   .primary span {display:none}

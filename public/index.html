@@ -25,15 +25,19 @@
     <div class="brand">
       <svg viewBox="0 0 56 48" width="53" aria-hidden="true">
         <path d="M0 14H29M5 23H28M0 32H23" stroke="currentColor" stroke-width="4"/>
-        <circle cx="32" cy="24" r="22"/><circle cx="32" cy="24" r="10" fill="#ff652e"/>
+        <circle cx="32" cy="24" r="22"/><circle class="disc-label" cx="32" cy="24" r="10"/>
         <circle cx="32" cy="24" r="2.6"/>
         <path d="M15 24a17 17 0 0 1 17-17M49 24a17 17 0 0 1-17 17" fill="none" stroke="white" stroke-width="1.5"/>
-      </svg>Wishcrate
+      </svg><span class="brand-text">Wishcrate<small>Bandcamp wishlist list</small></span>
     </div>
-    <form>
-      <label class="field username"><span data-icon="bc"></span><input id="name" required placeholder="Bandcamp username" aria-label="Bandcamp username" autocapitalize="none" spellcheck="false"></label>
-      <button class="primary">Load wishlist <span data-icon="arrow"></span></button>
-    </form>
+    <div class="user">
+      <a id="avatar-link" hidden target="_blank" rel="noopener" title="Open wishlist on Bandcamp"><span id="avatar" aria-hidden="true"></span></a>
+      <form>
+        <label class="field username"><span data-icon="bc"></span><input id="name" required placeholder="Bandcamp username" aria-label="Bandcamp username" autocapitalize="none" spellcheck="false"></label>
+        <button class="primary">Load wishlist <span data-icon="arrow"></span></button>
+      </form>
+      <button id="refresh" hidden title="Refresh wishlist" aria-label="Refresh wishlist" data-icon="refresh"></button>
+    </div>
     <button id="view" popovertarget="appearance" title="Appearance"><span data-icon="sliders"></span>View</button>
     <div id="appearance" popover>
       <strong>Appearance</strong>
