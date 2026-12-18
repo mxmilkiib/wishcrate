@@ -209,7 +209,19 @@ async function showAvatar(name) {
   image.onload=()=>target.replaceChildren(image)
   image.src=`https://f4.bcbits.com/img/${String(photo).padStart(10,'0')}_41.jpg`
 }
-async function load(name, refresh=false) {
+function userFromUrl() {
+  return (new URL(location.href).searchParams.get('user')||'').trim().toLowerCase()
+}
+function updateUrlUser(name,mode) {
+  if (mode==='none') return
+  const url=new URL(location.href)
+  if (name) url.searchParams.set('user',name)
+  else url.searchParams.delete('user')
+  const target=url.pathname+url.search+url.hash
+  if (target===location.pathname+location.search+location.hash) return
+  history[mode==='replace'?'replaceState':'pushState']({},'',url)
+}
+async function load(name, refresh=false, urlMode='push') {
   const run = ++generation
   loadingAll=false
   notice()
@@ -243,6 +255,7 @@ async function load(name, refresh=false) {
   }
   notice()
   user=name
+  updateUrlUser(user,urlMode)
   if (user) save('last',user)
   $('#name').value=user
   items=releases.map(item=>({...item,...(!refresh && read('detail:'+item.id))}))
@@ -622,7 +635,7 @@ document.addEventListener('click',e=>{
   if (!control) return
   const id=control.closest('[data-id]')?.dataset.id
   switch(control.dataset.action) {
-    case 'refresh': return load(user,true)
+    case 'refresh': return load(user,true,'replace')
     case 'return': return load(read('last'))
     case 'expand': control.parentElement.innerHTML=byId.get(id).tags.map(tag).join(''); return
     case 'preview': preview(byId.get(id)); return
@@ -681,6 +694,11 @@ $('#queue').ondrop=e=>{
 $('#search').oninput=render
 $('#genre').onchange=$('#sort').onchange=render
 $('#hide').onchange=()=>{persist();render()}
+$('.brand').onclick=e=>{
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  load('')
+}
 $('form').onsubmit=e=>{
   e.preventDefault()
   const name=$('#name').value.trim().toLowerCase()
@@ -695,4 +713,5 @@ $('#help').onclick=()=>{
 $('#close').onclick=()=>$('dialog').close()
 $('#demo').onclick=()=>{$('dialog').close();load('')}
 fetchRates()
-load(read('last')||'')
+addEventListener('popstate',()=>load(userFromUrl(),false,'none'))
+load(userFromUrl()||read('last')||'',false,'replace')
