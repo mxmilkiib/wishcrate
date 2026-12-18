@@ -557,7 +557,9 @@ const formatters=new Map()
 let currency=read('currency')??'GBP'
 let rates=read('rates')||{GBP:1}
 function updateCurrencies() {
-  const codes=new Set(['GBP','EUR','USD',...Object.keys(rates).sort(),currency])
+  const pinned=['GBP','EUR','USD',...['JPY','CAD','AUD','CHF','NZD','SEK','NOK','DKK','PLN'].filter(code=>rates[code])]
+  const rest=Object.keys(rates).filter(code=>!pinned.includes(code)).sort()
+  const codes=new Set([...pinned,...rest,currency])
   codes.delete('')
   currencySelect.replaceChildren(new Option('Original',''),...[...codes].map(code=>{
     const symbol=currencySymbol(code)
