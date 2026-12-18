@@ -748,7 +748,7 @@ document.addEventListener('click',e=>{
   switch(control.dataset.action) {
     case 'refresh': return load(user,true,'replace')
     case 'return': return load(read('last'))
-    case 'expand': control.parentElement.innerHTML=byId.get(id).tags.map(tag).join(''); return
+    case 'expand': control.parentElement.innerHTML=byId.get(id).tags.map(tag).join(''); fitColumns(); return
     case 'preview': preview(byId.get(id)); return
     case 'filter': $('#genre').value=$('#genre').value===control.textContent?'':control.textContent; break
     case 'skip': skipped.has(id)?skipped.delete(id):skipped.add(id); break
