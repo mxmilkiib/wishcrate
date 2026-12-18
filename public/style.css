@@ -15,6 +15,10 @@
 :root[data-theme="ocean"] {--accent:#2273c4;--accent-deep:#1a5a9e;--soft:#e4eefb}
 :root[data-theme="forest"] {--accent:#3d8a4f;--accent-deep:#2c6b3c;--soft:#e5f1e4}
 :root[data-theme="plum"] {--accent:#8f4da0;--accent-deep:#723a82;--soft:#f3e5f8}
+:root[data-theme="amber"] {--accent:#f0a91f;--accent-deep:#a96f00;--soft:#fff0c8}
+:root[data-theme="rose"] {--accent:#e14e72;--accent-deep:#ad2947;--soft:#fbe2e8}
+:root[data-theme="teal"] {--accent:#159e97;--accent-deep:#0d716c;--soft:#dcf1ef}
+:root[data-theme="indigo"] {--accent:#7375d8;--accent-deep:#4f51aa;--soft:#e6e7fa}
 * {box-sizing:border-box}
 body,h2,p {margin:0}
 button,input,select {font:inherit;color:inherit;background:none;border:0;padding:0;min-width:0}
@@ -71,10 +75,21 @@ form .field,form .primary {height:38px}
 #appearance fieldset div {display:flex;padding:3px;border-radius:4px;background:var(--line)}
 #appearance fieldset label {position:relative;flex:1;text-align:center;font-weight:600;line-height:32px;border-radius:2px;cursor:pointer}
 #appearance fieldset input {position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+#appearance #theme div {display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+#appearance #theme label {display:flex;align-items:center;justify-content:center;gap:4px;padding:0 2px;line-height:30px}
+#theme label:before {content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px #0002}
+#theme .ember {--swatch:#ff6635}
+#theme .ocean {--swatch:#2273c4}
+#theme .forest {--swatch:#3d8a4f}
+#theme .plum {--swatch:#8f4da0}
+#theme .amber {--swatch:#f0a91f}
+#theme .rose {--swatch:#e14e72}
+#theme .teal {--swatch:#159e97}
+#theme .indigo {--swatch:#7375d8}
 #appearance fieldset label:has(:checked) {background:var(--accent);color:#221b16}
 #appearance fieldset label:has(:focus-visible) {outline:2px solid var(--ink)}
 #help svg {width:23px;height:23px}
-.layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,28vw,397px);gap:clamp(20px,2.2vw,36px);margin:34px 0 70px}
+.layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,28vw,397px);gap:clamp(20px,2.2vw,36px);margin:22px 0 64px}
 .count {display:inline-grid;place-items:center;background:#ebeae4;font-size:15px;height:29px;min-width:29px;padding:0 9px;border-radius:20px}
 #count {flex:none}
 #count:empty {display:none}
