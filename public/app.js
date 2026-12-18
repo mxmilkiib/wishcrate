@@ -79,7 +79,15 @@ function floatingActive() {
 }
 function floatLimits() {
   const edge=12
-  return {min:edge,max:Math.max(edge,innerHeight-$('#queue').offsetHeight-edge)}
+  let min=edge
+  const player=$('#player')
+  if (player && !player.hidden) {
+    const pr=player.getBoundingClientRect()
+    const qr=$('#queue').getBoundingClientRect()
+    const overlapX=Math.min(pr.right,qr.right)-Math.max(pr.left,qr.left)
+    if (overlapX>0) min=Math.max(min,Math.ceil(pr.height)+8)
+  }
+  return {min,max:Math.max(min,innerHeight-$('#queue').offsetHeight-edge)}
 }
 function clampFloatBottom(value) {
   const {min,max}=floatLimits()
@@ -518,6 +526,7 @@ function preview(item,autoplay=true) {
   markPlaying()
   updatePlayerNav()
   updateScrollControls()
+  applyFloatBottom()
 }
 function updatePlayerNav() {
   const ids=[...$('tbody').rows].map(row=>row.dataset.id)
@@ -540,6 +549,7 @@ function closePlayer() {
   document.body.classList.remove('playing')
   markPlaying()
   updateScrollControls()
+  applyFloatBottom()
 }
 $('#player-close').onclick=closePlayer
 const currencySelect=$('#currency')

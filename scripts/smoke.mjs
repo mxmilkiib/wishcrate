@@ -143,8 +143,10 @@ check('details button hidden when nothing missing',base.detailsHidden)
 check('light accent-deep passes contrast',base.lightDeep==='#bf3f0f',base.lightDeep)
 check('player uses 4px vertical padding',base.playerPadding==='4px',base.playerPadding)
 
-// Keyboard movement and persistence
+// Keyboard movement and persistence, measured with the player closed so the
+// viewport edge is the only clamp
 const keys=await evaluate(`(()=>{
+ document.querySelector('#player-close').click()
  const handle=document.querySelector('#queue-move'),q=document.querySelector('#queue')
  const press=(key,shift=false)=>handle.dispatchEvent(new KeyboardEvent('keydown',{key,shiftKey:shift,bubbles:true,cancelable:true}))
  const before=parseFloat(getComputedStyle(q).bottom)
@@ -160,6 +162,20 @@ const keys=await evaluate(`(()=>{
 check('ArrowUp raises queue by 24px',keys.up-keys.before===24,JSON.stringify(keys))
 check('End and Home clamp inside viewport',keys.end>keys.up&&keys.home===12,JSON.stringify(keys))
 check('keyboard position persists to storage',keys.stored===12,`stored ${keys.stored}`)
+
+// An open player lifts the lower clamp when it overlaps the queue horizontally
+const clamped=await evaluate(`(()=>{
+ document.querySelector('tbody tr button[data-action="preview"]')?.click()
+ const handle=document.querySelector('#queue-move'),q=document.querySelector('#queue')
+ handle.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true,cancelable:true}))
+ const bottom=parseFloat(getComputedStyle(q).bottom)
+ const player=document.querySelector('#player').getBoundingClientRect()
+ const qr=q.getBoundingClientRect()
+ const overlapY=Math.max(0,Math.min(qr.bottom,player.bottom)-Math.max(qr.top,player.top))
+ document.querySelector('#player-close').click()
+ return {bottom,overlapY,playerHeight:player.height}
+})()`)
+check('player overlap lifts the queue clamp',clamped.overlapY===0&&clamped.bottom>=clamped.playerHeight,JSON.stringify(clamped))
 
 // Pointer dragging
 await setAppearance({placement:'floating',folded:false,floatBottom:64})
