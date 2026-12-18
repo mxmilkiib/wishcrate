@@ -16,6 +16,8 @@ const paths = {
   show: '<path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   refresh: '<path d="M20 10a8 8 0 1 0 0 5m0-11v6h-6"/>',
   play: '<circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M10 8.5v7l6-3.5z"/>',
+  prev: '<path fill="currentColor" stroke="none" d="M16 6v12l-9-6z"/><path stroke-width="2.4" d="M7 6v12"/>',
+  next: '<path fill="currentColor" stroke="none" d="M8 6v12l9-6z"/><path stroke-width="2.4" d="M17 6v12"/>',
   grip: [5,12,19].map(y => `<path stroke-width="3.6" d="M8 ${y}h.01M16 ${y}h.01"/>`).join('')
 }
 const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[key]}</svg>`
@@ -205,6 +207,7 @@ async function load(name, refresh=false) {
   $('#search').value=''
   $('#sort').value='recent'
   render()
+  if (items.length) preview(items[0],false)
 }
 
 const pending=new Set()
@@ -279,18 +282,33 @@ function markPlaying() {
   for (const el of document.querySelectorAll('.now-playing')) el.classList.remove('now-playing')
   if (playing) for (const el of document.querySelectorAll(`[data-id="${playing}"]`)) el.classList.add('now-playing')
 }
-function preview(item) {
+function preview(item,autoplay=true) {
   playing=item.id
   const type=item.id[0]==='t'?'track':'album'
   const frame=$('#player iframe')
-  frame.src=`https://bandcamp.com/EmbeddedPlayer/${type}=${item.id.slice(1)}/size=small/bgcol=ffffff/linkcol=ff6635/transparent=true/autoplay=true/`
+  const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().replace('#','')
+  frame.src=`https://bandcamp.com/EmbeddedPlayer/${type}=${item.id.slice(1)}/size=small/bgcol=ffffff/linkcol=${accent}/transparent=true/autoplay=${autoplay}/`
   $('#player-title').textContent=`${item.title} - ${item.artist}`
   $('#player-title').href=item.url
   $('#player').hidden=false
   document.body.classList.add('playing')
   markPlaying()
+  updatePlayerNav()
   updateScrollControls()
 }
+function updatePlayerNav() {
+  const ids=[...$('tbody').rows].map(row=>row.dataset.id)
+  const index=ids.indexOf(playing)
+  $('#player-prev').disabled=index<1
+  $('#player-next').disabled=index<0||index>=ids.length-1
+}
+function stepPlayback(direction) {
+  const ids=[...$('tbody').rows].map(row=>row.dataset.id)
+  const next=ids[ids.indexOf(playing)+direction]
+  if (next) preview(byId.get(next))
+}
+$('#player-prev').onclick=()=>stepPlayback(-1)
+$('#player-next').onclick=()=>stepPlayback(1)
 $('#refresh').onclick=()=>load(user,true)
 function closePlayer() {
   playing=null

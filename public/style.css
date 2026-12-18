@@ -135,8 +135,9 @@ img {width:54px;height:54px;flex:none;border-radius:2px;background:#efede7;objec
 #player[hidden] {display:none}
 #player iframe {flex:1;min-width:0;height:42px;border:0}
 #player-title {max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:13px;flex:none}
-#player-close {flex:none;width:30px;height:30px;border-radius:50%;color:var(--muted)}
-#player-close:hover {background:var(--soft)}
+#player-close,#player-prev,#player-next {flex:none;width:30px;height:30px;border-radius:50%;color:var(--muted)}
+#player-close:hover,#player-prev:hover,#player-next:hover {background:var(--soft);color:var(--ink)}
+#player-prev:disabled,#player-next:disabled {opacity:.3;pointer-events:none}
 body.playing main {padding-bottom:64px}
 body.playing #scroll-controls {bottom:72px}
 .dark #player {background:var(--surface)}
