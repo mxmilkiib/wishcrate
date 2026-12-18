@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-18
 
+Source mirror: [github.com/mxmilkiib/wishcrate](https://github.com/mxmilkiib/wishcrate)
+
 ## Where it runs
 
 | Environment | Status |
@@ -214,3 +216,13 @@ request with `x-vercel-cache: MISS` and the repeat with `x-vercel-cache: HIT`,
 confirming the shared edge cache works as designed. Vercel strips the
 `s-maxage` and stale directives downstream after consuming them, so browsers
 see only `public, max-age=0` - expected behaviour.
+
+2026-12-18 (second deployment) - self-hosted fonts, Content Security Policy,
+multi-tab plan sync, player-aware queue clamping and the fiat-only currency
+menu. Verified on production in headless Chromium: all 718 rows, DM Sans
+active from the same origin, Frankfurter rates loading through the CSP,
+161 currency options with no crypto or metals, the player iframe created,
+cover art decoding and zero CSP violations or error-level logs. The edge
+cache still answers `x-vercel-cache: HIT` with a rising age. One real-world
+find: a wishlist release deleted on Bandcamp answers 404, which now reads
+"This release is no longer available." instead of the wishlist error.
