@@ -44,9 +44,18 @@ do not automatically update any host; redeploy with `vercel deploy --prod`.
    gives newly loaded embeds a matching dark background. Bandcamp may
    occasionally answer an embed with a browser challenge instead of audio.
 
-The Worker currently disables server-side reuse with `Cache-Control: no-store`,
-so every API request reaches Bandcamp. Browser localStorage is the only
-persistent cache.
+Release details are the worthwhile shared-cache candidate: they are public,
+identical for every visitor and account for up to one Bandcamp page request per
+release. The Python/Vercel detail endpoint therefore sends `Cache-Control:
+public, max-age=0, s-maxage=21600, stale-while-revalidate=86400`. Browsers
+still revalidate, while Vercel's CDN can reuse a warm detail response for six
+hours and refresh it in the background for another day. Wishlist and pagination
+responses remain uncached because they are more volatile and account for few
+requests beside detail lookups. The Cloudflare Worker also remains uncached:
+Bandcamp currently challenges its production network, so a cache there cannot
+fill reliably. Browser localStorage remains the larger persistent cache; the
+shared detail cache mainly helps refreshes, other browsers or devices, cleared
+storage and overlapping users.
 
 ## Browser state
 
@@ -69,20 +78,28 @@ has independent storage. Moving hosts does not transfer a queue.
 - The header holds the loaded release count beside the user identity and the
   display-currency selector. Hide skipped remains a per-user filter but is
   exposed in the View menu rather than stored as an appearance preference.
-- The table uses fixed layout. The Release column width is measured from the
-  85th percentile of natural release widths (capped at 500px and 45% of the
-  table), so long compilation titles can wrap without narrowing the tags on
-  every row. The genre tags column absorbs the remaining width. Measurement
-  happens synchronously inside one animation frame with a `measuring` class
-  that shrink-wraps releases and stops flex items shrinking.
+- Loading a username writes it to the `user` query parameter, so copying the
+  URL or opening it in another browser loads that list. The Wishcrate brand
+  links back to the base URL and demo. Back and forward navigation reload the
+  user named by each history entry without adding another entry.
+- The table uses fixed layout. Natural release widths are measured in one
+  batched max-content pass per release and cached until the font, table density
+  or interface size changes. The Release column uses the 85th percentile of
+  those widths, capped at 500px and 45% of the table, so long compilation
+  titles can wrap without narrowing the tags on every row. The genre tags
+  column absorbs the remaining width.
 - The Never wrap genre tags option only acts at viewports of 1200px or wider.
-  The table width expands so the widest tag row fits on one line, capped at
-  55% of the viewport width; rows beyond that cap wrap as usual. When the
-  option is off the table keeps its natural width and tags wrap freely.
-- Details are prefetched 600px beyond the viewport. When details still arrive
-  during scrolling, row updates and column fitting preserve the position of a
-  row about two-thirds down the viewport. Native scroll anchoring is disabled
-  in the results panel so the two mechanisms do not double-compensate.
+  It gives Release at least 34% of the natural panel width (up to 400px) to
+  reduce multi-line titles, then expands the table so the widest tag row fits
+  on one line, capped at 55% of the viewport width. Rows wider than that cap
+  can overflow because their tags remain on one line. When the option is off
+  the table keeps its natural width and tags wrap freely.
+- Details are prefetched 600px beyond the viewport. Arriving details are
+  batched, and wheel or touch scrolling defers row mutations until shortly
+  after scrolling stops. When applied, row updates and column fitting preserve
+  the position of a row about two-thirds down the viewport. Native scroll
+  anchoring is disabled in the results panel so the two mechanisms do not
+  double-compensate.
 - Buy next placement applies while the panel is expanded. Top places it before
   the wishlist, Floating overlays the lower right of the viewport, End places
   it after the wishlist, and Side keeps the original sticky sidebar. Folding
@@ -102,7 +119,8 @@ has independent storage. Moving hosts does not transfer a queue.
   ends. The floating scroll controls hide only the arrow for the edge the
   page is already at, keeping the opposite direction available.
 - Dark mode follows the browser's preferred colour scheme until the user
-  toggles it explicitly, after which the saved choice wins.
+  toggles it explicitly, after which the saved choice wins. The theme picker
+  arranges eight accent themes in a four-by-two grid with colour swatches.
 
 ## Deployment checks
 
