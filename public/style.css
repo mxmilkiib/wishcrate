@@ -387,6 +387,10 @@ html:not(.folded) [data-placement="floating"] #queue {
 html:not(.folded) [data-placement="floating"] .banner {background-size:auto 100%;height:auto;padding:14px 18px}
 html:not(.folded) [data-placement="floating"] #queue-move {display:grid;cursor:grab;touch-action:none}
 html:not(.folded) [data-placement="floating"] #queue-move:active {cursor:grabbing}
+html:not(.folded)[data-placement="floating"] #scroll-controls:not([hidden]) {right:408px}
+@media(max-width:520px) {
+  html:not(.folded)[data-placement="floating"] #scroll-controls {display:none}
+}
 @media(max-height:600px) {
   [data-placement]:not([data-placement="side"]) .banner p,
   [data-placement]:not([data-placement="side"]) .drop {display:none}
