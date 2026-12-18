@@ -44,10 +44,12 @@ do not automatically update any host; redeploy with `vercel deploy --prod`.
    conversion; with it off, prices and queue totals stay in their original
    currencies. Buy opens Bandcamp; Wishcrate never checks out.
 6. Preview uses Bandcamp's official embedded player iframe, built from the
-   release type and numeric ID already present in wishlist data. It loads in a
-   floating bar on demand, so no per-release requests are needed. Dark mode
-   gives newly loaded embeds a matching dark background. Bandcamp may
-   occasionally answer an embed with a browser challenge instead of audio.
+   release type and numeric ID already present in wishlist data, so no
+   per-release requests are needed. The player bar opens paused on the first
+   release when a list loads, and artwork play buttons switch releases from
+   there. Dark mode gives newly loaded embeds a matching dark background.
+   Bandcamp may occasionally answer an embed with a browser challenge
+   instead of audio.
 
 Release details are the worthwhile shared-cache candidate: they are public,
 identical for every visitor and account for up to one Bandcamp page request per
@@ -72,7 +74,10 @@ has independent storage. Moving hosts does not transfer a queue.
 - `last`, `list:<username>` and `avatar:<username>` remember the last real
   username, cached releases and photo ID. Refresh reloads the list. Older caches
   fetch just the profile page once for the avatar.
-- `detail:<release ID>` holds tags, original currency, price and minimum-price flag.
+- `detail:<release ID>` holds tags, original currency, price and minimum-price
+  flag, plus a fetch timestamp. Entries older than 14 days are ignored and
+  refetched lazily; entries written before timestamps existed count as expired.
+  Refreshing a wishlist bypasses the cache entirely.
 - `plan:<username>` holds queue order, skipped IDs and the hide-skipped setting.
   Neither skipping nor reordering changes Bandcamp.
 - `appearance` stores theme, density, tag count, table width, currency
@@ -153,10 +158,14 @@ runtime dependencies. No Python service needs to run on the developer's
 machine after deployment.
 
 Before deploying, run `node scripts/smoke.mjs` for the layout regression
-checks. The script starts the Python server if needed, drives headless
+checks and `python3 -m unittest discover -s tests` for the parser tests.
+The smoke script starts the Python server if needed, drives headless
 Chromium against the deterministic demo list and exits non-zero on failure.
-Live wishlist behaviour still needs the manual checks below because the demo
-does not exercise the Bandcamp API.
+The parser tests run offline against trimmed real-world fixtures in
+`tests/fixtures/`, regenerated with `python3 scripts/harvest_fixtures.py`.
+Neither catches Bandcamp markup changes directly: live wishlist behaviour
+still needs the manual checks below because the demo does not exercise the
+Bandcamp API.
 
 1. Sign in with `vercel login`, verify the account with `vercel whoami`, then
    run `vercel deploy` from the project root for a preview. Use the Other
