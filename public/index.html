@@ -32,12 +32,16 @@
     </div>
     <div class="user">
       <a id="avatar-link" hidden target="_blank" rel="noopener" title="Open wishlist on Bandcamp"><span id="avatar" aria-hidden="true"></span></a>
+      <b class="count" id="count"></b>
       <form>
         <label class="field username"><span data-icon="bc"></span><input id="name" required placeholder="Bandcamp username" aria-label="Bandcamp username" autocapitalize="none" spellcheck="false"></label>
         <button class="primary">Load wishlist <span data-icon="arrow"></span></button>
       </form>
       <button id="refresh" hidden title="Refresh wishlist" aria-label="Refresh wishlist" data-icon="refresh"></button>
     </div>
+    <label class="field option currency">
+      <select id="currency" aria-label="Display currency"></select><span data-icon="down"></span>
+    </label>
     <button id="view" popovertarget="appearance" title="Appearance"><span data-icon="sliders"></span>View</button>
     <div id="appearance" popover>
       <strong>Appearance</strong>
@@ -70,6 +74,7 @@
       </fieldset>
       <label class="switch">Never wrap genre tags<input type="checkbox" id="nowrap"></label>
       <label class="switch">Show row actions on hover only<input type="checkbox" id="hover-actions"></label>
+      <label class="switch">Hide skipped<input type="checkbox" id="hide"></label>
       <label class="switch">Wider wishlist table<input type="checkbox" id="wide"></label>
       <label class="switch">Convert currencies<input type="checkbox" id="convert"></label>
       <label class="switch">Compact wishlist<input type="checkbox" id="compact-table"></label>
@@ -93,14 +98,7 @@
   <p id="notice" role="status" hidden></p>
   <div class="layout">
     <section>
-      <div class="heading">
-        <h1>Bandcamp Wishlist</h1><b class="count" id="count"></b>
-        <div id="source"></div>
-        <label class="field option currency">
-          <select id="currency" aria-label="Display currency"></select><span data-icon="down"></span>
-        </label>
-        <label class="switch"><input type="checkbox" id="hide">Hide skipped</label>
-      </div>
+      <div id="source"></div>
       <small id="rates-status" role="status" hidden></small>
       <div class="tools">
         <label class="field"><span data-icon="search"></span><input id="search" type="search" placeholder="Search releases, artists, tags..." aria-label="Search wishlist"></label>

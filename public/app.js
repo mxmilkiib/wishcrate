@@ -107,7 +107,7 @@ $('#fold').onclick=()=>{
   fitColumns()
   if (!appearance.folded && appearance.placement!=='floating') $('#queue').scrollIntoView({block:'nearest'})
 }
-for (const input of document.querySelectorAll('#appearance input[type=checkbox]')) {
+for (const input of document.querySelectorAll('#appearance input[type=checkbox]:not(#hide)')) {
   input.checked=!!appearance[input.id]
   document.documentElement.classList.toggle(input.id,input.checked)
   input.onchange=()=>{
