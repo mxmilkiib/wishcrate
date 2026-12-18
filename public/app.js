@@ -539,12 +539,12 @@ let currency=read('currency')??'GBP'
 let rates=read('rates')||{GBP:1}
 function updateCurrencies() {
   const codes=new Set(['GBP','EUR','USD',...Object.keys(rates).sort(),currency])
-  currencySelect.replaceChildren(...[...codes].map(code=>{
+  codes.delete('')
+  currencySelect.replaceChildren(new Option('Original',''),...[...codes].map(code=>{
     const symbol=currencySymbol(code)
     const shown=symbol===code?currencySymbol(code,true):symbol
-    return new Option(!code?'Original':shown===code?code:`${code} ${shown}`,code)
+    return new Option(shown===code?code:`${code} ${shown}`,code)
   }))
-  if (!codes.has('')) currencySelect.add(new Option('Original',''))
   currencySelect.value=currency
 }
 async function fetchRates() {
