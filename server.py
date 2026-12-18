@@ -10,7 +10,8 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).parent / "public"
 FILES = {"/": "text/html", "/app.js": "text/javascript", "/style.css": "text/css",
-         "/crate.svg": "image/svg+xml"}
+         "/crate.svg": "image/svg+xml", "/favicon.svg": "image/svg+xml",
+         "/og-image.png": "image/png"}
 BASE = "https://bandcamp.com"
 RELEASE = re.compile(r"https://[a-z0-9-]+\.bandcamp\.com/(album|track)/[\w-]+")
 
