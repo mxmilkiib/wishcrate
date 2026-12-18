@@ -28,7 +28,7 @@ svg {width:19px;height:19px;flex:none}
 [data-icon] {display:grid;place-items:center}
 .wrap {width:min(92%,1336px);margin:auto}
 header {background:#fffefa;border-bottom:1px solid var(--line)}
-.top {height:76px;gap:20px}
+.top {height:66px;gap:20px}
 .brand {font-size:30px;letter-spacing:-1.8px;font-weight:900;gap:9px}
 .brand svg {width:51px;height:48px}
 .brand .disc-label {fill:var(--accent)}
@@ -60,7 +60,7 @@ form .field,form .primary {height:38px}
 #view {font-size:14px;font-weight:600}
 #view:has(+#appearance:popover-open) {color:var(--accent-deep);background:var(--soft);border-radius:4px}
 #appearance {
-  position:fixed;inset:72px max(4%,(100% - 1336px)/2) auto auto;margin:0;
+  position:fixed;inset:64px max(4%,(100% - 1336px)/2) auto auto;margin:0;
   background:white;color:inherit;border:1px solid var(--line);box-shadow:0 10px 32px #17150f24;
   border-radius:6px;padding:18px 20px;width:min(296px,94vw);max-height:calc(100dvh - 88px);overflow-y:auto
 }
@@ -91,7 +91,7 @@ form .field,form .primary {height:38px}
 .switch input:before {display:block;content:"";background:white;width:14px;height:14px;border-radius:50%;box-shadow:0 1px 3px #0002;transition:transform .15s}
 .switch input:checked {background:var(--accent)}
 .switch input:checked:before {transform:translateX(14px)}
-.tools {gap:10px;margin:20px 8px 17px}
+.tools {gap:10px;margin:12px 8px 14px}
 .option {flex:none;position:relative;padding:0;gap:0;max-width:29%}
 .option span {position:absolute;left:13px;pointer-events:none;color:var(--ink)}
 .option span:last-child {left:auto;right:11px}
@@ -267,7 +267,7 @@ dialog p {line-height:1.55;margin:16px 0}
 }
 @media(max-width:700px) {
   .wrap {width:93%}
-  .top {flex-wrap:wrap;height:auto;padding:8px 0;gap:12px}
+  .top {flex-wrap:wrap;height:auto;padding:5px 0;gap:12px}
   #appearance {top:58px}
   #source {order:1;width:100%}
   .top .currency {height:34px}
@@ -331,10 +331,10 @@ dialog p {line-height:1.55;margin:16px 0}
   .hover-actions tbody tr:hover .actions,.hover-actions tbody tr:focus-within .actions {opacity:1;pointer-events:auto}
 }
 .compact-queue .moves button {padding:1px}
-.tight .top {height:54px;gap:12px}
-.tight #appearance {top:52px}
-.tight .layout {margin:10px 0 16px;gap:12px}
-.tight .tools {margin:6px 8px;gap:7px}
+.tight .top {height:50px;gap:12px}
+.tight #appearance {top:48px}
+.tight .layout {margin:6px 0 16px;gap:12px}
+.tight .tools {margin:4px 8px 5px;gap:7px}
 .tight .foot {padding-bottom:7px}
 .tight #notice {margin-top:8px;padding:8px 12px}
 @media(max-width:700px) {
