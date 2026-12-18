@@ -217,7 +217,8 @@ tbody tr.skipped {background:#efefec}
 .foot,.totals {justify-content:space-between}
 .foot,#empty {padding:18px 4px;font-size:14px;color:var(--muted)}
 .foot {padding:0 2px 14px;gap:10px;font-size:13px}
-#details {color:var(--accent-deep);font-weight:600;text-align:right}
+#details,#retry-failed {color:var(--accent-deep);font-weight:600;text-align:right}
+#retry-failed {margin-left:auto}
 .jump {display:none}
 #scroll-controls:not([hidden]) {
   display:flex;position:fixed;right:14px;bottom:12px;z-index:3;border-radius:22px;
@@ -429,7 +430,7 @@ html:not(.folded) [data-placement="floating"] #queue-move:active {cursor:grabbin
 .dark .c3 {color:#ffbf87}
 .dark .c4 {color:#ffa5c7}
 .dark .c5 {color:#ebcf81}
-.dark :is(#details,.actions [title="Remove from Buy next"]:last-child,a:hover,button:not(.primary):hover) {color:#ff9b73}
+.dark :is(#details,#retry-failed,.actions [title="Remove from Buy next"]:last-child,a:hover,button:not(.primary):hover) {color:#ff9b73}
 .dark .jump {background:#343532}
 .dark #scroll-controls {color:var(--surface)}
 

@@ -263,7 +263,11 @@ function persist() {
 async function api(path, params) {
   const response = await fetch(`/api/${path}?${new URLSearchParams(params)}`)
   const data = await response.json()
-  if (!response.ok) throw new Error(data.error)
+  if (!response.ok) {
+    const error = new Error(data.error)
+    error.status = response.status
+    throw error
+  }
   return data
 }
 async function showAvatar(name) {
@@ -358,7 +362,7 @@ async function load(name, refresh=false, urlMode='push') {
 
 const pending=new Set()
 const dirtyDetails=new Set()
-let active=0,flushTimer
+let active=0,flushTimer,pauseUntil=0,pauseTimer,rateStreak=0
 const observer=new IntersectionObserver(entries=>{
   for (const e of entries) if (e.isIntersecting && e.target.isConnected) requestDetail(byId.get(e.target.dataset.id))
   pump()
@@ -399,7 +403,14 @@ function flushDetails() {
   }
 }
 async function pump() {
-  if (active>=3 || !pending.size) return
+  if (!pending.size) return
+  const wait=pauseUntil-Date.now()
+  if (wait>0) {
+    clearTimeout(pauseTimer)
+    pauseTimer=setTimeout(pump,wait)
+    return
+  }
+  if (active>=3) return
   const item=pending.values().next().value
   pending.delete(item)
   if (byId.get(item.id)!==item) return pump()
@@ -409,8 +420,18 @@ async function pump() {
   try {
     const data=await api('details',{url:item.url})
     Object.assign(item,data)
+    delete item.failed
+    rateStreak=0
     save('detail:'+item.id,data)
-  } catch { item.failed=true }
+  } catch (error) {
+    if (error.status===429 && (item.attempts=(item.attempts||0)+1)<3) {
+      rateStreak++
+      pauseUntil=Date.now()+Math.min(5000*2**(rateStreak-1),30000)
+      pending.add(item)
+    } else {
+      item.failed=true
+    }
+  }
   active--
   item.busy=false
   if (byId.get(item.id)===item) {
@@ -424,11 +445,23 @@ function updateFilters() {
   const tags=[...new Set(items.flatMap(i=>i.tags||[]))].sort((a,b)=>a.localeCompare(b))
   genre.innerHTML='<option value="">All genres</option>'+tags.map(t=>`<option>${esc(t)}</option>`).join('')
   genre.value=previous
-  const missing=items.filter(i=>i.url&&!i.tags).length
+  const missing=items.filter(i=>i.url&&!i.tags&&!i.failed).length
+  const failed=items.filter(i=>i.url&&i.failed).length
   $('#details').hidden=!missing
-  $('.foot').hidden=!missing && $('tbody').rows.length===items.length
+  $('#retry-failed').hidden=!failed
+  $('#retry-failed').textContent=`Retry ${failed} failed`
+  $('.foot').hidden=!missing&&!failed&&$('tbody').rows.length===items.length
   $('#details').disabled=loadingAll
   $('#details').textContent=`${loadingAll?'Loading':'Load all'} details (${missing} left)`
+}
+$('#retry-failed').onclick=()=>{
+  for (const item of items) if (item.failed) {
+    item.failed=false
+    item.attempts=0
+    requestDetail(item)
+  }
+  updateFilters()
+  pump()
 }
 $('#details').onclick=()=>{
   loadingAll=true
@@ -554,7 +587,8 @@ function currencySymbol(code,narrow=false) {
   return formatters.get(key).formatToParts(1).find(p=>p.type==='currency')?.value||'¤'
 }
 function price(i) {
-  if (!i.tags && i.url && !i.failed) return '...'
+  if (i.failed) return '<span title="Details failed to load">!</span>'
+  if (!i.tags && i.url) return '...'
   if (i.price==null) return '-'
   if (!i.price) return i.plus?'<span title="Name your price">NYP</span>':'Free'
   const shown=converted(i)
