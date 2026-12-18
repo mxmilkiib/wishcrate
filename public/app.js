@@ -93,7 +93,7 @@ for (const input of document.querySelectorAll('#appearance input[type=checkbox]'
     document.documentElement.classList.toggle(input.id,input.checked)
     appearance[input.id]=input.checked
     save('appearance',appearance)
-    if (input.id==='nowrap') fitColumns()
+    if (['nowrap','hover-actions','wide','compact-table'].includes(input.id)) fitColumns()
     if (input.id==='convert') render()
   }
 }

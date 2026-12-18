@@ -121,7 +121,17 @@ td.price {padding-right:2px}
 th:last-child {width:128px;text-align:center;padding-right:10px}
 td,th {padding:0}
 td {height:84px;border-top:1px solid #eae9e4;padding:11px 0}
+tbody tr {background:white}
+.dark tbody tr {background:var(--surface)}
 tr:hover {background:#fdfbf7}
+@media(min-width:701px) {
+  th:nth-child(3),td.price {position:sticky;right:128px}
+  th:last-child,tbody td:last-child {position:sticky;right:0}
+  th:nth-child(3),th:last-child {z-index:1;background:#f1f0eb}
+  td.price,tbody td:last-child {background:inherit}
+  tbody td:last-child {z-index:1}
+  .dark th:nth-child(3),.dark th:last-child {background:#30312f}
+}
 [draggable=true] {cursor:grab}
 .release,.entry {padding:0 10px;gap:10px}
 .release>svg,.entry>svg {color:#bbbcb7;width:16px}
@@ -177,7 +187,7 @@ body.playing #scroll-controls {bottom:72px}
 .c4 {background:#fce4eb;color:#953e61}
 .c5 {background:#fff2c4;color:#795e13}
 .price {font-size:14px;font-weight:650;letter-spacing:-.25px}
-.actions {gap:7px}
+.actions {gap:7px;justify-content:end}
 .actions>* {height:33px;width:33px;border-radius:3px}
 .actions button {color:#777871}
 .actions button:hover,.buy:hover,.entry button:hover {color:var(--accent-deep);background:var(--soft)}
@@ -243,15 +253,14 @@ dialog p {line-height:1.55;margin:16px 0}
   .wrap {width:95%}
   .release {padding:0 8px;gap:8px}
   th:first-child {padding-left:32px}
-  th:nth-child(2) {width:27%}
-  th:last-child {width:146px}
+  th:last-child {width:128px}
   .actions {gap:3px}
   .tag {padding:4px 6px}
   .banner {background-size:47% auto}
   .entry {gap:7px;padding:0 11px}
 }
 @media(max-width:1000px) {
-  .layout {grid-template-columns:1fr;margin-top:25px}
+  .layout {grid-template-columns:1fr;margin-top:18px}
   aside {position:static}
   .banner {background-size:auto 100%}
   form {width:62%}
@@ -316,17 +325,16 @@ dialog p {line-height:1.55;margin:16px 0}
 .compact-queue .totals {padding:10px 14px}
 .compact-queue .moves {gap:2px}
 
-@media(min-width:1200px) and (hover:hover) {
-  .nowrap th:last-child {width:14px;padding-right:0;font-size:0}
-  .nowrap tbody td:last-child {position:sticky;right:0}
-  .nowrap td:last-child .actions {
-    position:absolute;top:50%;right:4px;transform:translateY(-50%);
+@media(min-width:701px) and (hover:hover) {
+  .hover-actions th:nth-child(3),.hover-actions td.price {right:0}
+  .hover-actions th:last-child {width:0;padding-right:0;font-size:0}
+  .hover-actions td:last-child .actions {
+    position:absolute;top:50%;right:0;transform:translateY(-50%);
     opacity:0;pointer-events:none;transition:opacity .12s;
-    background:var(--paper);border-radius:5px;padding:3px;
+    background:inherit;border-radius:5px;padding:3px;
     box-shadow:0 2px 10px #0003,0 0 0 1px var(--line)
   }
-  .nowrap tbody tr:hover .actions,.nowrap tbody tr:focus-within .actions {opacity:1;pointer-events:auto}
-  .dark.nowrap td:last-child .actions {background:var(--surface)}
+  .hover-actions tbody tr:hover .actions,.hover-actions tbody tr:focus-within .actions {opacity:1;pointer-events:auto}
 }
 .compact-queue .moves button {padding:1px}
 .tight .top {height:64px;gap:12px}
