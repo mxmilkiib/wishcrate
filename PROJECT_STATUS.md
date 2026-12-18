@@ -71,8 +71,9 @@ has independent storage. Moving hosts does not transfer a queue.
 - `plan:<username>` holds queue order, skipped IDs and the hide-skipped setting.
   Neither skipping nor reordering changes Bandcamp.
 - `appearance` stores theme, density, tag count, table width, currency
-  conversion, row-action visibility, never-wrap tags and Buy next placement
-  and folding. `currency`, `rates` and `ratesTime` control price presentation.
+  conversion, row-action visibility, never-wrap tags and Buy next placement,
+  folding and floating vertical position. `currency`, `rates` and `ratesTime`
+  control price presentation.
 
 ## Interface behaviour
 
@@ -103,9 +104,18 @@ has independent storage. Moving hosts does not transfer a queue.
   anchoring is disabled in the results panel so the two mechanisms do not
   double-compensate.
 - Buy next placement applies while the panel is expanded. Top places it before
-  the wishlist, Floating overlays the lower right of the viewport, End places
-  it after the wishlist, and Side keeps the original sticky sidebar. Folding
-  always turns it into a compact strip above the list.
+  the wishlist, Floating overlays the right edge of the viewport, End places
+  it after the wishlist, and Side keeps the original sticky sidebar. The
+  floating panel's vertical-arrow slider can be dragged or adjusted with the
+  arrow keys. Its distance from the bottom of the viewport is remembered and
+  clamped so the panel stays 12px inside the viewport. Folding always turns it
+  into a compact strip above the list.
+- Wider wishlist table applies to the main content wrap in every placement.
+  Non-side placements do not force a nearly full-width table, so the toggle
+  still changes the table width while Buy next is floating.
+- The player uses 4px of vertical inner padding. Tighter section spacing
+  reduces the search-row controls to 38px high and reduces the horizontal
+  padding inside the search field to 10px.
 - Row actions (skip, buy, queue) are always visible in a 128px right-aligned
   sticky column by default. The price column is sticky beside it, keeping both
   available when the widened table scrolls horizontally within its panel. Show

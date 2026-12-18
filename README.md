@@ -52,6 +52,14 @@ Open http://127.0.0.1:8765 and enter the fan name from `bandcamp.com/username`.
 The first visit shows an editable demo. The question mark opens help and a way
 back to the demo.
 
+## Interface notes
+
+The View menu controls density, width, themes and Buy next placement. When
+Buy next is floating, drag the vertical-arrow control in its header to move it
+up or down the right edge; the position is stored in the browser. The Wider
+wishlist table option changes the table width in every placement, and Tighter
+section spacing also compacts the search controls.
+
 ## Data and hosting
 
 Bandcamp does not allow direct cross-origin browser reads of these pages.
