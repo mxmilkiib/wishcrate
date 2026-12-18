@@ -326,6 +326,8 @@ dialog p {line-height:1.55;margin:16px 0}
   .entry img {width:36px;height:36px}
   .banner {background-size:46% auto}
   .entry>svg {display:none}
+  #player {gap:6px;padding:4px 8px}
+  #player-title {display:none}
 }
 
 .compact-table td {height:44px;padding:3px 0}
