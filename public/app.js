@@ -90,7 +90,7 @@ for (const input of document.querySelectorAll('#appearance input[type=checkbox]'
     document.documentElement.classList.toggle(input.id,input.checked)
     appearance[input.id]=input.checked
     save('appearance',appearance)
-    if (input.id==='nowrap') fitTags()
+    if (input.id==='nowrap') fitColumns()
     if (input.id==='convert') render()
   }
 }
@@ -229,7 +229,7 @@ async function pump() {
     const row=$(`tbody [data-id="${item.id}"]`)
     if (row) row.innerHTML=cells(item)
     if (queue.includes(item.id)) renderQueue()
-    fitTags()
+    fitColumns()
     updateFilters()
     if (!active && !pending.size) {
       loadingAll=false
@@ -377,31 +377,41 @@ function cells(i) {
     ${added?`<button class="ordernum" data-action="toggle" title="Position ${queue.indexOf(i.id)+1} in Buy next - press to remove" aria-label="Remove from Buy next">${queue.indexOf(i.id)+1}</button>`:button('plus','Add to Buy next','toggle')}</div></td>`
 }
 let fitting
-function fitTags() {
+function fitColumns() {
   if (fitting) return
   fitting=true
   requestAnimationFrame(()=>{
     fitting=false
     const table=$('table')
-    const th=table.tHead.rows[0].cells[1]
+    const head=table.tHead.rows[0].cells
     table.style.width=''
-    th.style.width=''
+    head[0].style.width=''
+    if (!matchMedia('(min-width:701px)').matches) return
+    const rows=table.tBodies[0].rows
+    if (!rows.length) return
+    table.classList.add('measuring')
+    let widestRelease=0,widestTags=0
+    for (const row of rows) {
+      const release=row.querySelector('.release'),tags=row.querySelector('.tags')
+      if (release) widestRelease=Math.max(widestRelease,release.scrollWidth)
+      if (tags) widestTags=Math.max(widestTags,tags.scrollWidth+4)
+    }
+    table.classList.remove('measuring')
+    if (!widestRelease) return
+    // The Release column is capped at the widest title so the tags column,
+    // which absorbs the remaining width, is not starved by empty title space.
+    const width=table.offsetWidth
+    const fixed=head[2].offsetWidth+head[3].offsetWidth
+    const releaseWidth=Math.min(widestRelease+2,500,Math.round(width*0.45))
+    head[0].style.width=releaseWidth+'px'
     if (!document.documentElement.classList.contains('nowrap')) return
     if (!matchMedia('(min-width:1200px)').matches) return
-    table.classList.add('measuring')
-    let max=0
-    for (const el of table.querySelectorAll('tbody .tags')) max=Math.max(max,el.scrollWidth+4)
-    table.classList.remove('measuring')
-    if (!max) return
-    const width=Math.min(max,Math.round(window.innerWidth*0.55))
-    const cell=th.offsetWidth
-    if (width>cell) {
-      th.style.width=width+'px'
-      table.style.width=(table.offsetWidth+width-cell)+'px'
-    }
+    const needed=Math.min(widestTags,Math.round(window.innerWidth*0.55))
+    const current=width-releaseWidth-fixed
+    if (needed>current) table.style.width=(width+needed-current)+'px'
   })
 }
-window.addEventListener('resize',fitTags)
+window.addEventListener('resize',fitColumns)
 function render() {
   observer.disconnect()
   pending.clear()
@@ -425,7 +435,7 @@ function render() {
   $('#empty').textContent=items.length?'No matching releases. Try changing the filters.':'This wishlist is empty.'
   for (const row of $('tbody').rows) if (!byId.get(row.dataset.id).tags) observer.observe(row)
   renderQueue()
-  fitTags()
+  fitColumns()
   if (loadingAll) items.forEach(requestDetail)
   pump()
 }
