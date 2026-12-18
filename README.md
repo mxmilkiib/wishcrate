@@ -66,15 +66,19 @@ once they are two weeks old. Refresh beside the username fetches the wishlist
 again and reloads details as releases come into view.
 Bandcamp may limit requests or change its page structure.
 
-## Cloudflare Workers (experimental)
+## Cloudflare Workers (standalone, no Python)
 
-The JavaScript Worker is an alternative implementation of the Bandcamp API
-routes, with Cloudflare Static Assets serving the interface from `public/`.
-It does not require Python, but Bandcamp currently answers the Cloudflare
-production network with a browser challenge, so imports do not work there.
-Vercel is the primary host; the Worker is kept for local experiment and as a
-fallback implementation. Its parsing logic duplicates `server.py` and can lag
-behind it.
+The JavaScript Worker implements the same Bandcamp API routes, with
+Cloudflare Static Assets serving the interface from `public/`. This is the
+standalone option for running the app without Python: only Node and the
+Wrangler CLI are needed. Its output is verified against the same live data
+as the Python server.
+
+One caveat shapes the documentation: Bandcamp answers the Cloudflare
+production network with a browser challenge, so a deployed Worker cannot
+import wishlists. Vercel therefore remains the production host, while the
+Worker is the zero-dependency local standalone. Its parsing logic duplicates
+`server.py`; both implementations are kept in agreement.
 
 Manjaro packages the Cloudflare CLI as `extra/wrangler`. With Wrangler installed,
 run these commands from the project directory:

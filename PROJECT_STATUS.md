@@ -6,14 +6,22 @@ Last updated: 2026-12-18
 
 | Environment | Status |
 | --- | --- |
-| Local Wrangler, port 8787 | JavaScript Worker and static UI. Live public wishlist, pagination and release requests work locally. |
-| Local Python, port 8765 | Alternative implementation using Requests and Beautiful Soup. Shares the same UI and API contract. |
+| Local Wrangler, port 8787 | JavaScript Worker and static UI. Standalone zero-Python option. Live public wishlist, pagination, details and fonts verified against real Bandcamp data. |
+| Local Python, port 8765 | Primary implementation using Requests and Beautiful Soup. Shares the same UI and API contract; serves the Vercel deployment as well. |
 | [Cloudflare production](https://wishcrate.github-76c.workers.dev/) | UI and pagination deployed. Bandcamp returns a Client Challenge for profile and release requests from the Cloudflare network. New imports do not work there. |
 | [Vercel production](https://bandcamp-wishlist-list.vercel.app/) | Live and verified. Wishlist import, pagination, avatars, tags and prices all work against real Bandcamp data. Python runs as serverless functions; visitors need no local server. |
 
-Vercel is the primary host. The Cloudflare deployment predates the profile photo,
-floating scroll controls, preview player and challenge error handling. Local edits
-do not automatically update any host; redeploy with `vercel deploy --prod`.
+Vercel is the primary host. The Worker exists so the app can run standalone
+without Python: its API answers are verified to match the Python implementation
+against live data. Differences that remain are deliberate for local use: it
+sends no edge-cache headers (there is no shared cache locally) and no Content
+Security Policy (static assets bypass the Worker entirely). The deployed
+Cloudflare copy additionally predates the profile photo, floating scroll
+controls, preview player and challenge error handling, and cannot be fixed by
+redeployment while Bandcamp challenges that network. `public/.assetsignore`
+must name every file the assets pipeline serves, including `fonts/` additions.
+Local edits do not automatically update any host; redeploy with
+`vercel deploy --prod`.
 
 ## Request flow
 
