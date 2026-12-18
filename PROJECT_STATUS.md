@@ -90,7 +90,7 @@ has independent storage. Moving hosts does not transfer a queue.
   titles can wrap without narrowing the tags on every row. The genre tags
   column absorbs the remaining width.
 - The Never wrap genre tags option only acts at viewports of 1200px or wider.
-  It gives Release at least 34% of the natural panel width (up to 400px) to
+  It gives Release at least 38% of the natural panel width (up to 400px) to
   reduce multi-line titles, then expands the table so the widest tag row fits
   on one line, capped at 55% of the viewport width. Rows wider than that cap
   keep their tag chips unbreakable, but the chips can wrap onto further lines.
