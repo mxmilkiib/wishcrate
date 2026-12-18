@@ -485,8 +485,10 @@ $('#list').onkeydown=e=>{
   }
 }
 document.ondragstart=e=>{
-  dragging=e.target.closest('[data-id]')?.dataset.id
+  const source=e.target.closest('[data-id]')
+  dragging=source?.dataset.id
   if (!dragging) return
+  source.classList.add('dragging')
   e.dataTransfer.setData('text/plain',dragging)
   $('#queue').classList.add('drag')
 }
@@ -504,6 +506,7 @@ $('#queue').ondragover=e=>{
 function endDrag() {
   clearMark()
   dragging=null
+  $('.dragging')?.classList.remove('dragging')
   $('#queue').classList.remove('drag')
 }
 document.ondragend=()=>{
