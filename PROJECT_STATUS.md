@@ -111,8 +111,8 @@ has independent storage. Moving hosts does not transfer a queue.
   clamped so the panel stays 12px inside the viewport. Folding always turns it
   into a compact strip above the list.
 - Wider wishlist table applies to the main content wrap in every placement.
-  Non-side placements do not force a nearly full-width table, so the toggle
-  still changes the table width while Buy next is floating.
+  Non-side placements use the normal width unless the option is enabled, so
+  the toggle still changes the table width while Buy next is floating.
 - The player uses 4px of vertical inner padding. Tighter section spacing
   reduces the search-row controls to 38px high and reduces the horizontal
   padding inside the search field to 10px.
