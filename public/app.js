@@ -68,7 +68,21 @@ function updateScrollControls() {
   $('#to-bottom').hidden=atBottom
   $('#scroll-controls').hidden=atTop&&atBottom
 }
-window.addEventListener('scroll',updateScrollControls,{passive:true})
+let scrolling,scrollEndTimer
+function noteScrolling() {
+  scrolling=true
+  clearTimeout(scrollEndTimer)
+  scrollEndTimer=setTimeout(()=>{
+    scrolling=false
+    flushDetails()
+  },140)
+}
+window.addEventListener('wheel',noteScrolling,{passive:true})
+window.addEventListener('touchmove',noteScrolling,{passive:true})
+window.addEventListener('scroll',()=>{
+  noteScrolling()
+  updateScrollControls()
+},{passive:true})
 window.addEventListener('resize',updateScrollControls)
 new ResizeObserver(updateScrollControls).observe(document.body)
 function scrollAnchor() {
@@ -114,6 +128,7 @@ for (const input of document.querySelectorAll('#appearance input[type=checkbox]:
     document.documentElement.classList.toggle(input.id,input.checked)
     appearance[input.id]=input.checked
     save('appearance',appearance)
+    if (input.id==='compact-table') measuredReleases.clear()
     if (['nowrap','hover-actions','wide','compact-table'].includes(input.id)) fitColumns()
     if (input.id==='convert') render()
   }
@@ -157,6 +172,7 @@ uiSize.onchange=event=>{
   appearance.uiSize=Number(event.target.value)
   save('appearance',appearance)
   applySize()
+  measuredReleases.clear()
   fitColumns()
 }
 const themePicker=$('#theme')
@@ -255,13 +271,46 @@ async function load(name, refresh=false) {
 }
 
 const pending=new Set()
-let active=0
+const dirtyDetails=new Set()
+let active=0,flushTimer
 const observer=new IntersectionObserver(entries=>{
   for (const e of entries) if (e.isIntersecting && e.target.isConnected) requestDetail(byId.get(e.target.dataset.id))
   pump()
 },{rootMargin:'600px'})
 function requestDetail(item) {
   if (item.url && !item.tags && !item.busy && !item.failed) pending.add(item)
+}
+function scheduleDetailFlush() {
+  if (scrolling) return
+  clearTimeout(flushTimer)
+  flushTimer=setTimeout(flushDetails,40)
+}
+function flushDetails() {
+  if (!dirtyDetails.size) return
+  if (dragging || scrolling) {
+    clearTimeout(flushTimer)
+    flushTimer=setTimeout(flushDetails,120)
+    return
+  }
+  const updates=[...dirtyDetails]
+  dirtyDetails.clear()
+  preserveScroll(()=>{
+    let queueChanged=false
+    for (const item of updates) {
+      if (byId.get(item.id)!==item) continue
+      const row=$(`tbody [data-id="${item.id}"]`)
+      if (row) row.innerHTML=cells(item)
+      if (queue.includes(item.id)) queueChanged=true
+    }
+    if (queueChanged) renderQueue()
+  })
+  fitColumns()
+  updateFilters()
+  if (!active && !pending.size) {
+    loadingAll=false
+    if (['low','high'].includes($('#sort').value) || $('#search').value || $('#genre').value) render()
+    else updateFilters()
+  }
 }
 async function pump() {
   if (active>=3 || !pending.size) return
@@ -278,19 +327,9 @@ async function pump() {
   } catch { item.failed=true }
   active--
   item.busy=false
-  if (!dragging && byId.get(item.id)===item) {
-    preserveScroll(()=>{
-      const row=$(`tbody [data-id="${item.id}"]`)
-      if (row) row.innerHTML=cells(item)
-      if (queue.includes(item.id)) renderQueue()
-    })
-    fitColumns()
-    updateFilters()
-    if (!active && !pending.size) {
-      loadingAll=false
-      if (['low','high'].includes($('#sort').value) || $('#search').value || $('#genre').value) render()
-      else updateFilters()
-    }
+  if (byId.get(item.id)===item) {
+    dirtyDetails.add(item)
+    scheduleDetailFlush()
   }
   pump()
 }
@@ -458,6 +497,7 @@ function cells(i) {
     ${added?`<button class="ordernum" data-action="toggle" title="Position ${queue.indexOf(i.id)+1} in Buy next - press to remove" aria-label="Remove from Buy next">${queue.indexOf(i.id)+1}</button>`:button('plus','Add to Buy next','toggle')}</div></td>`
 }
 let fitting
+const measuredReleases=new Map()
 function fitColumns() {
   if (fitting) return
   fitting=true
@@ -466,42 +506,62 @@ function fitColumns() {
     preserveScroll(fitTableColumns)
   })
 }
+function measureReleases(rows) {
+  const missing=[]
+  for (const row of rows) if (!measuredReleases.has(row.dataset.id)) missing.push(row.querySelector('.release'))
+  for (const release of missing) release.style.width='max-content'
+  for (const release of missing) measuredReleases.set(release.closest('tr').dataset.id,release.offsetWidth)
+  for (const release of missing) release.style.width=''
+  return rows.map(row=>measuredReleases.get(row.dataset.id))
+}
+function measureTags(tags) {
+  const count=tags.children.length
+  if (!count) return 0
+  const gap=parseFloat(getComputedStyle(tags).columnGap)||0
+  return [...tags.children].reduce((width,child)=>width+child.offsetWidth,0)+gap*(count-1)+4
+}
 function fitTableColumns() {
   const table=$('table')
   const head=table.tHead.rows[0].cells
-  table.style.width=''
-  head[0].style.width=''
-  if (!matchMedia('(min-width:701px)').matches) return
-  const rows=table.tBodies[0].rows
-  if (!rows.length) return
-  table.classList.add('measuring')
-  const releaseWidths=[]
-  let widestTags=0
-  for (const row of rows) {
-    const release=row.querySelector('.release'),tags=row.querySelector('.tags')
-    if (release) releaseWidths.push(release.offsetWidth)
-    if (tags) widestTags=Math.max(widestTags,tags.scrollWidth+4)
+  if (!matchMedia('(min-width:701px)').matches) {
+    table.style.width=''
+    head[0].style.width=''
+    return
   }
-  table.classList.remove('measuring')
-  if (!releaseWidths.length) return
+  const rows=[...table.tBodies[0].rows]
+  if (!rows.length) return
+  const releaseWidths=measureReleases(rows)
+  let widestTags=0
+  for (const row of rows) widestTags=Math.max(widestTags,measureTags(row.querySelector('.tags')))
   releaseWidths.sort((a,b)=>a-b)
   const typicalRelease=releaseWidths[Math.ceil(releaseWidths.length*.85)-1]
   // Use a high percentile rather than the widest release because titles can wrap;
   // one compilation outlier should not narrow the tags on every row.
-  const width=table.offsetWidth
+  const width=table.parentElement.clientWidth
   const fixed=head[2].offsetWidth+head[3].offsetWidth
+  const nowrap=document.documentElement.classList.contains('nowrap') && matchMedia('(min-width:1200px)').matches
   const releaseWidth=Math.min(typicalRelease+2,500,Math.round(width*0.45))
   head[0].style.width=releaseWidth+'px'
-  if (!document.documentElement.classList.contains('nowrap')) return
-  if (!matchMedia('(min-width:1200px)').matches) return
+  if (!nowrap) {
+    table.style.width=''
+    return
+  }
   const needed=Math.min(widestTags,Math.round(window.innerWidth*0.55))
   const current=width-releaseWidth-fixed
-  if (needed>current) table.style.width=(width+needed-current)+'px'
+  table.style.width=needed>current?(width+needed-current)+'px':''
 }
 window.addEventListener('resize',fitColumns)
+document.fonts?.ready.then(()=>{
+  if (!$('tbody').rows.length) return
+  measuredReleases.clear()
+  fitColumns()
+})
 function render() {
   observer.disconnect()
   pending.clear()
+  dirtyDetails.clear()
+  clearTimeout(flushTimer)
+  if (!active && !pending.size) loadingAll=false
   updateFilters()
   const query=$('#search').value.trim().toLowerCase(), genre=$('#genre').value, sort=$('#sort').value
   const rows=items.filter(i=>
