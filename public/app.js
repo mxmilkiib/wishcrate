@@ -307,8 +307,11 @@ function preview(item,autoplay=true) {
   playing=item.id
   const type=item.id[0]==='t'?'track':'album'
   const frame=$('#player iframe')
-  const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().replace('#','')
-  frame.src=`https://bandcamp.com/EmbeddedPlayer/${type}=${item.id.slice(1)}/size=small/bgcol=ffffff/linkcol=${accent}/transparent=true/autoplay=${autoplay}/`
+  const style=getComputedStyle(document.documentElement)
+  const accent=style.getPropertyValue('--accent').trim().replace('#','')
+  const dark=document.documentElement.classList.contains('dark')
+  const bgcol=dark?style.getPropertyValue('--surface').trim().replace('#',''):'ffffff'
+  frame.src=`https://bandcamp.com/EmbeddedPlayer/${type}=${item.id.slice(1)}/size=small/bgcol=${bgcol}/linkcol=${accent}/transparent=true/autoplay=${autoplay}/`
   $('#player-title').textContent=`${item.title} - ${item.artist}`
   $('#player-title').href=item.url
   $('#player').hidden=false
