@@ -171,7 +171,7 @@ img {width:54px;height:54px;flex:none;border-radius:2px;background:#efede7;objec
   position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:4;
   display:flex;align-items:center;gap:10px;width:min(720px,calc(100% - 16px));
   background:var(--paper);border:1px solid var(--line);border-bottom:0;border-radius:5px 5px 0 0;
-  padding:8px 12px;box-shadow:0 -3px 18px #0002
+  padding:4px 12px;box-shadow:0 -3px 18px #0002
 }
 #player[hidden] {display:none}
 #player iframe {flex:1;min-width:0;height:42px;border:0}
@@ -358,6 +358,8 @@ dialog p {line-height:1.55;margin:16px 0}
 .tight #appearance {top:48px}
 .tight .layout {margin:6px 0 16px;gap:12px}
 .tight .tools {margin:4px 8px 5px;gap:7px}
+.tight .tools .field {height:38px}
+.tight .tools .field:not(.option) {padding-right:10px;padding-left:10px}
 .tight .foot {padding-bottom:7px}
 .tight #notice {margin-top:8px;padding:8px 12px}
 @media(max-width:700px) {
