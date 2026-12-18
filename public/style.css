@@ -387,7 +387,7 @@ html:not(.folded) [data-placement="floating"] #queue-move:active {cursor:grabbin
   [data-placement]:not([data-placement="side"]) .banner p,
   [data-placement]:not([data-placement="side"]) .drop {display:none}
 }
-.folded main.wrap,html:not(.folded):not([data-placement="side"]) main.wrap {width:calc(100% - 24px)}
+.folded main.wrap {width:calc(100% - 24px)}
 .folded .layout,.layout:not([data-placement="side"]) {grid-template-columns:minmax(0,1fr);row-gap:12px}
 .folded #queue {grid-row:1;position:sticky;top:0;z-index:1}
 .folded #queue.pinned {justify-self:end;width:max-content;margin-right:-12px;border-radius:0 0 0 5px;box-shadow:0 3px 14px #0002}
