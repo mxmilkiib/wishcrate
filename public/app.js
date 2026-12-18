@@ -43,7 +43,10 @@ const samples = [
 }))
 
 const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const read = key => JSON.parse(localStorage.getItem('wishcrate:'+key))
+const read = key => {
+  try { return JSON.parse(localStorage.getItem('wishcrate:'+key)) }
+  catch { return null }
+}
 function notice(text='') {
   $('#notice').hidden = !text
   $('#notice').textContent = text
