@@ -50,6 +50,10 @@ form {gap:10px;flex:1;max-width:550px}
 input::placeholder {color:#85857f}
 .field>span {color:var(--muted)}
 .username svg {width:23px;height:23px}
+.field.username {padding-right:6px}
+.name-go {width:28px;height:28px;flex:none;border-radius:3px;color:#249aae}
+.name-go:hover {color:#17788a;background:#249aae14}
+.name-go svg {width:20px;height:20px;stroke-width:2.2}
 .primary {background:var(--accent);font-weight:800;padding:0 18px;color:#221b16}
 form .field,form .primary {height:38px}
 .primary:hover {background:#ff7949;color:#111}
@@ -115,8 +119,8 @@ select {appearance:none;padding:0 34px 0 40px;height:100%;font-weight:600;outlin
 #genre {width:143px}
 #sort {width:166px}
 .top .currency {height:38px;padding:0;max-width:none;flex:none}
-.currency select {padding:0 31px 0 10px;width:102px}
-.currency:has([value=""]:checked) select {width:106px}
+.currency select {padding:0 31px 0 10px;width:92px}
+.currency:has([value=""]:checked) select {width:96px}
 #rates-status {color:var(--muted)}
 .price {overflow-wrap:anywhere}
 .panel {border-radius:5px;overflow:hidden;overflow-anchor:none;background:white;border:1px solid #dfded6;box-shadow:0 3px 6px #39281105}
