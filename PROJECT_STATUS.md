@@ -65,9 +65,11 @@ public, max-age=0, s-maxage=86400, stale-while-revalidate=86400,
 stale-if-error=86400`. Browsers still revalidate, while Vercel's CDN can reuse
 a warm detail response for a day, refresh it in the background for another
 day and keep serving it for a day if Bandcamp errors. Wishlist and pagination
-responses are cached briefly instead: two minutes fresh, then ten minutes of
+responses are cached briefly instead: thirty minutes fresh, then six hours of
 background refresh and error tolerance, collapsing repeated imports of the
-same list while keeping the Refresh button meaningful. Errors of every kind
+same list. Explicit refresh bypasses the shared cache entirely by threading
+a unique nonce through every list request of the reload, so deliberate
+reloads always fetch fresh data. Errors of every kind
 remain uncached. Browser localStorage remains the larger
 persistent cache; the shared detail cache mainly helps refreshes, other
 browsers or devices, cleared storage and overlapping users.
