@@ -327,7 +327,8 @@ async function load(name, refresh=false, urlMode='push') {
   if (!releases || refresh) {
     try {
       notice(`Loading @${name}...`)
-      const first = await api('wishlist',{name})
+      const bust = refresh ? {_:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)} : {}
+      const first = await api('wishlist',{name,...bust})
       releases = first.items
       let token = first.next
       const seen = new Set()
@@ -335,7 +336,7 @@ async function load(name, refresh=false, urlMode='push') {
         if (seen.has(token)) throw new Error('Bandcamp repeated a page. Try refreshing later.')
         seen.add(token)
         notice(`Loading @${name}: ${releases.length} of ${first.total} releases...`)
-        const page = await api('more',{fan:first.fan,token})
+        const page = await api('more',{fan:first.fan,token,...bust})
         releases.push(...page.items)
         token = page.next
       }
