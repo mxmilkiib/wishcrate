@@ -251,3 +251,14 @@ the column width adapts as converted prices demand (72px for the initial
 GBP-priced rows), no price wraps or clips in converted or original currency
 modes at desktop or narrow widths, and the compact GBP-only case keeps the
 60px floor.
+
+2026-12-19 (fifth deployment) - the interface size scale shifts up a step,
+each button applying the size of the next one down (XS 1, S 1.15, M 1.35,
+L 1.6) with XL growing to 1.9, and the Buy next panel colours now derive
+from the theme accent with oklch colour mixing instead of hardcoded ember
+oranges. Verified locally in headless Chromium before deploying: all five
+zooms apply and persist, stored legacy values land on matching buttons
+(0.85 migrates to the new floor), and the banner tints correctly in ocean,
+forest, plum, rose and teal in both light and dark modes while ember keeps
+the original look. Verified on production after deploying: the served markup
+carries the new radio values and the stylesheet the colour-mix rules.
