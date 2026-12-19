@@ -65,8 +65,10 @@ function save(key, data) {
 }
 let user, items, queue, skipped, byId, dragging, loadingAll, listController, switching
 const appearance=read('appearance')||{}
+let interfaceZoom=1
 const placement=$('#queue-position')
-for (const choice of placement.elements) choice.checked=choice.value===(appearance.placement||'floating')
+const savedPlacement=[...placement.elements].find(input=>input.value===appearance.placement)
+if (savedPlacement) savedPlacement.checked=true
 $('.layout').dataset.placement=document.documentElement.dataset.placement=placement.querySelector(':checked').value
 placement.onchange=event=>{
   $('.layout').dataset.placement=document.documentElement.dataset.placement=appearance.placement=event.target.value
@@ -90,12 +92,11 @@ function floatLimits() {
   let min=edge
   const player=$('#player')
   if (player && !player.hidden) {
-    const pr=player.getBoundingClientRect()
-    const qr=$('#queue').getBoundingClientRect()
-    const overlapX=Math.min(pr.right,qr.right)-Math.max(pr.left,qr.left)
-    if (overlapX>0) min=Math.max(min,Math.ceil(pr.height)+8)
+    // Reserve the player row for playback and page navigation.
+    min=player.offsetHeight+8
   }
-  return {min,max:Math.max(min,innerHeight-$('#queue').offsetHeight-edge)}
+  // Viewport and pointer coordinates include zoom; CSS bottom does not.
+  return {min,max:Math.max(min,Math.floor(innerHeight/interfaceZoom)-$('#queue').offsetHeight-edge)}
 }
 function clampFloatBottom(value) {
   const {min,max}=floatLimits()
@@ -126,7 +127,7 @@ floatHandle.addEventListener('pointerdown',event=>{
 })
 floatHandle.addEventListener('pointermove',event=>{
   if (!floatDrag || event.pointerId!==floatDrag.pointerId) return
-  floatDrag.current=clampFloatBottom(floatDrag.bottom+floatDrag.y-event.clientY)
+  floatDrag.current=clampFloatBottom(floatDrag.bottom+(floatDrag.y-event.clientY)/interfaceZoom)
   floatDrag.moved=true
   setFloatBottom(floatDrag.current)
 })
@@ -220,10 +221,10 @@ $('#fold').onclick=()=>{
   setFolded(appearance.folded)
   save('appearance',appearance)
   fitColumns()
-  if (!appearance.folded && appearance.placement!=='floating') $('#queue').scrollIntoView({block:'nearest'})
+  if (!appearance.folded && !floatingActive()) $('#queue').scrollIntoView({block:'nearest'})
 }
 for (const input of document.querySelectorAll('#appearance input[type=checkbox]:not(#hide)')) {
-  input.checked=!!appearance[input.id]
+  input.checked=appearance[input.id]??input.defaultChecked
   document.documentElement.classList.toggle(input.id,input.checked)
   input.onchange=()=>{
     document.documentElement.classList.toggle(input.id,input.checked)
@@ -233,11 +234,6 @@ for (const input of document.querySelectorAll('#appearance input[type=checkbox]:
     if (['nowrap','hover-actions','wide','compact-table'].includes(input.id)) fitColumns()
     if (input.id==='convert') render()
   }
-}
-// Conversion is on unless explicitly switched off, so default the box to checked.
-if (appearance.convert==null) {
-  $('#convert').checked=true
-  document.documentElement.classList.add('convert')
 }
 // Follow the browser's dark mode until the user picks a side explicitly.
 const systemDark=matchMedia('(prefers-color-scheme: dark)')
@@ -267,7 +263,9 @@ const savedSize=[...uiSize.elements].find(input=>input.value===String(appearance
 if (savedSize) savedSize.checked=true
 else if (appearance.uiSize!=null) uiSize.elements[0].checked=true
 function applySize() {
-  document.documentElement.style.zoom=uiSize.querySelector(':checked').value
+  interfaceZoom=Number(uiSize.querySelector(':checked').value)
+  document.documentElement.style.setProperty('--ui-size',interfaceZoom)
+  applyFloatBottom()
 }
 applySize()
 uiSize.onchange=event=>{
@@ -845,7 +843,7 @@ function fitTableColumns() {
     table.style.width=''
     return
   }
-  const needed=Math.min(widestTags,Math.round(window.innerWidth*0.55))
+  const needed=Math.min(widestTags,Math.round(document.body.clientWidth*0.55))
   const current=width-releaseWidth-fixed
   table.style.width=needed>current?(width+needed-current)+'px':''
 }
@@ -960,7 +958,10 @@ $('#queue').ondragover=e=>{
   e.preventDefault()
   clearMark()
   if (appearance.folded) return
-  const next=[...$('#list').children].find(el=>el.dataset.id!==dragging && el.getBoundingClientRect().top+el.offsetHeight/2>e.clientY)
+  const next=[...$('#list').children].find(el=>{
+    const rect=el.getBoundingClientRect()
+    return el.dataset.id!==dragging && rect.top+rect.height/2>e.clientY
+  })
   ;(next||$('.drop')).classList.add('before')
 }
 function endDrag() {
