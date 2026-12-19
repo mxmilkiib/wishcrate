@@ -387,3 +387,14 @@ Build `a79bf5791a` passed all 11 production browser checks, including both
 changes and queue persistence. HTML revalidates and assets remain immutable.
 Live endpoints returned 718 releases, 100 on the next page and seven tags
 with a USD 13 price. Local checks: 67 built browser and 19 parser tests passed.
+
+2026-12-19 (twelfth deployment) - added a share link beside Refresh, kept
+wishlist selections out of the address bar, narrowed the price column and
+reordered row actions to queue, buy, skip. Checked the candidate HTML and
+four assets against the local build and verified the wishlist API before
+promoting `dpl_3DHykvFD2ZuqNvvgynGxEKufgDmu` to https://bandcamp-wishlist-list.vercel.app/.
+Build `b49b68d31c` passed all 12 production browser checks, including price
+fit, action order, share URL and queue persistence. HTML revalidates and all
+four assets remain immutable. Live endpoints returned 718 releases, 100 on
+the next page and seven tags with a USD 13 price. Local checks: 71 built
+browser and 19 parser tests passed.
