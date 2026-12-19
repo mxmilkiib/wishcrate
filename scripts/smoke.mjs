@@ -123,6 +123,7 @@ await send('Network.enable')
 await send('Network.setBlockedURLs',{urls:['https://*']})
 await emulate(1440)
 await reload()
+check('help exposes a build or local-development marker',await evaluate(`/^(Local development|Build [0-9a-f]{10})$/.test(document.querySelector('#build').textContent)`))
 // Check the actual defaults before calibrating the pixel measurements.
 const initial=await evaluate(`(()=>{
  const q=document.querySelector('#queue')
