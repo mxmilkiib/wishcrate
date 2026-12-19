@@ -1,0 +1,35 @@
+# Agent notes for Wishcrate
+
+## Deploy ritual
+
+Every `vercel deploy --prod` is a three-step unit of work, never just the
+deploy: deploy, verify against production (endpoints plus a headless-browser
+pass when client code changed), then write the deployment log entry in
+`PROJECT_STATUS.md` in the same batch of commits. The log is manual and was
+once left three deploys behind; do not let it drift again.
+
+## Verification commands
+
+- `node scripts/smoke.mjs` - layout regression checks, starts the Python
+  server itself if port 8765 is free.
+- `python3 -m unittest discover -s tests` - offline parser fixture tests.
+- `python3 scripts/harvest_fixtures.py --check` - compares live Bandcamp
+  markup against the fixtures; run when details mysteriously stop loading.
+
+## Environment traps
+
+- `server.py` implements only GET. `curl -I` (HEAD) probes return 501;
+  use `curl -s -D- -o /dev/null` instead.
+- Port 8787 is used by an unrelated long-running process of the user's;
+  do not kill it, and do not assume anything on it is this project.
+- `pgrep -f`/`pkill -f` with server command lines matches the invoking
+  shell itself. Find exact pids and kill those.
+- CSP violations surface through the CDP Log domain, not the console API;
+  browser test scripts must listen there or they are blind to violations.
+- Newer Chromium requires PUT rather than GET for `/json/new` tab creation
+  in CDP scripts.
+- Vercel preview deployments sit behind Vercel Authentication; use
+  `vercel curl` against them or test against production directly.
+- Vercel strips `s-maxage` downstream after consuming it, so browsers see
+  only `max-age=0` on API responses. Judge edge caching by the
+  `x-vercel-cache` header, not downstream cache-control.
