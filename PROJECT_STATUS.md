@@ -397,3 +397,14 @@ fit, action order, share URL and queue persistence. HTML revalidates and all
 four assets remain immutable. Live endpoints returned 718 releases, 100 on
 the next page and seven tags with a USD 13 price. Local checks: 71 built
 browser and 19 parser tests passed.
+
+2026-12-19 (thirteenth deployment) - let Never wrap genre tags use spare
+screen width and let Wider expand long release titles while preserving tag
+rows that fit. Checked the candidate HTML byte for byte against the local
+build, matched all four hashed assets and verified wishlist, pagination and
+release-detail API responses before promoting `dpl_4rY7TqqDYyr781i531RezWGkx5em`
+to https://bandcamp-wishlist-list.vercel.app/. Build `f6630940ae` passed all
+12 production browser checks, including table expansion, Release growth, tag
+wrapping, price clearance and queue persistence. HTML revalidates, assets are
+immutable and the wishlist API answered from the edge cache. Local checks: 74
+built browser and 19 parser tests passed.
