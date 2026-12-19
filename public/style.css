@@ -294,6 +294,7 @@ dialog {border:0;border-radius:6px;padding:32px;max-width:min(90%,490px);color:i
 dialog::backdrop {background:#24211466}
 dialog p {line-height:1.55;margin:16px 0}
 #close {float:right}
+#build {display:block;margin-top:16px;color:var(--muted);font-variant-numeric:tabular-nums}
 #notice {margin-top:18px;background:#ffe6ce;padding:14px 18px;border-radius:4px}
 [hidden] {display:none}
 @media (hover:none) {

@@ -17,6 +17,12 @@ so a deployed Worker could never import wishlists, and the local-standalone
 use did not justify maintaining a duplicate parser. Local edits do not
 automatically update the host; redeploy with `vercel deploy --prod`.
 
+Vercel runs `node scripts/stamp.mjs --write` in its build workspace to put a
+short content ID in Help. It covers the HTML, scripts, stylesheet, shared
+server, requirements and Vercel configuration. Identical inputs give the
+same ID. The local page says "Local development"; `node scripts/stamp.mjs`
+prints the expected ID without editing it.
+
 ## Request flow
 
 1. `public/index.html`, `public/style.css`, `public/storage.js` and `public/app.js`
