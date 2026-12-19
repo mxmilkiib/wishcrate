@@ -332,6 +332,35 @@ const dark=await evaluate(`(()=>{
 check('dark queued rows and position numbers follow each theme',
  [0,1].every(i=>new Set(dark.map(pair=>pair[i])).size===dark.length),JSON.stringify(dark))
 
+const reuse=await evaluate(`(()=>{
+ const body=document.querySelector('tbody'),first=body.rows[0],last=body.rows[10]
+ const toggle=first.querySelector('[data-action=toggle]'),cover=last.querySelector('img')
+ const mutations=new MutationObserver(()=>{})
+ mutations.observe(body,{childList:true})
+ toggle.focus()
+ toggle.click()
+ const queued=first.classList.contains('queued') && toggle.textContent==='4'
+ const focused=document.activeElement===toggle
+ toggle.click()
+ const stable=!mutations.takeRecords().length && !first.classList.contains('queued')
+ mutations.disconnect()
+ const sort=document.querySelector('#sort'),search=document.querySelector('#search')
+ sort.value='old'
+ sort.dispatchEvent(new Event('change'))
+ const sorted=body.rows[0]===last
+ search.value='Awake'
+ search.dispatchEvent(new Event('input'))
+ const filtered=body.rows[0]===first && !last.isConnected
+ search.value=''
+ search.dispatchEvent(new Event('input'))
+ sort.value='recent'
+ sort.dispatchEvent(new Event('change'))
+ localStorage.removeItem('wishcrate:plan:')
+ return {queued,focused,stable,sorted,filtered,reused:body.rows[10].querySelector('img')===cover}
+})()`)
+check('queue edits preserve table nodes and focus',reuse.queued&&reuse.focused&&reuse.stable,JSON.stringify(reuse))
+check('sorting and filtering reuse release rows and artwork',reuse.sorted&&reuse.filtered&&reuse.reused,JSON.stringify(reuse))
+
 const filtered=await evaluate(`(()=>{
  const search=document.querySelector('#search')
  search.value='Awake'

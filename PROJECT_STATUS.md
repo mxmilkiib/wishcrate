@@ -161,6 +161,9 @@ replacing plans. The file never goes to the server.
   the position of a row about two-thirds down the viewport. Native scroll
   anchoring is disabled in the results panel so the two mechanisms do not
   double-compensate.
+- Each release keeps its table row while the list is open. Filtering detaches
+  rows and sorting moves them. Queue edits update changed position buttons
+  without rebuilding the table, so artwork, expanded tags and focus survive.
 - Buy next placement applies while the panel is expanded. Top places it before
   the wishlist, Floating overlays the right edge of the viewport, End places
   it after the wishlist, and Side keeps the original sticky sidebar. The

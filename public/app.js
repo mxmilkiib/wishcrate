@@ -253,9 +253,7 @@ tagCount.onchange=event=>{
   tagLimit=Number(event.target.value)
   appearance.tagsShown=tagLimit
   save('appearance',appearance)
-  for (const row of $('tbody').rows) {
-    row.querySelector('.tags').innerHTML=tagList(byId.get(row.dataset.id).tags)
-  }
+  for (const row of $('tbody').rows) syncRow(byId.get(row.dataset.id))
   fitColumns()
 }
 const uiSize=$('#ui-size')
@@ -519,8 +517,7 @@ function flushDetails() {
     let queueChanged=false
     for (const item of updates) {
       if (byId.get(item.id)!==item) continue
-      const row=$(`tbody [data-id="${item.id}"]`)
-      if (row) row.innerHTML=cells(item)
+      if (rowViews.get(item)?.row.isConnected) syncRow(item)
       if (queue.includes(item.id)) queueChanged=true
     }
     if (queueChanged) renderQueue()
@@ -758,15 +755,68 @@ function tagList(tags=[]) {
   const more=hidden.length?`<button class="more" data-action="expand" title="${esc(hidden.join(', '))}">+${hidden.length}</button>`:''
   return tags.slice(0,limit).map(tag).join('')+more
 }
-function cells(i) {
-  const added=queue.includes(i.id)
-  return `<td><div class="release">${icon('grip')}${release(i)}</div></td>
-    <td><div class="tags">${tagList(i.tags)}</div></td>
-    <td class="price">${price(i)}</td>
-    <td><div class="actions">
-    ${skipped.has(i.id)?button('show','Unskip release','skip'):button('skip','Skip release')}
-    ${i.buy&&i.url?`<a class="buy" href="${esc(i.url)}" target="_blank" rel="noopener" title="Buy on Bandcamp" aria-label="Buy on Bandcamp">${currencySymbol(i.currency)}</a>`:'<small>Unavailable</small>'}
-    ${added?`<button class="ordernum" data-action="toggle" title="Position ${queue.indexOf(i.id)+1} in Buy next - press to remove" aria-label="Remove from Buy next">${queue.indexOf(i.id)+1}</button>`:button('plus','Add to Buy next','toggle')}</div></td>`
+// Keep filtered rows available, but let the whole view go when its list is replaced.
+const rowViews=new WeakMap()
+let positions=new Map()
+function syncPlan(view,id) {
+  const position=positions.get(id)||0
+  if (position!==view.position) {
+    const toggle=view.row.querySelector('[data-action=toggle]')
+    view.row.classList.toggle('queued',!!position)
+    toggle.classList.toggle('ordernum',!!position)
+    toggle.title=position?`Position ${position} in Buy next - press to remove`:'Add to Buy next'
+    toggle.setAttribute('aria-label',position?'Remove from Buy next':'Add to Buy next')
+    toggle.innerHTML=position||icon('plus')
+    view.position=position
+  }
+  const skip=skipped.has(id)
+  if (skip!==view.skipped) {
+    const control=view.row.querySelector('[data-action=skip]')
+    view.row.classList.toggle('skipped',skip)
+    control.title=skip?'Unskip release':'Skip release'
+    control.setAttribute('aria-label',control.title)
+    control.innerHTML=icon(skip?'show':'skip')
+    view.skipped=skip
+  }
+}
+function syncRow(item,genre=$('#genre').value) {
+  let view=rowViews.get(item)
+  if (!view) {
+    const row=document.createElement('tr')
+    row.draggable=true
+    row.dataset.id=item.id
+    row.innerHTML=`<td><div class="release">${icon('grip')}${release(item)}</div></td>
+      <td><div class="tags"></div></td><td class="price"></td>
+      <td><div class="actions"><button data-action="skip"></button>
+      ${item.buy&&item.url?`<a class="buy" href="${esc(item.url)}" target="_blank" rel="noopener" title="Buy on Bandcamp" aria-label="Buy on Bandcamp"></a>`:'<small>Unavailable</small>'}
+      <button data-action="toggle"></button></div></td>`
+    view={row,buy:row.querySelector('.buy')}
+    rowViews.set(item,view)
+  }
+  syncPlan(view,item.id)
+  view.row.classList.toggle('now-playing',playing===item.id)
+  if (view.tags!==item.tags || view.genre!==genre || view.limit!==tagLimit) {
+    view.row.querySelector('.tags').innerHTML=tagList(item.tags)
+    Object.assign(view,{tags:item.tags,genre,limit:tagLimit})
+  }
+  const shown=price(item)
+  if (shown!==view.price) {
+    view.row.cells[2].innerHTML=shown
+    if (view.buy) view.buy.textContent=currencySymbol(item.currency)
+    view.price=shown
+  }
+  return view.row
+}
+function syncTable(items,genre) {
+  const body=$('tbody')
+  const rows=items.map(item=>syncRow(item,genre))
+  const visible=new Set(rows)
+  for (const row of [...body.rows]) if (!visible.has(row)) row.remove()
+  let cursor=body.firstElementChild
+  for (const row of rows) {
+    if (row===cursor) cursor=cursor.nextElementSibling
+    else body.insertBefore(row,cursor)
+  }
 }
 let fitting
 const measuredReleases=new Map()
@@ -874,10 +924,8 @@ function render() {
   })
   $('#count').textContent=items.length
   $('#results').textContent=`Showing ${rows.length} of ${items.length} releases`
-  $('tbody').innerHTML=rows.map(i=>{
-    const states=[queue.includes(i.id)?'queued':'',skipped.has(i.id)?'skipped':'',playing===i.id?'now-playing':'']
-    return `<tr draggable="true" data-id="${esc(i.id)}" class="${states.join(' ').trim()}">${cells(i)}</tr>`
-  }).join('')
+  positions=new Map(queue.map((id,index)=>[id,index+1]))
+  syncTable(rows,genre)
   $('#empty').hidden=!!rows.length
   updateFilters()
   updatePlayerNav()
@@ -907,11 +955,22 @@ function renderQueue() {
   $('#total').innerHTML=[...totals].map(([c,v])=>money(v,c)).join('<br>') || (unknown?'Pending':money(0,currency))
   $('#unknown').textContent=unknown?`${unknown} not yet priced`:''
 }
+function saveQueue() {
+  persist()
+  const previous=positions
+  positions=new Map(queue.map((id,index)=>[id,index+1]))
+  for (const id of new Set([...previous.keys(),...queue])) {
+    if (previous.get(id)===positions.get(id)) continue
+    const view=rowViews.get(byId.get(id))
+    if (view) syncPlan(view,id)
+  }
+  renderQueue()
+  pump()
+}
 function move(id,index) {
   queue=queue.filter(q=>q!==id)
   queue.splice(index,0,id)
-  persist()
-  render()
+  saveQueue()
 }
 function step(id,delta) {
   const index=queue.indexOf(id)+delta
@@ -927,14 +986,20 @@ document.addEventListener('click',e=>{
     case 'return': return load(read('last'))
     case 'expand': control.parentElement.innerHTML=byId.get(id).tags.map(tag).join(''); fitColumns(); return
     case 'preview': preview(byId.get(id)); return
-    case 'filter': $('#genre').value=$('#genre').value===control.textContent?'':control.textContent; break
-    case 'skip': skipped.has(id)?skipped.delete(id):skipped.add(id); break
-    case 'toggle': queue.includes(id)?queue.splice(queue.indexOf(id),1):queue.push(id); break
+    case 'filter':
+      $('#genre').value=$('#genre').value===control.textContent?'':control.textContent
+      return render()
+    case 'skip':
+      skipped.has(id)?skipped.delete(id):skipped.add(id)
+      persist()
+      if ($('#hide').checked) return render()
+      return syncPlan(rowViews.get(byId.get(id)),id)
+    case 'toggle':
+      queue.includes(id)?queue.splice(queue.indexOf(id),1):queue.push(id)
+      return saveQueue()
     case 'up': return step(id,-1)
     case 'down': return step(id,1)
   }
-  persist()
-  render()
 })
 $('#list').onkeydown=e=>{
   if (['ArrowUp','ArrowDown'].includes(e.key)) {
@@ -970,10 +1035,7 @@ function endDrag() {
   $('.dragging')?.classList.remove('dragging')
   $('#queue').classList.remove('drag')
 }
-document.ondragend=()=>{
-  endDrag()
-  render()
-}
+document.ondragend=endDrag
 $('#queue').ondrop=e=>{
   e.preventDefault()
   if (!dragging) return
