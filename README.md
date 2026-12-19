@@ -68,9 +68,13 @@ New profiles start at Medium (135%) with compact wishlist and Buy next rows,
 and show every tag for each release. Saved choices take precedence. Queued rows
 use the theme colour and show their position. When Buy next is floating, drag
 the vertical-arrow control in its header to move it up or down the right edge;
-the position is stored in the browser. The Wider
-wishlist table option changes the table width in every placement, and Tighter
-section spacing also compacts the search controls.
+the position is stored in the browser. Tighter section spacing also compacts
+the search controls.
+
+Wider wishlist table gives long titles and artists more room. On screens at
+least 1200px wide, Never wrap genre tags uses the available screen width to
+keep tags together. With both options on, tag rows that fit stay on one line
+and Release can use the remaining space. Longer rows wrap between tags.
 
 Tabbing from the top of the page reveals shortcuts to the wishlist search,
 Buy next and the player. In the wishlist, Up and Down move the same kind of

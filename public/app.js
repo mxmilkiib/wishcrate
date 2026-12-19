@@ -235,7 +235,7 @@ for (const input of document.querySelectorAll('#appearance input[type=checkbox]:
     appearance[input.id]=input.checked
     save('appearance',appearance)
     if (input.id==='compact-table') measuredReleases.clear()
-    if (['hover-actions','wide','compact-table'].includes(input.id)) fitColumns()
+    if (['hover-actions','wide','nowrap','tight','compact-table'].includes(input.id)) fitColumns()
     if (input.id==='convert') render()
   }
 }
@@ -857,6 +857,21 @@ function measurePrice(text) {
   }
   return measuredPrices.get(text)
 }
+function fittingTagWidth(rows,available) {
+  // Reserve the longest row that can fit. A longer outlier must wrap anyway.
+  const style=getComputedStyle(rows[0].querySelector('.tags'))
+  const gap=parseFloat(style.columnGap)
+  const padding=parseFloat(style.paddingRight)
+  let widest=0
+  for (const row of rows) {
+    const chips=row.querySelector('.tags').children
+    if (!chips.length) continue
+    let width=padding+gap*(chips.length-1)
+    for (const chip of chips) width+=chip.getBoundingClientRect().width/interfaceZoom
+    if (width<=available) widest=Math.max(widest,Math.ceil(width))
+  }
+  return widest
+}
 function fitTableColumns() {
   const table=$('table')
   const head=table.tHead.rows[0].cells
@@ -878,10 +893,19 @@ function fitTableColumns() {
   head[2].style.width=Math.min(Math.max(44,widestPrice+4),110)+'px'
   releaseWidths.sort((a,b)=>a-b)
   const typicalRelease=releaseWidths[Math.ceil(releaseWidths.length*.85)-1]
-  // Use a high percentile rather than the widest release because titles can wrap;
-  // one compilation outlier should not narrow the tags on every row.
+  // Normally let outlier titles wrap. Wider makes room for the longest release.
   const width=table.parentElement.clientWidth
-  const releaseWidth=Math.min(typicalRelease+2,500,Math.round(width*0.45))
+  const limit=Math.round(width*0.45)
+  let releaseWidth=Math.min(typicalRelease+2,500,limit)
+  if ($('#wide').checked) {
+    let target=Math.min(releaseWidths.at(-1)+2,limit)
+    if (target>releaseWidth && $('#nowrap').checked && matchMedia('(min-width:1200px)').matches) {
+      const flexible=width-head[2].offsetWidth-head[3].offsetWidth
+      const reserved=fittingTagWidth(rows,flexible-releaseWidth)
+      target=Math.min(target,flexible-reserved)
+    }
+    releaseWidth=Math.max(releaseWidth,target)
+  }
   head[0].style.width=releaseWidth+'px'
   table.style.width=''
 }

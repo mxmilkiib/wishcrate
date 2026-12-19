@@ -153,18 +153,17 @@ replacing plans. The file never goes to the server.
   restore the selection for each entry.
 - The table uses fixed layout. Natural release widths are measured in one
   batched max-content pass per release and cached until the list, font, compact
-  table setting or interface size changes. The Release column uses the 85th percentile of
+  table setting or interface size changes. By default Release uses the 85th percentile of
   those widths, capped at 500px and 45% of the table, so long compilation
   titles can wrap without narrowing the tags on every row. Wrapped titles
   balance their line lengths where the browser supports it. Price fits the
   widest visible formatted amount plus 4px, with a 44px minimum and a
   110px maximum. The genre tags column absorbs the remaining width.
-- The Never wrap genre tags option only acts at viewports of 1200px or wider.
-  Individual tag chips stay on one line; rows that are too long wrap whole
-  chips onto further lines. The option does not resize or expand the table,
-  so the tag column stays in place and cannot slide beneath the sticky price
-  and action columns. When the option is off, tag text can wrap inside chips
-  as well.
+- At viewports of 1200px or wider, Never wrap genre tags expands the wishlist
+  into the outer margins and keeps individual chips on one line. With Wider
+  enabled too, Release can grow only into space left after reserving the
+  longest tag row that fits at the default Release width. Longer rows wrap
+  between chips rather than scrolling under the sticky prices and actions.
 - Details are prefetched 600px beyond the viewport. Arriving details are
   batched, and wheel or touch scrolling defers row mutations until shortly
   after scrolling stops. When applied, row updates and column fitting preserve
@@ -183,9 +182,9 @@ replacing plans. The file never goes to the server.
   player reserves the bottom row for playback and navigation. Folding
   always turns the queue into a compact strip above
   the list.
-- Wider wishlist table applies to the main content wrap in every placement.
-  Non-side placements use the normal width unless the option is enabled, so
-  the toggle still changes the table width while Buy next is floating.
+- Wider wishlist table uses 12px side margins on desktop and sizes Release
+  for the longest title or artist, up to 45% of the table. Both width options
+  use a 330px Buy next sidebar when the queue sits alongside the wishlist.
 - The player uses 4px of vertical inner padding. Tighter section spacing
   reduces the search-row controls to 38px high and reduces the horizontal
   padding inside the search field to 10px. At viewports of 700px or narrower

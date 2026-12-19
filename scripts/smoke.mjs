@@ -305,20 +305,33 @@ const side=await evaluate(`(()=>{
 check('side placement keeps sticky sidebar',side.position==='sticky'&&side.columns===2&&side.beside,JSON.stringify(side))
 check('move handle hidden and inline bottom cleared outside floating',side.handleHidden&&side.inlineCleared,JSON.stringify(side))
 
-// Never-wrapped tags stay inside the panel instead of sliding under the sticky price.
-await setAppearance({placement:'side',folded:false,wide:true})
+// Measure actual column changes, not just the width of the outer wrapper.
 await emulate(1920,900)
+await setAppearance({placement:'side',folded:false,uiSize:1.35})
 await evaluate(`(()=>{
- window.smokeOriginalTags=[items[0].tags,items[1].tags]
- items[0].tags=['experimental','ambient','avant','experimental electronic','new age','synth','Chicago']
- items[1].tags=['jazz','ambient','ambient jazz','bassoon','electronic jazz','experimental','experimental ambient','free jazz','spiritual jazz','Brooklyn']
- render()
- const input=document.querySelector('#nowrap')
- input.checked=true
- input.dispatchEvent(new Event('change',{bubbles:true}))
- return true
+ samples[0].tags=['experimental','ambient','avant','experimental electronic','new age','synth','Chicago','electronic']
+ samples[1].tags=['jazz','ambient','ambient jazz','bassoon','electronic jazz','experimental','experimental ambient','free jazz','spiritual jazz','Brooklyn']
+ samples[2].title='A longer title that can use the extra space in the Release column'
+ return load('')
 })()`)
-await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))')
+async function tableLayout(toggle) {
+ if(toggle) await evaluate(`document.querySelector('#${toggle}').click()`)
+ await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+ return evaluate(`(()=>{
+  const table=document.querySelector('table')
+  const chips=table.tBodies[0].rows[0].querySelectorAll('.tag')
+  return {width:table.offsetWidth,release:table.tHead.rows[0].cells[0].offsetWidth,
+   lines:new Set([...chips].map(chip=>chip.offsetTop)).size}
+ })()`)
+}
+const normalLayout=await tableLayout()
+const tagsLayout=await tableLayout('nowrap')
+const bothLayout=await tableLayout('wide')
+const layouts=JSON.stringify({normalLayout,tagsLayout,bothLayout})
+check('Never wrap uses spare screen width to fit a tag row',
+ tagsLayout.width>normalLayout.width&&normalLayout.lines>1&&tagsLayout.lines===1,layouts)
+check('Wider expands Release without wrapping a fitting tag row',
+ bothLayout.release>tagsLayout.release&&bothLayout.lines===1,layouts)
 const nowrapLayout=await evaluate(`(()=>{
  const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
  const panel=document.querySelector('section>.panel')
@@ -331,16 +344,8 @@ const nowrapLayout=await evaluate(`(()=>{
 })()`)
 check('Never wrap tags stays inside the wishlist panel',nowrapLayout.active&&nowrapLayout.overflow<=1,JSON.stringify(nowrapLayout))
 check('Never wrap tags keeps clear of prices',nowrapLayout.minGap>=7,JSON.stringify(nowrapLayout))
-await evaluate(`(()=>{
- items[0].tags=window.smokeOriginalTags[0]
- items[1].tags=window.smokeOriginalTags[1]
- delete window.smokeOriginalTags
- const input=document.querySelector('#nowrap')
- input.checked=false
- input.dispatchEvent(new Event('change',{bubbles:true}))
- render()
- return true
-})()`)
+const wideLayout=await tableLayout('nowrap')
+check('Wider alone gives Release the space reserved for tags',wideLayout.release>bothLayout.release,JSON.stringify(wideLayout))
 
 await setAppearance({placement:'end',folded:false})
 const end=await evaluate(`(()=>{
