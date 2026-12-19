@@ -131,8 +131,12 @@ class Handler(BaseHTTPRequestHandler):
             status, data = 502, {"error": "Couldn't read Bandcamp's response. Try again later."}
         except ValueError as err:
             status, data = 400, {"error": str(err)}
-        cache = "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400, stale-if-error=86400" \
-            if req.path == "/api/details" and status == 200 else "no-store"
+        if status != 200:
+            cache = "no-store"
+        elif req.path == "/api/details":
+            cache = "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400, stale-if-error=86400"
+        else:
+            cache = "public, max-age=0, s-maxage=120, stale-while-revalidate=600, stale-if-error=600"
         self.reply(status, json.dumps(data).encode(), "application/json", cache)
 
     def reply(self, status, body, mime, cache="no-store"):
