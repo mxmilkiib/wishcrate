@@ -52,10 +52,11 @@ rewriting the fixtures, run `python3 scripts/harvest_fixtures.py --check`.
 ## Interface notes
 
 The View menu controls interface size, width, themes and Buy next placement.
-New profiles start at Medium (135%) with compact wishlist rows. Saved choices
-take precedence. Queued rows use the theme colour and show their position. When
-Buy next is floating, drag the vertical-arrow control in its header to move it
-up or down the right edge; the position is stored in the browser. The Wider
+New profiles start at Medium (135%) with compact wishlist and Buy next rows,
+and show every tag for each release. Saved choices take precedence. Queued rows
+use the theme colour and show their position. When Buy next is floating, drag
+the vertical-arrow control in its header to move it up or down the right edge;
+the position is stored in the browser. The Wider
 wishlist table option changes the table width in every placement, and Tighter
 section spacing also compacts the search controls.
 

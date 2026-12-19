@@ -208,8 +208,9 @@ replacing plans. The file never goes to the server.
 - The help ripple and playing indicator honour `prefers-reduced-motion`.
   Genre filters expose pressed state, the table and player have labels, and
   both dialogs have accessible names.
-- Compact wishlist rows are on by default. Queued rows use a tint of the
-  selected theme and show their Buy next position in place of the add button.
+- Compact wishlist and Buy next rows are on by default, and the tag control
+  starts on All. Queued rows use a tint of the selected theme and show their
+  Buy next position in place of the add button.
   Clicking a genre tag filters by it, highlights matching tags across the
   table and clicking again clears the filter. The playing release keeps an
   accent-outlined cover with a pulsing indicator in both lists.
