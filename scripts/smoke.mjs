@@ -111,13 +111,16 @@ async function reload() {
   await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
 }
 async function setAppearance(appearance) {
-  await evaluate(`localStorage.setItem('wishcrate:appearance',${JSON.stringify(JSON.stringify(appearance))});true`)
+  await evaluate(`localStorage.setItem('wishcrate:appearance',${JSON.stringify(JSON.stringify({uiSize:1,...appearance}))});true`)
   await reload()
 }
 
 await send('Runtime.enable')
 await send('Page.enable')
 await emulate(1440)
+await reload()
+// Pin the interface size to Small so zoom scaling does not distort measurements
+await evaluate(`document.querySelector('#ui-size input[value="1"]').click();true`)
 await reload()
 
 // Demo baseline
