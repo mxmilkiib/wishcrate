@@ -146,10 +146,11 @@ replacing plans. The file never goes to the server.
 - The header holds the loaded release count beside the user identity and the
   display-currency selector. Hide skipped remains a per-user filter but is
   exposed in the View menu rather than stored as an appearance preference.
-- Loading a username writes it to the `user` query parameter, so copying the
-  URL or opening it in another browser loads that list. The Wishcrate brand
-  links back to the base URL and demo. Back and forward navigation reload the
-  user named by each history entry without adding another entry.
+- Selecting a wishlist stores the username in browser history state rather
+  than the address bar. The link beside Refresh includes `?user=` for sharing.
+  Opening that link takes precedence over the saved username. Switching lists
+  or opening the demo removes the old query parameter. Back and Forward
+  restore the selection for each entry.
 - The table uses fixed layout. Natural release widths are measured in one
   batched max-content pass per release and cached until the list, font, compact
   table setting or interface size changes. The Release column uses the 85th percentile of

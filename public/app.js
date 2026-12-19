@@ -15,6 +15,7 @@ const paths = {
   skip: '<path d="M3 3l18 18M9 5.5C15 4 20 9 22 12l-3 4m-3 2C9 21 4 16 2 12l3-4m5 2a3 3 0 0 0 4 4"/>',
   show: '<path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   refresh: '<path d="M20 10a8 8 0 1 0 0 5m0-11v6h-6"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/>',
   play: '<circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M10 8.5v7l6-3.5z"/>',
   prev: '<path fill="currentColor" stroke="none" d="M16 6v12l-9-6z"/><path stroke-width="2.4" d="M7 6v12"/>',
   next: '<path fill="currentColor" stroke="none" d="M8 6v12l9-6z"/><path stroke-width="2.4" d="M17 6v12"/>',
@@ -392,19 +393,11 @@ async function showAvatar(name,photo,signal) {
   }
   image.src=`https://f4.bcbits.com/img/${String(photo).padStart(10,'0')}_41.jpg`
 }
-function userFromUrl() {
-  return (new URL(location.href).searchParams.get('user')||'').trim().toLowerCase()
+function currentWishlist() {
+  const linked=new URL(location.href).searchParams.get('user')
+  return linked?.trim().toLowerCase() || (history.state?.user ?? read('last') ?? '')
 }
-function updateUrlUser(name,mode) {
-  if (mode==='none') return
-  const url=new URL(location.href)
-  if (name) url.searchParams.set('user',name)
-  else url.searchParams.delete('user')
-  const target=url.pathname+url.search+url.hash
-  if (target===location.pathname+location.search+location.hash) return
-  history[mode==='replace'?'replaceState':'pushState']({},'',url)
-}
-async function load(name, refresh=false, urlMode='push') {
+async function load(name, refresh=false, navigating=false) {
   // One lifetime for the list, all its pages, its avatar and its detail work.
   listController?.abort()
   listController=new AbortController()
@@ -458,8 +451,14 @@ async function load(name, refresh=false, urlMode='push') {
   loadingAll=false
   pending.clear()
   measuredReleases.clear()
+  // Keep Back and Forward working without putting selections in the address bar.
+  if (navigating) history.replaceState({user:name},'')
+  else if (!refresh && name!==user) {
+    const url=new URL(location.href)
+    url.searchParams.delete('user')
+    history.pushState({user:name},'',url)
+  }
   user=name
-  updateUrlUser(user,urlMode)
   if (user) save('last',user)
   $('#name').value=user
   items=releases.map((item,index)=>{
@@ -478,7 +477,9 @@ async function load(name, refresh=false, urlMode='push') {
     : `<span class="demo">Demo - sample releases</span>${last?`<button data-action="return">Back to @${esc(last)}</button>`:''}`
   $('#avatar-link').hidden=!user
   $('#refresh').hidden=!user
+  $('#permalink').hidden=!user
   if (user) {
+    $('#permalink').href=`${location.pathname}?user=${encodeURIComponent(user)}`
     $('#avatar-link').href=`https://bandcamp.com/${encodeURIComponent(user)}/wishlist`
     $('#avatar').textContent=user[0].toUpperCase()
     showAvatar(user,photo,signal)
@@ -1096,5 +1097,5 @@ $('#help').onclick=()=>{
 $('#close').onclick=()=>$('dialog').close()
 $('#demo').onclick=()=>{$('dialog').close();load('')}
 fetchRates()
-addEventListener('popstate',()=>load(userFromUrl(),false,'none'))
-load(userFromUrl()||read('last')||'',false,'replace')
+addEventListener('popstate',()=>load(currentWishlist(),false,true))
+load(currentWishlist(),false,true)

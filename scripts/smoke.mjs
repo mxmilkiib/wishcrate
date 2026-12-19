@@ -565,6 +565,11 @@ await evaluate(`(()=>{
  document.querySelector('form').requestSubmit()
 })()`)
 await waitFor(`!document.querySelector('#retry-failed').hidden`)
+check('selecting a wishlist keeps the address clean and exposes a share link',await evaluate(`(()=>{
+ const link=document.querySelector('#permalink')
+ return !location.search && !link.hidden && link.search==='?user=offline' &&
+  link.getBoundingClientRect().left>document.querySelector('#refresh').getBoundingClientRect().right
+})()`))
 check('redrawing a failed list keeps Retry visible',await evaluate(`(()=>{
  document.querySelector('#sort').dispatchEvent(new Event('change'))
  return document.querySelector('#retry-failed').getClientRects().length>0
@@ -606,6 +611,21 @@ const cancelled=await evaluate(`(async()=>{
 })()`)
 check('switching lists cancels obsolete wishlist, pagination and detail requests',
  cancelled.aborted.join(',')==='/api/wishlist,/api/more,/api/details'&&cancelled.rows===11&&!cancelled.notice,JSON.stringify(cancelled))
+
+check('the demo hides the wishlist link',await evaluate(`document.querySelector('#permalink').hidden`))
+await send('Page.navigate',{url:ORIGIN+'/?user=empty'})
+await waitFor(`document.querySelector('#permalink')?.search==='?user=empty'`)
+await evaluate(`document.querySelector('#demo').click()`)
+await waitFor(`document.querySelectorAll('tbody tr').length===11`)
+check('leaving a shared wishlist removes its username',await evaluate(`!location.search`))
+await evaluate(`document.querySelector('[data-action=return]').click()`)
+await waitFor(`!document.querySelector('#permalink').hidden`)
+await evaluate('history.back()')
+await waitFor(`document.querySelector('#permalink').hidden`)
+await evaluate('history.forward()')
+await waitFor(`!document.querySelector('#permalink').hidden`)
+check('history restores a selection without exposing its username in the address',
+ await evaluate(`!location.search && document.querySelector('#permalink').search==='?user=empty'`))
 
 check('no browser exceptions',exceptions.length===0,exceptions.join(' | '))
 check('no security or CSP violations',securityLogs.length===0,securityLogs.join(' | '))

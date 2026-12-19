@@ -60,6 +60,10 @@ rewriting the fixtures, run `python3 scripts/harvest_fixtures.py --check`.
 ## Interface notes
 
 The View menu controls interface size, width, themes and Buy next placement.
+Selecting a wishlist leaves the username out of the address bar. To share
+the public wishlist, copy the link beside Refresh. It doesn't include the
+local Buy next queue or skipped releases.
+
 New profiles start at Medium (135%) with compact wishlist and Buy next rows,
 and show every tag for each release. Saved choices take precedence. Queued rows
 use the theme colour and show their position. When Buy next is floating, drag
