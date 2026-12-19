@@ -23,26 +23,47 @@ is the primary development setup.
 
 ## Checks
 
-Run the layout regression checks against the demo in headless Chromium:
+With Chromium and Node.js 22.4+ installed, run the browser checks. Activate the
+virtual environment first so the script can start the Python server if needed:
 
 ```sh
+ . .venv/bin/activate
  node scripts/smoke.mjs
 ```
 
-The script starts the Python server itself if port 8765 is free.
-Run the offline parser tests with:
+The script uses port 8765 and a temporary browser profile. Run the offline
+parser tests in the same environment:
 
 ```sh
  python3 -m unittest discover -s tests
 ```
 
+To check whether the parser can still read live Bandcamp pages without
+rewriting the fixtures, run `python3 scripts/harvest_fixtures.py --check`.
+
 ## Interface notes
 
-The View menu controls interface size, width, themes and Buy next placement. When
+The View menu controls interface size, width, themes and Buy next placement.
+New profiles start at Medium (135%) with compact wishlist rows. Saved choices
+take precedence. Queued rows use the theme colour and show their position. When
 Buy next is floating, drag the vertical-arrow control in its header to move it
 up or down the right edge; the position is stored in the browser. The Wider
 wishlist table option changes the table width in every placement, and Tighter
 section spacing also compacts the search controls.
+
+## Back up and restore
+
+Open **View > Plan backups > Export JSON** to download all saved plans,
+including Buy next order, skipped releases, Hide skipped and the browser's
+appearance and currency preferences. The file contains usernames and release
+IDs, not cached wishlists, prices, tags or artwork. Keep it private.
+
+On another browser or device, choose **Import JSON** in the same menu.
+Review the usernames and counts, optionally untick **Restore appearance and
+currency**, then choose **Restore**. This replaces the listed plans, preserves
+other plans and reloads the page. Open the corresponding Bandcamp username
+to see the restored queue. Releases no longer on that wishlist cannot be shown.
+Import and export run locally. Clearing site data still removes saved plans.
 
 ## Data and hosting
 
@@ -54,16 +75,20 @@ use only.
 Wishlist imports follow Bandcamp's pagination. Digital prices and tags need
 one additional request per release, so they load on demand. Load all details
 before filtering an entire list by genre or sorting by price. Rate-limited
-requests pause and retry automatically; a `!` price means loading failed and
-can be retried with the button beside Load all details. The currency
+detail requests pause and retry automatically. A `!` price means loading failed;
+use Retry above the table. The currency
 selector defaults to GBP. Prices, sorting and totals use Frankfurter rates
 cached for a day. Original mode and currencies without rates retain their
 listed amounts, with separate totals per currency. A dash means no price was available. Buy opens the
 release page, not an automatic checkout.
 
+Plans and settings use localStorage. Replaceable data uses IndexedDB so
+large lists and detailed release data do not fill the plan store. Switching
+wishlists cancels in-flight requests for the previous list.
 Reloading a username uses the browser cache. Release details are refetched
 once they are two weeks old. Refresh beside the username fetches the wishlist
-again and reloads details as releases come into view.
+again, bypassing Vercel's wishlist cache. It ignores locally saved details for
+that load, but Vercel can still return cached prices and tags.
 Bandcamp may limit requests or change its page structure.
 
 ## License

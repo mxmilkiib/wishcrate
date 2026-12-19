@@ -19,8 +19,8 @@ automatically update the host; redeploy with `vercel deploy --prod`.
 
 ## Request flow
 
-1. `public/index.html`, `public/style.css` and `public/app.js` implement the browser
-   interface. On first visit the editable demo uses sample releases, not a fan
+1. `public/index.html`, `public/style.css`, `public/storage.js` and `public/app.js`
+   implement the browser interface. On first visit the editable demo uses sample releases, not a fan
    account. DM Sans is self-hosted as variable woff2 files under `public/fonts/`,
    so the interface makes no third-party render-blocking requests. Both server
    surfaces send a Content Security Policy allowing only same-origin scripts,
@@ -33,6 +33,11 @@ automatically update the host; redeploy with `vercel deploy --prod`.
    It returns the first releases, total, numeric fan ID, avatar image ID and next token.
    `GET /api/more?fan=...&token=...` fetches up to 100 more items per request.
    The browser follows tokens, detects repeated pages and deduplicates by release ID.
+   Each load owns an AbortController. Switching lists or refreshing cancels the
+   previous list, pagination, avatar and detail requests, not shared exchange
+   rates. The browser ignores late results, including cache reads. Cancelling
+   a browser request cannot guarantee that an upstream fetch already in
+   progress stops. If the replacement fails, the previous list remains usable.
 4. `GET /api/details?url=...` reads genre tags and the digital purchase price
    from a Bandcamp album or track page. Pure name-your-price pages show no
    amount, so the seller's currency is recovered from the page's embedded
@@ -40,9 +45,9 @@ automatically update the host; redeploy with `vercel deploy --prod`.
    releases first, with up to three requests in flight. Load all details fills
    in the remainder for filtering and price sorting. A missing price is not zero.
    A rate-limit answer pauses all detail loading with exponential backoff
-   (5 to 30 seconds) and retries each release up to three times. Releases that
-   still fail show `!` in the price column, and a Retry button beside Load all
-   details reports and reloads the failures. Other errors fail immediately
+   (5 to 30 seconds) and retries each release up to twice after the initial
+   attempt. Releases that still fail show `!` in the price column. Retry above
+   the table reloads those failures. Other errors fail immediately
    rather than retrying.
 5. The browser loads artwork and profile photos from Bandcamp's image CDN.
    A username initial stands in for an unavailable photo. Frankfurter rates
@@ -52,10 +57,12 @@ automatically update the host; redeploy with `vercel deploy --prod`.
    conversion; with it off, prices and queue totals stay in their original
    currencies. Buy opens Bandcamp; Wishcrate never checks out.
 6. Preview uses Bandcamp's official embedded player iframe, built from the
-   release type and numeric ID already present in wishlist data, so no
-   per-release requests are needed. The player bar opens paused on the first
+   release type and numeric ID already present in wishlist data, so no extra
+   detail lookup is needed. The player bar opens paused on the first
    release when a list loads, and artwork play buttons switch releases from
-   there. Dark mode gives newly loaded embeds a matching dark background.
+   there. Previous and Next follow the current filtered and sorted rows.
+   Loading an empty list closes the player. Dark mode gives newly loaded
+   embeds a matching dark background.
    Bandcamp may occasionally answer an embed with a browser challenge
    instead of audio.
 
@@ -68,40 +75,62 @@ a warm detail response for a day, refresh it in the background for another
 day and keep serving it for a day if Bandcamp errors. Wishlist and pagination
 responses are cached briefly instead: thirty minutes fresh, then six hours of
 background refresh and error tolerance, collapsing repeated imports of the
-same list. Explicit refresh bypasses the shared cache entirely by threading
-a unique nonce through every list request of the reload, so deliberate
-reloads always fetch fresh data. Errors of every kind
-remain uncached. Browser localStorage remains the larger
+same list. Explicit refresh adds a unique nonce to the wishlist and every
+pagination request. It does not bypass shared caching for release details.
+API errors carry `no-store`. IndexedDB provides the longer-lived browser
 persistent cache; the shared detail cache mainly helps refreshes, other
 browsers or devices, cleared storage and overlapping users.
 
 Static assets split by mutability. The fonts, logo, favicon and og image
 never change content at their URLs, so `vercel.json` sends `max-age=31536000,
-immutable` for them and browsers never revalidate them. `index.html`,
-`style.css` and `app.js` keep `must-revalidate`: they mutate at fixed URLs,
+immutable` for them. Use a new URL when replacing one. `index.html`,
+`style.css`, `storage.js` and `app.js` keep `must-revalidate`: they mutate at fixed URLs,
 so long caching could pair a fresh page with stale code after a deploy.
 Their revalidations are cheap conditional requests answered from the edge.
 
 ## Browser state
 
-All keys in `localStorage` start with `wishcrate:`. No server database, account
-login or synchronisation exists. Each browser origin (scheme, host and port)
-has independent storage. Moving hosts does not transfer a queue.
+Each origin (scheme, host and port) has independent browser storage. There is
+no server database, login or automatic cross-device sync. The browser stores
+replaceable data in IndexedDB (`wishcrate-cache`, object store `cache`).
+Startup migrates only cache keys from localStorage, removing each old copy
+after the transaction commits and only if its value has not changed. If
+IndexedDB is unavailable, the app can read legacy entries and use the network;
+it never writes new cache entries into localStorage.
 
-- `last`, `list:<username>` and `avatar:<username>` remember the last real
-  username, cached releases and photo ID. Refresh reloads the list. Older caches
+- `list:<username>` and `avatar:<username>` hold releases and the photo ID.
+  Refresh reloads the list. Older caches
   fetch just the profile page once for the avatar.
 - `detail:<release ID>` holds tags, original currency, price and minimum-price
   flag, plus a fetch timestamp. Entries older than 14 days are ignored and
   refetched lazily; entries written before timestamps existed count as expired.
-  Refreshing a wishlist bypasses the cache entirely.
+  Refresh ignores stored details for that load. Only newly fetched entries
+  replace the stored copies.
+- `rates` and `ratesTime` hold the exchange rates and timestamp together.
+
+All remaining localStorage keys start with `wishcrate:`. Failed saves stay
+in memory for this tab; export a backup before leaving if a warning appears.
+
+- `last` remembers the last real username.
 - `plan:<username>` holds queue order, skipped IDs and the hide-skipped setting.
   Neither skipping nor reordering changes Bandcamp. Other open tabs following
   the same user pick up plan changes live through storage events.
-- `appearance` stores theme, interface size, tag count, table width, currency
-  conversion, row-action visibility, never-wrap tags and Buy next placement,
-  folding and floating vertical position. `currency`, `rates` and `ratesTime`
-  control price presentation.
+- `appearance` stores theme, dark mode, interface size, tag count, table width,
+  compact rows and queue, spacing, conversion, row-action visibility, tag
+  wrapping and Buy next placement, folding and floating vertical position.
+  `currency` stores the display choice, including Original. `help-seen`
+  stops the help icon's ripple and white pulse after the first opening.
+
+### Portable backups
+
+View > Plan backups exports JSON with `format: "wishcrate"`, `version: 1`,
+`plans`, `appearance` and `currency`. Each plan contains `user` (empty for
+the demo), ordered `queue`, `skipped` and `hide`. Import validates the file
+and shows which plans it will add or replace before asking for confirmation.
+It leaves unlisted plans, caches, `last` and `help-seen` alone. Preferences
+are optional on restore. A failed write triggers rollback of completed writes;
+localStorage does not support a transaction across tabs. Export before
+replacing plans. The file never goes to the server.
 
 ## Interface behaviour
 
@@ -113,11 +142,12 @@ has independent storage. Moving hosts does not transfer a queue.
   links back to the base URL and demo. Back and forward navigation reload the
   user named by each history entry without adding another entry.
 - The table uses fixed layout. Natural release widths are measured in one
-  batched max-content pass per release and cached until the font, compact
+  batched max-content pass per release and cached until the list, font, compact
   table setting or interface size changes. The Release column uses the 85th percentile of
   those widths, capped at 500px and 45% of the table, so long compilation
-  titles can wrap without narrowing the tags on every row. The genre tags
-  column absorbs the remaining width.
+  titles can wrap without narrowing the tags on every row. Price fits the
+  widest visible formatted amount plus 12px, with a 60px minimum and a
+  110px maximum. The genre tags column absorbs the remaining width.
 - The Never wrap genre tags option only acts at viewports of 1200px or wider.
   It gives Release at least 38% of the natural panel width (up to 400px) to
   reduce multi-line titles, then expands the table so the widest tag row fits
@@ -136,9 +166,9 @@ has independent storage. Moving hosts does not transfer a queue.
   it after the wishlist, and Side keeps the original sticky sidebar. The
   floating panel's vertical-arrow slider can be dragged or adjusted with the
   arrow keys. Its distance from the bottom of the viewport is remembered and
-  clamped so the panel stays 12px inside the viewport. When the player is
-  open and horizontally overlaps the queue, the lower clamp lifts to keep
-  the queue clear of it. Folding always turns it into a compact strip above
+  clamped in layout pixels after accounting for interface zoom. An open
+  player reserves the bottom row for playback and navigation. Folding
+  always turns the queue into a compact strip above
   the list.
 - Wider wishlist table applies to the main content wrap in every placement.
   Non-side placements use the normal width unless the option is enabled, so
@@ -148,9 +178,9 @@ has independent storage. Moving hosts does not transfer a queue.
   padding inside the search field to 10px. At viewports of 700px or narrower
   the player drops its title link and tightens its gaps so the embedded
   controls keep most of the width.
-- While Buy next is floating, the scroll controls sit left of the panel at
-  wider viewports. At 520px or narrower the floating panel spans nearly the
-  whole viewport, so the controls hide rather than covering it.
+- With at least 940px of layout width after zoom, the scroll arrows sit
+  beside the open player. Otherwise they sit above it, left of an expanded
+  floating queue. At 520px or less that queue hides the arrows.
 - Row actions (skip, buy, queue) are always visible in a 128px right-aligned
   sticky column by default. The price column is sticky beside it, keeping both
   available when the widened table scrolls horizontally within its panel. Show
@@ -158,7 +188,8 @@ has independent storage. Moving hosts does not transfer a queue.
   701px or wider on hover-capable devices; the buttons appear over the price
   on row hover or focus, hiding it. Devices without hover keep the actions
   visible.
-- Queued rows show their Buy next position number in place of the add button.
+- Compact wishlist rows are on by default. Queued rows use a tint of the
+  selected theme and show their Buy next position in place of the add button.
   Clicking a genre tag filters by it, highlights matching tags across the
   table and clicking again clears the filter. The playing release keeps an
   accent-outlined cover with a pulsing indicator in both lists.
@@ -166,11 +197,11 @@ has independent storage. Moving hosts does not transfer a queue.
   ends. The floating scroll controls hide only the arrow for the edge the
   page is already at, keeping the opposite direction available.
 - Interface size scales the whole interface with CSS zoom in five steps:
-  0.85, 1, 1.15, 1.35 and 1.6, defaulting to 1.15. Values stored by earlier
-  versions all land on steps of the current scale.
+  1, 1.15, 1.35, 1.6 and 1.9, defaulting to Medium (1.35). The former
+  0.85 setting falls back to XS (1).
 - Dark mode follows the browser's preferred colour scheme until the user
   toggles it explicitly, after which the saved choice wins. The theme picker
-  arranges eight accent themes in a four-by-two grid with colour swatches.
+  arranges eight accent themes in four columns, or two on narrow layouts.
 
 ## Deployment checks
 
@@ -186,10 +217,10 @@ The smoke script starts the Python server if needed, drives headless
 Chromium against the deterministic demo list and exits non-zero on failure.
 The parser tests run offline against trimmed real-world fixtures in
 `tests/fixtures/`, regenerated with `python3 scripts/harvest_fixtures.py`; running it with `--check`
-compares live Bandcamp markup against the fixtures without overwriting them.
-Neither catches Bandcamp markup changes directly: live wishlist behaviour
-still needs the manual checks below because the demo does not exercise the
-Bandcamp API.
+checks that both live pages and committed fixtures still parse without
+overwriting them. It does not compare the fan's current releases or prices
+with past values. The manual checks below cover pagination, deployment and
+real imports that the demo and offline tests do not exercise.
 
 1. Sign in with `vercel login`, verify the account with `vercel whoami`, then
    run `vercel deploy` from the project root for a preview. Use the Other
