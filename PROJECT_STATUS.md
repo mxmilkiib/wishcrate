@@ -19,8 +19,10 @@ automatically update the host; redeploy with `vercel deploy --prod`.
 
 Vercel runs `node scripts/stamp.mjs --write` in its build workspace to put a
 short content ID in Help. It covers the HTML, scripts, stylesheet, shared
-server, requirements and Vercel configuration. Identical inputs give the
-same ID, so the Help text distinguishes a current deployment from an old tab.
+server, requirements and Vercel configuration. The configuration is parsed
+and normalised because Vercel injects project metadata before the build.
+Identical inputs give the same ID, so the Help text distinguishes a current
+deployment from an old tab.
 The local page says "Local development"; `node scripts/stamp.mjs` prints the
 expected ID without editing it.
 

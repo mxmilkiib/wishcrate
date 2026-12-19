@@ -33,3 +33,6 @@ once left three deploys behind; do not let it drift again.
 - Vercel strips `s-maxage` downstream after consuming it, so browsers see
   only `max-age=0` on API responses. Judge edge caching by the
   `x-vercel-cache` header, not downstream cache-control.
+- Vercel injects `name` and `version` into `vercel.json` and minifies it
+  before running the build command. The build stamp parses and normalises
+  the configuration so local and deployed IDs can match.
