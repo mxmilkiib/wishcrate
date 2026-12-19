@@ -70,6 +70,13 @@ requests beside detail lookups. Browser localStorage remains the larger
 persistent cache; the shared detail cache mainly helps refreshes, other
 browsers or devices, cleared storage and overlapping users.
 
+Static assets split by mutability. The fonts, logo, favicon and og image
+never change content at their URLs, so `vercel.json` sends `max-age=31536000,
+immutable` for them and browsers never revalidate them. `index.html`,
+`style.css` and `app.js` keep `must-revalidate`: they mutate at fixed URLs,
+so long caching could pair a fresh page with stale code after a deploy.
+Their revalidations are cheap conditional requests answered from the edge.
+
 ## Browser state
 
 All keys in `localStorage` start with `wishcrate:`. No server database, account
