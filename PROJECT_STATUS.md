@@ -231,3 +231,15 @@ cover art decoding and zero CSP violations or error-level logs. The edge
 cache still answers `x-vercel-cache: HIT` with a rising age. One real-world
 find: a wishlist release deleted on Bandcamp answers 404, which now reads
 "This release is no longer available." instead of the wishlist error.
+
+2026-12-19 (third deployment) - five-step interface size scale, year-long
+immutable caching for fonts and images, detail edge caching extended to a
+day, edge caching for wishlist and pagination responses (thirty minutes
+fresh, six hours of background refresh), and the refresh nonce bypass.
+Verified on production: fonts, logo, favicon and og image answer
+`max-age=31536000, immutable` while `style.css` and `app.js` keep
+`must-revalidate`; the wishlist endpoint answers `x-vercel-cache: MISS`
+then `HIT` on repeat organic requests, while a nonced request bypasses
+with `MISS` against a warm cache. Errors remain uncached. The nonce's
+propagation through the whole pagination chain was verified in a live
+browser session locally.
