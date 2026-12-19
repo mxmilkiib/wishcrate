@@ -16,6 +16,7 @@ const profile=mkdtempSync(join(tmpdir(),'wishcrate-smoke-'))
 let server,browser,ws,nextId=0
 const pending=new Map()
 const exceptions=[]
+const securityLogs=[]
 let passed=0,failed=0
 
 function check(name,condition,detail='') {
@@ -77,6 +78,10 @@ ws.onmessage=event=>{
   if (message.method==='Runtime.exceptionThrown') {
     exceptions.push(message.params.exceptionDetails.exception?.description||message.params.exceptionDetails.text)
   }
+  if (message.method==='Log.entryAdded') {
+    const entry=message.params.entry
+    if (entry.source==='security' || /content security policy/i.test(entry.text)) securityLogs.push(entry.text)
+  }
   if (!message.id||!pending.has(message.id)) return
   const {resolve,reject}=pending.get(message.id)
   pending.delete(message.id)
@@ -124,6 +129,7 @@ async function setAppearance(appearance) {
 
 await send('Runtime.enable')
 await send('Page.enable')
+await send('Log.enable')
 // Keep regression checks independent of live artwork, embeds and exchange rates.
 await send('Network.enable')
 await send('Network.setBlockedURLs',{urls:['https://*']})
@@ -541,6 +547,7 @@ check('switching lists cancels obsolete wishlist, pagination and detail requests
  cancelled.aborted.join(',')==='/api/wishlist,/api/more,/api/details'&&cancelled.rows===11&&!cancelled.notice,JSON.stringify(cancelled))
 
 check('no browser exceptions',exceptions.length===0,exceptions.join(' | '))
+check('no security or CSP violations',securityLogs.length===0,securityLogs.join(' | '))
 console.log(`\n${passed} passed, ${failed} failed`)
 cleanup()
 process.exit(failed?1:0)
