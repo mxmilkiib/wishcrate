@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Dependency-free layout smoke test. Starts the Python server if needed,
-// drives headless Chromium over CDP against the deterministic demo list,
+// Browser smoke test. Starts the Python server if needed, drives headless
+// Chromium over CDP against the demo and simulated wishlist responses,
 // then exits non-zero if any check fails.
 // Usage: node scripts/smoke.mjs
 
@@ -29,6 +29,7 @@ function cleanup() {
   try { rmSync(profile,{recursive:true,force:true}) } catch {}
 }
 process.on('SIGINT',()=>{cleanup();process.exit(2)})
+process.on('uncaughtExceptionMonitor',cleanup)
 
 async function probe() {
   try { return (await fetch(ORIGIN,{signal:AbortSignal.timeout(2000)})).ok }
@@ -119,9 +120,35 @@ await send('Runtime.enable')
 await send('Page.enable')
 await emulate(1440)
 await reload()
+// Check the actual defaults before calibrating the pixel measurements.
+const initial=await evaluate(`(()=>{
+ const q=document.querySelector('#queue')
+ document.querySelector('#queue-move').dispatchEvent(new KeyboardEvent('keydown',{key:'End'}))
+ const nav=document.querySelector('#scroll-controls').getBoundingClientRect()
+ const player=document.querySelector('#player').getBoundingClientRect()
+ return {top:q.getBoundingClientRect().top,compact:document.querySelector('#compact-table').checked,
+  zoom:getComputedStyle(document.documentElement).zoom,gap:nav.left-player.right,
+  delta:Math.abs(nav.top+nav.height/2-player.top-player.height/2)}
+})()`)
+check('Medium compact layout keeps the queue on screen',initial.zoom==='1.35'&&initial.compact&&initial.top>=12,JSON.stringify(initial))
+check('scroll controls align beside the player',initial.gap>0&&initial.delta<2,JSON.stringify(initial))
+await emulate(1024)
+check('username field remains usable at Medium',await evaluate(`document.querySelector('#name').offsetWidth>100`))
+await emulate(390)
+await setAppearance({uiSize:1.9,'compact-table':false})
+check('XL phone layout keeps queue entries reachable',await evaluate(`document.querySelector('#list').clientHeight>0`))
+check('XL phone layout keeps backup controls reachable',await evaluate(`(()=>{
+ const pop=document.querySelector('#appearance')
+ pop.showPopover()
+ pop.scrollTop=pop.scrollHeight
+ const rect=document.querySelector('.backup-actions').getBoundingClientRect()
+ pop.hidePopover()
+ return rect.left>=0 && rect.right<=innerWidth && rect.top>0 && rect.bottom<=innerHeight
+})()`))
+check('explicit compact opt-out persists',await evaluate(`!document.documentElement.classList.contains('compact-table')`))
+await emulate(1440)
 // Pin the interface size to zoom 1 so scaling does not distort measurements
-await evaluate(`document.querySelector('#ui-size input[value="1"]').click();true`)
-await reload()
+await setAppearance({})
 
 // Demo baseline
 const base=await evaluate(`(()=>{
@@ -143,7 +170,7 @@ check('floating move handle visible',base.handleVisible)
 check('queue starts 64px from bottom',base.bottom===64,`got ${base.bottom}`)
 check('retry button hidden without failures',base.retryHidden)
 check('details button hidden when nothing missing',base.detailsHidden)
-check('light accent-deep passes contrast',base.lightDeep==='#bf3f0f',base.lightDeep)
+check('light theme uses a deep accent',base.lightDeep==='#bf3f0f',base.lightDeep)
 check('player uses 4px vertical padding',base.playerPadding==='4px',base.playerPadding)
 
 // Keyboard movement and persistence, measured with the player closed so the
@@ -166,7 +193,7 @@ check('ArrowUp raises queue by 24px',keys.up-keys.before===24,JSON.stringify(key
 check('End and Home clamp inside viewport',keys.end>keys.up&&keys.home===12,JSON.stringify(keys))
 check('keyboard position persists to storage',keys.stored===12,`stored ${keys.stored}`)
 
-// An open player lifts the lower clamp when it overlaps the queue horizontally
+// Reserve the bottom row for the player and navigation.
 const clamped=await evaluate(`(()=>{
  document.querySelector('tbody tr button[data-action="preview"]')?.click()
  const handle=document.querySelector('#queue-move'),q=document.querySelector('#queue')
@@ -290,14 +317,152 @@ const tight=await evaluate(`(()=>{
 })()`)
 check('tight mode compacts search controls',tight.normal===44&&tight.compact===38&&tight.padding==='10px',JSON.stringify(tight))
 
-// Dark mode accent variable
+// Check rendered colours rather than the custom property's CSS expression.
 const dark=await evaluate(`(()=>{
- document.documentElement.classList.add('dark')
- const deep=getComputedStyle(document.documentElement).getPropertyValue('--accent-deep').trim()
- document.documentElement.classList.remove('dark')
- return deep
+ const root=document.documentElement,row=document.querySelector('tr.queued')
+ root.classList.add('dark')
+ const colours=[...document.querySelectorAll('#theme input')].map(input=>{
+  root.dataset.theme=input.value
+  return [getComputedStyle(row).backgroundColor,getComputedStyle(row.querySelector('.ordernum')).color]
+ })
+ root.dataset.theme=''
+ root.classList.remove('dark')
+ return colours
 })()`)
-check('dark mode lightens accent text',dark==='#ff9b73',dark)
+check('dark queued rows and position numbers follow each theme',
+ [0,1].every(i=>new Set(dark.map(pair=>pair[i])).size===dark.length),JSON.stringify(dark))
+
+const filtered=await evaluate(`(()=>{
+ const search=document.querySelector('#search')
+ search.value='Awake'
+ search.dispatchEvent(new Event('input'))
+ return document.querySelectorAll('tbody tr').length===1 && document.querySelector('#player-next').disabled
+})()`)
+check('filtering updates player navigation',filtered)
+
+// Start with the old localStorage layout, then let startup migrate the cache.
+await evaluate(`(()=>{
+ const item={id:'a123',title:'Offline',artist:'Test',url:'https://example.bandcamp.com/album/test'}
+ localStorage.setItem('wishcrate:list:offline',JSON.stringify([item]))
+ localStorage.setItem('wishcrate:avatar:offline','0')
+ localStorage.setItem('wishcrate:list:empty','[]')
+ localStorage.setItem('wishcrate:avatar:empty','0')
+ localStorage.setItem('wishcrate:plan:offline',JSON.stringify({queue:['a123'],skipped:['t456'],hide:true}))
+})()`)
+await reload()
+check('cache migration preserves plans in localStorage',await evaluate(`(async()=>{
+ const [list,avatar]=await cache.getMany(['list:offline','avatar:offline'])
+ return list?.[0].id==='a123' && avatar===0 && !localStorage.getItem('wishcrate:list:offline')
+  && JSON.parse(localStorage.getItem('wishcrate:plan:offline')).queue[0]==='a123'
+})()`))
+
+// Capture the actual download in the temporary profile without writing a file.
+const backup=await evaluate(`(async()=>{
+ const click=HTMLAnchorElement.prototype.click,create=URL.createObjectURL
+ let download
+ URL.createObjectURL=file=>{download=file.text().then(JSON.parse);return create(file)}
+ HTMLAnchorElement.prototype.click=()=>{}
+ try {document.querySelector('#export-plans').click()} finally {
+  HTMLAnchorElement.prototype.click=click
+  URL.createObjectURL=create
+ }
+ return await download
+})()`)
+check('export includes plans and preferences but no cache',backup.plans[0].hide &&
+ backup.plans[0].skipped[0]==='t456' && backup.appearance.uiSize===1 &&
+ !JSON.stringify(backup).includes('example.bandcamp.com'))
+async function previewBackup(data) {
+ await evaluate(`(async()=>{
+  const files=new DataTransfer()
+  files.items.add(new File([${JSON.stringify(JSON.stringify(data))}],'plans.json'))
+  const input=document.querySelector('#backup-file')
+  document.querySelector('#appearance').showPopover()
+  input.files=files.files
+  await input.onchange({target:input})
+ })()`)
+}
+await previewBackup({...backup,plans:[{...backup.plans[0],queue:['bad-id']}]})
+check('malformed import rejected before preview',await evaluate(`!document.querySelector('#restore').open && !document.querySelector('#backup-status').hidden`))
+await evaluate(`document.querySelector('#appearance').hidePopover()`)
+await previewBackup(backup)
+check('restore preview can be cancelled',await evaluate(`(()=>{
+ const open=document.querySelector('#restore').open
+ document.querySelector('#cancel-restore').click()
+ return open && !document.querySelector('#restore').open
+})()`))
+check('quota failure rolls back earlier plan writes',await evaluate(`(()=>{
+ const original=Storage.prototype.setItem
+ const key='wishcrate:plan:offline',before=localStorage.getItem(key)
+ Storage.prototype.setItem=function(k,v){
+  if(k==='wishcrate:appearance') throw new DOMException('Full','QuotaExceededError')
+  original.call(this,k,v)
+ }
+ try {
+  restoreBackup({plans:[{user:'offline',queue:[],skipped:[],hide:false}],appearance:{}},true)
+  return false
+ } catch {return localStorage.getItem(key)===before}
+ finally {Storage.prototype.setItem=original}
+})()`))
+await evaluate(`localStorage.setItem('wishcrate:plan:offline','{"queue":[],"skipped":[],"hide":false}')
+ localStorage.setItem('wishcrate:plan:other','{"queue":["t99"],"skipped":[],"hide":false}')
+ localStorage.setItem('wishcrate:currency','"EUR"')`)
+await previewBackup(backup)
+await evaluate(`document.querySelector('#apply-restore').click()`)
+await waitFor(`document.readyState==='complete' && !document.querySelector('#restore')?.open &&
+ document.querySelectorAll('tbody tr').length===11 && document.querySelector('#currency').value===${JSON.stringify(backup.currency)}`)
+check('confirmed restore recovers plans and preferences without replacing unrelated plans',
+ await evaluate(`read('plan:offline').queue[0]==='a123' && read('plan:other').queue[0]==='t99' && read('currency')===${JSON.stringify(backup.currency)}`))
+
+// Simulate a detail outage without relying on Bandcamp or a live fan.
+await evaluate(`(()=>{
+ const realFetch=window.fetch
+ window.fetch=(url,...args)=>String(url).startsWith('/api/details?')
+  ? Promise.resolve(Response.json({error:'Unavailable'},{status:502})) : realFetch(url,...args)
+ document.querySelector('#name').value='offline'
+ document.querySelector('form').requestSubmit()
+})()`)
+await waitFor(`!document.querySelector('#retry-failed').hidden`)
+check('redrawing a failed list keeps Retry visible',await evaluate(`(()=>{
+ document.querySelector('#sort').dispatchEvent(new Event('change'))
+ return document.querySelector('#retry-failed').getClientRects().length>0
+})()`))
+await evaluate(`(()=>{
+ document.querySelector('#name').value='empty'
+ document.querySelector('form').requestSubmit()
+})()`)
+await waitFor(`document.querySelector('#player').hidden && !document.querySelector('tbody tr')`)
+check('an empty wishlist closes the previous player',await evaluate(`document.querySelector('#empty').textContent.includes('empty')`))
+
+const cancelled=await evaluate(`(async()=>{
+ const requests=[],aborted=[]
+ const realFetch=window.fetch
+ window.fetch=(url,options)=>{
+  if(!url.startsWith('/api/')) return realFetch(url,options)
+  if(url.startsWith('/api/wishlist?name=paged')) return Promise.resolve(Response.json({items:[],next:'token',fan:1,total:1}))
+  const path=url.split('?')[0]
+  requests.push(path)
+  return new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>{
+   aborted.push(path)
+   reject(options.signal.reason)
+  },{once:true}))
+ }
+ async function started(path){
+  for(let n=0;n<100&&!requests.includes(path);n++)await new Promise(resolve=>setTimeout(resolve,10))
+ }
+ try {
+  const first=load('pending')
+  await started('/api/wishlist')
+  const second=load('paged')
+  await started('/api/more')
+  await load('offline')
+  await started('/api/details')
+  await load('')
+  await Promise.all([first,second])
+  return {aborted,rows:document.querySelectorAll('tbody tr').length,notice:document.querySelector('#notice').textContent}
+ } finally {window.fetch=realFetch}
+})()`)
+check('switching lists cancels obsolete wishlist, pagination and detail requests',
+ cancelled.aborted.join(',')==='/api/wishlist,/api/more,/api/details'&&cancelled.rows===11&&!cancelled.notice,JSON.stringify(cancelled))
 
 check('no browser exceptions',exceptions.length===0,exceptions.join(' | '))
 console.log(`\n${passed} passed, ${failed} failed`)
