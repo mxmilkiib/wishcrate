@@ -420,7 +420,7 @@ function flushDetails() {
     }
     if (queueChanged) renderQueue()
   })
-  if (nowrapActive()) fitColumns()
+  fitColumns()
   updateFilters()
   if (!active && !pending.size) {
     loadingAll=false
@@ -681,6 +681,21 @@ function measureTags(tags) {
   const gap=parseFloat(getComputedStyle(tags).columnGap)||0
   return [...tags.children].reduce((width,child)=>width+child.offsetWidth,0)+gap*(count-1)+4
 }
+const measuredPrices=new Map()
+let priceProbe
+function measurePrice(text) {
+  if (!measuredPrices.has(text)) {
+    if (!priceProbe) {
+      priceProbe=document.createElement('span')
+      priceProbe.className='price'
+      priceProbe.style.cssText='position:absolute;visibility:hidden;white-space:nowrap'
+      document.body.appendChild(priceProbe)
+    }
+    priceProbe.textContent=text
+    measuredPrices.set(text,priceProbe.offsetWidth)
+  }
+  return measuredPrices.get(text)
+}
 function nowrapActive() {
   return document.documentElement.classList.contains('nowrap') && matchMedia('(min-width:1200px)').matches
 }
@@ -690,13 +705,19 @@ function fitTableColumns() {
   if (!matchMedia('(min-width:701px)').matches) {
     table.style.width=''
     head[0].style.width=''
+    head[2].style.width=''
     return
   }
   const rows=[...table.tBodies[0].rows]
   if (!rows.length) return
   const releaseWidths=measureReleases(rows)
-  let widestTags=0
-  for (const row of rows) widestTags=Math.max(widestTags,measureTags(row.querySelector('.tags')))
+  let widestTags=0, widestPrice=0
+  for (const row of rows) {
+    widestTags=Math.max(widestTags,measureTags(row.querySelector('.tags')))
+    const priceText=row.querySelector('td.price')?.textContent.trim()
+    if (priceText) widestPrice=Math.max(widestPrice,measurePrice(priceText))
+  }
+  if (widestPrice) head[2].style.width=Math.min(Math.max(60,widestPrice+12),110)+'px'
   releaseWidths.sort((a,b)=>a-b)
   const typicalRelease=releaseWidths[Math.ceil(releaseWidths.length*.85)-1]
   // Use a high percentile rather than the widest release because titles can wrap;
@@ -719,6 +740,7 @@ window.addEventListener('resize',fitColumns)
 document.fonts?.ready.then(()=>{
   if (!$('tbody').rows.length) return
   measuredReleases.clear()
+  measuredPrices.clear()
   fitColumns()
 })
 function render() {
