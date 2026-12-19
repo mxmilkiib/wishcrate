@@ -63,7 +63,7 @@ function save(key, data) {
     notice('Browser storage unavailable. Export a backup in View before leaving.')
   }
 }
-let user, items, queue, skipped, byId, generation=0, dragging, loadingAll
+let user, items, queue, skipped, byId, dragging, loadingAll, listController, switching
 const appearance=read('appearance')||{}
 const placement=$('#queue-position')
 for (const choice of placement.elements) choice.checked=choice.value===(appearance.placement||'floating')
@@ -175,7 +175,7 @@ window.addEventListener('resize',()=>{
   applyFloatBottom()
 })
 window.addEventListener('storage',e=>{
-  if (e.key!=='wishcrate:plan:'+user||!byId.size) return
+  if (!byId?.size || e.key!=='wishcrate:plan:'+user) return
   const plan=read('plan:'+user)
   if (!plan) return
   queue=plan.queue.filter(id=>byId.has(id))
@@ -361,9 +361,10 @@ $('#apply-restore').onclick=()=>{
     $('#restore-error').hidden=false
   }
 }
-async function api(path, params) {
-  const response = await fetch(`/api/${path}?${new URLSearchParams(params)}`)
+async function api(path,params,signal) {
+  const response = await fetch(`/api/${path}?${new URLSearchParams(params)}`,{signal})
   const data = await response.json()
+  signal.throwIfAborted()
   if (!response.ok) {
     const error = new Error(data.error)
     error.status = response.status
@@ -371,20 +372,25 @@ async function api(path, params) {
   }
   return data
 }
-async function showAvatar(name) {
+async function showAvatar(name,photo,signal) {
   const target=$('#avatar')
-  let photo=read('avatar:'+name)
-  if (photo===null) {
+  if (photo==null) {
     // Older cached lists predate profile photos. Fetch just the first page.
     try {
-      photo=(await api('wishlist',{name})).avatar||0
-      save('avatar:'+name,photo)
+      photo=(await api('wishlist',{name},signal)).avatar||0
+      if (signal.aborted) return
+      cache.put([['avatar:'+name,photo]])
     } catch { return }
   }
-  if (!photo || !target.isConnected) return
+  if (!photo || signal.aborted) return
   const image=new Image()
   image.alt=''
-  image.onload=()=>target.replaceChildren(image)
+  const cancel=()=>image.removeAttribute('src')
+  signal.addEventListener('abort',cancel,{once:true})
+  image.onload=image.onerror=event=>{
+    signal.removeEventListener('abort',cancel)
+    if (event.type==='load' && !signal.aborted) target.replaceChildren(image)
+  }
   image.src=`https://f4.bcbits.com/img/${String(photo).padStart(10,'0')}_41.jpg`
 }
 function userFromUrl() {
@@ -400,45 +406,65 @@ function updateUrlUser(name,mode) {
   history[mode==='replace'?'replaceState':'pushState']({},'',url)
 }
 async function load(name, refresh=false, urlMode='push') {
-  const run = ++generation
-  loadingAll=false
+  // One lifetime for the list, all its pages, its avatar and its detail work.
+  listController?.abort()
+  listController=new AbortController()
+  const {signal}=listController
+  switching=true
+  observer.disconnect()
+  pending.clear()
+  dirtyDetails.clear()
+  clearTimeout(flushTimer)
+  clearTimeout(pauseTimer)
   notice()
-  let releases = name ? read('list:'+name) : samples
-  if (!releases || refresh) {
+  let [releases,photo]=name ? (refresh?[]:await cache.getMany(['list:'+name,'avatar:'+name])) : [samples]
+  if (signal.aborted) return
+  if (!releases) {
     try {
       notice(`Loading @${name}...`)
       const bust = refresh ? {_:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)} : {}
-      const first = await api('wishlist',{name,...bust})
+      const first = await api('wishlist',{name,...bust},signal)
+      if (signal.aborted) return
       releases = first.items
       let token = first.next
       const seen = new Set()
-      while (token && run===generation) {
+      while (token) {
         if (seen.has(token)) throw new Error('Bandcamp repeated a page. Try refreshing later.')
         seen.add(token)
         notice(`Loading @${name}: ${releases.length} of ${first.total} releases...`)
-        const page = await api('more',{fan:first.fan,token,...bust})
+        const page = await api('more',{fan:first.fan,token,...bust},signal)
+        if (signal.aborted) return
         releases.push(...page.items)
         token = page.next
       }
-      if (run!==generation) return
       releases = [...new Map(releases.map(item=>[item.id,item])).values()]
-      save('avatar:'+name,first.avatar||0)
-      save('list:'+name,releases)
+      photo=first.avatar||0
+      cache.put([['avatar:'+name,photo],['list:'+name,releases]])
     } catch (error) {
-      if (run===generation) {
+      if (!signal.aborted) {
+        switching=false
         notice(error.message)
-        if (items) render()
+        if (items) {
+          render()
+          if (user && !$('#avatar img')) showAvatar(user,undefined,signal)
+        }
       }
       return
     }
   }
+  const details=name&&!refresh ? await cache.getMany(releases.map(item=>'detail:'+item.id)) : []
+  if (signal.aborted) return
+  switching=false
   notice()
+  loadingAll=false
+  pending.clear()
+  measuredReleases.clear()
   user=name
   updateUrlUser(user,urlMode)
   if (user) save('last',user)
   $('#name').value=user
-  items=releases.map(item=>{
-    const detail=!refresh&&read('detail:'+item.id)
+  items=releases.map((item,index)=>{
+    const detail=details[index]
     const fresh=detail&&Date.now()-(detail.time||0)<14*86400000
     return {...item,...(fresh?detail:null)}
   })
@@ -456,7 +482,7 @@ async function load(name, refresh=false, urlMode='push') {
   if (user) {
     $('#avatar-link').href=`https://bandcamp.com/${encodeURIComponent(user)}/wishlist`
     $('#avatar').textContent=user[0].toUpperCase()
-    showAvatar(user)
+    showAvatar(user,photo,signal)
   }
   document.title=`${user?'@'+user:'Demo'} wishlist - Wishcrate`
   $('#genre').innerHTML=''
@@ -464,6 +490,7 @@ async function load(name, refresh=false, urlMode='push') {
   $('#sort').value='recent'
   render()
   if (items.length) preview(items[0],false)
+  else closePlayer()
 }
 
 const pending=new Set()
@@ -501,15 +528,14 @@ function flushDetails() {
     if (queueChanged) renderQueue()
   })
   fitColumns()
-  updateFilters()
   if (!active && !pending.size) {
     loadingAll=false
-    if (['low','high'].includes($('#sort').value) || $('#search').value || $('#genre').value) render()
-    else updateFilters()
+    if (['low','high'].includes($('#sort').value) || $('#search').value || $('#genre').value) return render()
   }
+  updateFilters()
 }
 async function pump() {
-  if (!pending.size) return
+  if (switching || !pending.size) return
   const wait=pauseUntil-Date.now()
   if (wait>0) {
     clearTimeout(pauseTimer)
@@ -520,16 +546,19 @@ async function pump() {
   const item=pending.values().next().value
   pending.delete(item)
   if (byId.get(item.id)!==item) return pump()
+  const {signal}=listController
   item.busy=true
   active++
   pump()
   try {
-    const data=await api('details',{url:item.url})
+    const data=await api('details',{url:item.url},signal)
+    if (signal.aborted) return
     Object.assign(item,data)
     delete item.failed
     rateStreak=0
-    save('detail:'+item.id,{...data,time:Date.now()})
+    cache.put([['detail:'+item.id,{...data,time:Date.now()}]])
   } catch (error) {
+    if (signal.aborted) return
     if (error.status===429 && (item.attempts=(item.attempts||0)+1)<3) {
       rateStreak++
       pauseUntil=Date.now()+Math.min(5000*2**(rateStreak-1),30000)
@@ -537,14 +566,17 @@ async function pump() {
     } else {
       item.failed=true
     }
+  } finally {
+    active--
+    item.busy=false
+    if (!signal.aborted) {
+      dirtyDetails.add(item)
+      scheduleDetailFlush()
+    } else if (!switching && byId.get(item.id)===item) {
+      requestDetail(item)
+    }
+    pump()
   }
-  active--
-  item.busy=false
-  if (byId.get(item.id)===item) {
-    dirtyDetails.add(item)
-    scheduleDetailFlush()
-  }
-  pump()
 }
 function updateFilters() {
   const genre=$('#genre'), previous=genre.value
@@ -571,10 +603,7 @@ $('#retry-failed').onclick=()=>{
 }
 $('#details').onclick=()=>{
   loadingAll=true
-  for (const item of items) {
-    item.failed=false
-    requestDetail(item)
-  }
+  items.forEach(requestDetail)
   updateFilters()
   pump()
 }
@@ -637,7 +666,7 @@ $('#player-close').onclick=closePlayer
 const currencySelect=$('#currency')
 const formatters=new Map()
 let currency=read('currency')??'GBP'
-let rates=read('rates')||{GBP:1}
+let rates={GBP:1}
 function updateCurrencies() {
   const pinned=['GBP','EUR','USD',...['JPY','CAD','AUD','CHF','NZD','SEK','NOK','DKK','PLN'].filter(code=>rates[code])]
   const rest=Object.keys(rates).filter(code=>!pinned.includes(code)).sort()
@@ -652,8 +681,13 @@ function updateCurrencies() {
 }
 async function fetchRates() {
   updateCurrencies()
-  const saved=read('ratesTime')||0
-  if (Date.now()-saved<86400000) return
+  const [cached,saved]=await cache.getMany(['rates','ratesTime'])
+  if (cached) {
+    rates=cached
+    updateCurrencies()
+    if (items) render()
+    if (Date.now()-saved<86400000) return
+  }
   try {
     const [ratesRes,metaRes]=await Promise.all([
       fetch('https://api.frankfurter.dev/v2/rates?base=GBP',{signal:AbortSignal.timeout(10000)}),
@@ -669,13 +703,12 @@ async function fetchRates() {
     }
     if (!next.USD || !next.EUR) throw new Error()
     rates=next
-    save('rates',rates)
-    save('ratesTime',Date.now())
+    cache.put([['rates',rates],['ratesTime',Date.now()]])
     updateCurrencies()
     if (items) render()
   } catch {
     $('#rates-status').hidden=false
-    $('#rates-status').textContent=saved?'Using cached exchange rates.':'Exchange rates unavailable. Showing original prices.'
+    $('#rates-status').textContent=cached?'Using cached exchange rates.':'Exchange rates unavailable. Showing original prices.'
   }
 }
 currencySelect.onchange=()=>{
@@ -824,12 +857,13 @@ document.fonts?.ready.then(()=>{
   fitColumns()
 })
 function render() {
+  if (!items) return
   observer.disconnect()
-  pending.clear()
+  // Keep scheduled retries across filters, but drop off-screen prefetches.
+  if (!loadingAll) for (const item of pending) if (!item.attempts) pending.delete(item)
   dirtyDetails.clear()
   clearTimeout(flushTimer)
   if (!active && !pending.size) loadingAll=false
-  updateFilters()
   const query=$('#search').value.trim().toLowerCase(), genre=$('#genre').value, sort=$('#sort').value
   const rows=items.filter(i=>
     (!$('#hide').checked||!skipped.has(i.id)) && (!genre||i.tags?.includes(genre)) &&
@@ -847,7 +881,8 @@ function render() {
     return `<tr draggable="true" data-id="${esc(i.id)}" class="${states.join(' ').trim()}">${cells(i)}</tr>`
   }).join('')
   $('#empty').hidden=!!rows.length
-  $('.foot').hidden=$('#details').hidden && rows.length===items.length
+  updateFilters()
+  updatePlayerNav()
   $('#empty').textContent=items.length?'No matching releases. Try changing the filters.':'This wishlist is empty.'
   for (const row of $('tbody').rows) if (!byId.get(row.dataset.id).tags) observer.observe(row)
   renderQueue()
@@ -891,7 +926,6 @@ document.addEventListener('click',e=>{
   if (!control) return
   const id=control.closest('[data-id]')?.dataset.id
   switch(control.dataset.action) {
-    case 'refresh': return load(user,true,'replace')
     case 'return': return load(read('last'))
     case 'expand': control.parentElement.innerHTML=byId.get(id).tags.map(tag).join(''); fitColumns(); return
     case 'preview': preview(byId.get(id)); return
@@ -949,7 +983,11 @@ $('#queue').ondrop=e=>{
 }
 $('#search').oninput=render
 $('#genre').onchange=$('#sort').onchange=render
-$('#hide').onchange=()=>{persist();render()}
+$('#hide').onchange=()=>{
+  if (!items) return
+  persist()
+  render()
+}
 $('.brand').onclick=e=>{
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   e.preventDefault()
