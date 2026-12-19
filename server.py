@@ -136,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
         elif req.path == "/api/details":
             cache = "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400, stale-if-error=86400"
         else:
-            cache = "public, max-age=0, s-maxage=120, stale-while-revalidate=600, stale-if-error=600"
+            cache = "public, max-age=0, s-maxage=1800, stale-while-revalidate=21600, stale-if-error=21600"
         self.reply(status, json.dumps(data).encode(), "application/json", cache)
 
     def reply(self, status, body, mime, cache="no-store"):
