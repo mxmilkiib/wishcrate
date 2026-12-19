@@ -291,6 +291,43 @@ const side=await evaluate(`(()=>{
 check('side placement keeps sticky sidebar',side.position==='sticky'&&side.columns===2&&side.beside,JSON.stringify(side))
 check('move handle hidden and inline bottom cleared outside floating',side.handleHidden&&side.inlineCleared,JSON.stringify(side))
 
+// Never-wrapped tags stay inside the panel instead of sliding under the sticky price.
+await setAppearance({placement:'side',folded:false,wide:true})
+await emulate(1920,900)
+await evaluate(`(()=>{
+ window.smokeOriginalTags=[items[0].tags,items[1].tags]
+ items[0].tags=['experimental','ambient','avant','experimental electronic','new age','synth','Chicago']
+ items[1].tags=['jazz','ambient','ambient jazz','bassoon','electronic jazz','experimental','experimental ambient','free jazz','spiritual jazz','Brooklyn']
+ render()
+ const input=document.querySelector('#nowrap')
+ input.checked=true
+ input.dispatchEvent(new Event('change',{bubbles:true}))
+ return true
+})()`)
+await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))')
+const nowrapLayout=await evaluate(`(()=>{
+ const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
+ const panel=document.querySelector('section>.panel')
+ const gaps=[...document.querySelectorAll('tbody tr')].flatMap(row=>{
+  const price=row.cells[2].getBoundingClientRect()
+  return [...row.querySelectorAll('.tag,.more')].map(chip=>(price.left-chip.getBoundingClientRect().right)/zoom)
+ })
+ return {overflow:panel.scrollWidth-panel.clientWidth,minGap:Math.min(...gaps),
+  active:getComputedStyle(document.querySelector('.tag')).whiteSpace==='nowrap'}
+})()`)
+check('Never wrap tags stays inside the wishlist panel',nowrapLayout.active&&nowrapLayout.overflow<=1,JSON.stringify(nowrapLayout))
+check('Never wrap tags keeps clear of prices',nowrapLayout.minGap>=7,JSON.stringify(nowrapLayout))
+await evaluate(`(()=>{
+ items[0].tags=window.smokeOriginalTags[0]
+ items[1].tags=window.smokeOriginalTags[1]
+ delete window.smokeOriginalTags
+ const input=document.querySelector('#nowrap')
+ input.checked=false
+ input.dispatchEvent(new Event('change',{bubbles:true}))
+ render()
+ return true
+})()`)
+
 await setAppearance({placement:'end',folded:false})
 const end=await evaluate(`(()=>{
  const q=document.querySelector('#queue'),section=document.querySelector('section')

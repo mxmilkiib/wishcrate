@@ -234,7 +234,7 @@ for (const input of document.querySelectorAll('#appearance input[type=checkbox]:
     appearance[input.id]=input.checked
     save('appearance',appearance)
     if (input.id==='compact-table') measuredReleases.clear()
-    if (['nowrap','hover-actions','wide','compact-table'].includes(input.id)) fitColumns()
+    if (['hover-actions','wide','compact-table'].includes(input.id)) fitColumns()
     if (input.id==='convert') render()
   }
 }
@@ -840,12 +840,6 @@ function measureReleases(rows) {
   for (const release of missing) release.style.width=''
   return rows.map(row=>measuredReleases.get(row.dataset.id))
 }
-function measureTags(tags) {
-  const count=tags.children.length
-  if (!count) return 0
-  const gap=parseFloat(getComputedStyle(tags).columnGap)||0
-  return [...tags.children].reduce((width,child)=>width+child.offsetWidth,0)+gap*(count-1)+4
-}
 const measuredPrices=new Map()
 let priceProbe
 function measurePrice(text) {
@@ -861,9 +855,6 @@ function measurePrice(text) {
   }
   return measuredPrices.get(text)
 }
-function nowrapActive() {
-  return document.documentElement.classList.contains('nowrap') && matchMedia('(min-width:1200px)').matches
-}
 function fitTableColumns() {
   const table=$('table')
   const head=table.tHead.rows[0].cells
@@ -876,9 +867,8 @@ function fitTableColumns() {
   const rows=[...table.tBodies[0].rows]
   if (!rows.length) return
   const releaseWidths=measureReleases(rows)
-  let widestTags=0, widestPrice=0
+  let widestPrice=0
   for (const row of rows) {
-    widestTags=Math.max(widestTags,measureTags(row.querySelector('.tags')))
     const priceText=row.querySelector('td.price')?.textContent.trim()
     if (priceText) widestPrice=Math.max(widestPrice,measurePrice(priceText))
   }
@@ -888,18 +878,9 @@ function fitTableColumns() {
   // Use a high percentile rather than the widest release because titles can wrap;
   // one compilation outlier should not narrow the tags on every row.
   const width=table.parentElement.clientWidth
-  const fixed=head[2].offsetWidth+head[3].offsetWidth
-  const nowrap=nowrapActive()
-  const balancedRelease=nowrap?Math.round(width*0.38):0
-  const releaseWidth=Math.min(Math.max(typicalRelease+2,balancedRelease),nowrap?400:500,Math.round(width*0.45))
+  const releaseWidth=Math.min(typicalRelease+2,500,Math.round(width*0.45))
   head[0].style.width=releaseWidth+'px'
-  if (!nowrap) {
-    table.style.width=''
-    return
-  }
-  const needed=Math.min(widestTags,Math.round(document.body.clientWidth*0.55))
-  const current=width-releaseWidth-fixed
-  table.style.width=needed>current?(width+needed-current)+'px':''
+  table.style.width=''
 }
 window.addEventListener('resize',fitColumns)
 document.fonts?.ready.then(()=>{

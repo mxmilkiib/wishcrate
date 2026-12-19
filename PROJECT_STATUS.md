@@ -159,12 +159,11 @@ replacing plans. The file never goes to the server.
   widest visible formatted amount plus 12px, with a 60px minimum and a
   110px maximum. The genre tags column absorbs the remaining width.
 - The Never wrap genre tags option only acts at viewports of 1200px or wider.
-  It gives Release at least 38% of the natural panel width (up to 400px) to
-  reduce multi-line titles, then expands the table so the widest tag row fits
-  on one line, capped at 55% of the viewport width. Rows wider than that cap
-  keep their tag chips unbreakable, but the chips can wrap onto further lines.
-  When the option is off the table keeps its natural width and tags wrap
-  freely.
+  Individual tag chips stay on one line; rows that are too long wrap whole
+  chips onto further lines. The option does not resize or expand the table,
+  so the tag column stays in place and cannot slide beneath the sticky price
+  and action columns. When the option is off, tag text can wrap inside chips
+  as well.
 - Details are prefetched 600px beyond the viewport. Arriving details are
   batched, and wheel or touch scrolling defers row mutations until shortly
   after scrolling stops. When applied, row updates and column fitting preserve
@@ -196,7 +195,7 @@ replacing plans. The file never goes to the server.
   floating queue. At 520px or less that queue hides the arrows.
 - Row actions (skip, buy, queue) are always visible in a 128px right-aligned
   sticky column by default. The price column is sticky beside it, keeping both
-  available when the widened table scrolls horizontally within its panel. Show
+  available if the table ever scrolls horizontally within its panel. Show
   row actions on hover only removes the action column's width at viewports of
   701px or wider on hover-capable devices; the buttons appear over the price
   on row hover or focus, hiding it. Devices without hover keep the actions
