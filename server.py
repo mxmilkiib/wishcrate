@@ -9,7 +9,8 @@ from bs4 import BeautifulSoup
 
 
 ROOT = Path(__file__).parent / "public"
-FILES = {"/": "text/html", "/app.js": "text/javascript", "/style.css": "text/css",
+FILES = {"/": "text/html", "/app.js": "text/javascript", "/storage.js": "text/javascript",
+         "/style.css": "text/css",
          "/crate.svg": "image/svg+xml", "/favicon.svg": "image/svg+xml",
          "/og-image.png": "image/png",
          "/fonts/dm-sans-latin.woff2": "font/woff2", "/fonts/dm-sans-latin-ext.woff2": "font/woff2"}

@@ -89,6 +89,15 @@ form .field,form .primary {height:38px}
 }
 #appearance fieldset label {font-size:12.5px}
 #appearance .switch {justify-content:space-between;padding-top:16px}
+.backups {margin-top:16px;font-size:14px}
+.backups p {color:var(--muted);font-size:13px;margin:6px 0 12px}
+.backup-actions {display:flex;flex-wrap:wrap;gap:8px}
+.backup-actions button {flex:1;min-width:max-content;font-size:13px;font-weight:700;padding:10px;border-radius:4px}
+.backup-actions button:not(.primary) {background:var(--soft);color:var(--accent-deep)}
+#restore-list {max-height:calc(var(--viewport-height) * .24);overflow:auto;padding-left:20px;overflow-wrap:anywhere}
+#restore .switch {justify-content:space-between;white-space:normal;gap:12px}
+#restore .switch input {flex:none}
+#restore-error {color:var(--accent-deep)}
 #appearance fieldset {border:0;border-bottom:1px solid var(--line);padding:0 0 16px;margin:16px 0 0;font-size:14px}
 #appearance legend {padding:0 0 8px;font-weight:500}
 #appearance fieldset div {display:flex;padding:3px;border-radius:4px;background:var(--line)}

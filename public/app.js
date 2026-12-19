@@ -43,7 +43,9 @@ const samples = [
 }))
 
 const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const unsaved=new Map()
 const read = key => {
+  if (unsaved.has(key)) return JSON.parse(unsaved.get(key))
   try { return JSON.parse(localStorage.getItem('wishcrate:'+key)) }
   catch { return null }
 }
@@ -52,8 +54,14 @@ function notice(text='') {
   $('#notice').textContent = text
 }
 function save(key, data) {
-  try { localStorage.setItem('wishcrate:'+key,JSON.stringify(data)) }
-  catch { notice('Browser storage full. New changes may not persist.') }
+  const raw=JSON.stringify(data)
+  try {
+    localStorage.setItem('wishcrate:'+key,raw)
+    unsaved.delete(key)
+  } catch {
+    unsaved.set(key,raw)
+    notice('Browser storage unavailable. Export a backup in View before leaving.')
+  }
 }
 let user, items, queue, skipped, byId, generation=0, dragging, loadingAll
 const appearance=read('appearance')||{}
@@ -280,6 +288,78 @@ themePicker.onchange=event=>{
 const queuedItems = () => queue.map(id => byId.get(id))
 function persist() {
   save('plan:'+user,{queue,skipped:[...skipped],hide:$('#hide').checked})
+}
+function makeBackup() {
+  const keys=new Set(unsaved.keys())
+  try {
+    for (const name of Object.keys(localStorage)) {
+      if (name.startsWith('wishcrate:plan:')) keys.add(name.slice('wishcrate:'.length))
+    }
+  } catch {
+    if (!keys.size) throw new Error('Browser storage is unavailable.')
+  }
+  const plans=[]
+  for (const key of keys) if (key.startsWith('plan:')) {
+    const plan=read(key)
+    if (!plan) throw new Error('A saved plan could not be read.')
+    plans.push({user:key.slice(5),queue:plan.queue,skipped:plan.skipped,hide:plan.hide??false})
+  }
+  return validateBackup({format:'wishcrate',version:1,plans,appearance,currency})
+}
+function backupStatus(message) {
+  $('#backup-status').hidden=false
+  $('#backup-status').textContent=message
+}
+$('#export-plans').onclick=()=>{
+  try {
+    const data=makeBackup()
+    const file=new Blob([JSON.stringify(data,null,2)],{type:'application/json'})
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(file)
+    link.download=`wishcrate-${new Date().toISOString().slice(0,10)}.json`
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    backupStatus(`Exported ${data.plans.length} saved plans and preferences.`)
+  } catch (error) { backupStatus(error.message) }
+}
+const restoreDialog=$('#restore')
+let incoming
+$('#import-plans').onclick=()=>$('#backup-file').click()
+$('#backup-file').onchange=async event=>{
+  const file=event.target.files[0]
+  event.target.value=''
+  if (!file) return
+  try {
+    incoming=validateBackup(JSON.parse(await file.text()))
+  } catch {
+    backupStatus('Choose a valid Wishcrate JSON backup. Nothing changed.')
+    return
+  }
+  $('#restore-summary').textContent=incoming.plans.length
+    ? 'Review the saved plans in this backup:'
+    : 'This backup contains preferences only.'
+  $('#restore-list').replaceChildren(...incoming.plans.map(plan=>{
+    const row=document.createElement('li')
+    const action=read('plan:'+plan.user)?'Replace':'Add'
+    row.textContent=`${action} ${plan.user?'@'+plan.user:'demo'}: ${plan.queue.length} queued, ${plan.skipped.length} skipped`
+    return row
+  }))
+  $('#restore-settings').checked=true
+  $('#restore-settings').disabled=!incoming.plans.length
+  $('#restore-error').hidden=true
+  $('#appearance').hidePopover()
+  restoreDialog.showModal()
+}
+$('#cancel-restore').onclick=()=>restoreDialog.close()
+restoreDialog.onclose=()=>{incoming=null}
+$('#apply-restore').onclick=()=>{
+  try {
+    restoreBackup(incoming,$('#restore-settings').checked)
+    location.reload()
+  } catch (error) {
+    $('#restore-error').textContent=error.message
+    $('#restore-error').hidden=false
+  }
 }
 async function api(path, params) {
   const response = await fetch(`/api/${path}?${new URLSearchParams(params)}`)
