@@ -275,6 +275,7 @@ uiSize.onchange=event=>{
   save('appearance',appearance)
   applySize()
   measuredReleases.clear()
+  measuredPrices.clear()
   fitColumns()
 }
 const themePicker=$('#theme')
@@ -873,7 +874,8 @@ function fitTableColumns() {
     const priceText=row.querySelector('td.price')?.textContent.trim()
     if (priceText) widestPrice=Math.max(widestPrice,measurePrice(priceText))
   }
-  if (widestPrice) head[2].style.width=Math.min(Math.max(60,widestPrice+12),110)+'px'
+  // Leave room for the cell padding and rounding at fractional interface sizes.
+  head[2].style.width=Math.min(Math.max(44,widestPrice+4),110)+'px'
   releaseWidths.sort((a,b)=>a-b)
   const typicalRelease=releaseWidths[Math.ceil(releaseWidths.length*.85)-1]
   // Use a high percentile rather than the widest release because titles can wrap;

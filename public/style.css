@@ -176,7 +176,7 @@ th:first-child {padding-left:48px;width:38%}
   .wide .layout {grid-template-columns:minmax(0,1fr) 330px}
   .wide .banner {--crate-width:42%}
 }
-th:nth-child(3) {width:60px}
+th:nth-child(3) {width:44px}
 td.price {padding-right:2px}
 th:last-child {width:128px;text-align:center;padding-right:10px}
 td,th {padding:0}

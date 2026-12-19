@@ -157,7 +157,7 @@ replacing plans. The file never goes to the server.
   those widths, capped at 500px and 45% of the table, so long compilation
   titles can wrap without narrowing the tags on every row. Wrapped titles
   balance their line lengths where the browser supports it. Price fits the
-  widest visible formatted amount plus 12px, with a 60px minimum and a
+  widest visible formatted amount plus 4px, with a 44px minimum and a
   110px maximum. The genre tags column absorbs the remaining width.
 - The Never wrap genre tags option only acts at viewports of 1200px or wider.
   Individual tag chips stay on one line; rows that are too long wrap whole
