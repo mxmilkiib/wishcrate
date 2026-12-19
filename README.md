@@ -66,47 +66,6 @@ once they are two weeks old. Refresh beside the username fetches the wishlist
 again and reloads details as releases come into view.
 Bandcamp may limit requests or change its page structure.
 
-## Cloudflare Workers (standalone, no Python)
-
-The JavaScript Worker implements the same Bandcamp API routes, with
-Cloudflare Static Assets serving the interface from `public/`. This is the
-standalone option for running the app without Python: only Node and the
-Wrangler CLI are needed. Its output is verified against the same live data
-as the Python server.
-
-One caveat shapes the documentation: Bandcamp answers the Cloudflare
-production network with a browser challenge, so a deployed Worker cannot
-import wishlists. Vercel therefore remains the production host, while the
-Worker is the zero-dependency local standalone. Its parsing logic duplicates
-`server.py`; both implementations are kept in agreement.
-
-Manjaro packages the Cloudflare CLI as `extra/wrangler`. With Wrangler installed,
-run these commands from the project directory:
-
-```sh
- wrangler dev --local
-```
-
-Open http://127.0.0.1:8787. Edit `worker.js` or the files under `public/`
-and Wrangler reloads them. Alternatively, replace `wrangler` in each command
-with `npx --yes wrangler@4.175.0` to use the tested CLI without a system install.
-
-To check the build without publishing:
-
-```sh
- wrangler deploy --dry-run
-```
-
-To publish or update the `wishcrate` Worker on a Cloudflare account:
-
-```sh
- wrangler login
- wrangler deploy
-```
-
-Wrangler prints the deployed URL. Browser storage is specific to each origin:
-the deployed site and the two local ports do not share cached lists or queues.
-
 ## License
 
 Wishcrate is distributed under the GNU Affero General Public License,

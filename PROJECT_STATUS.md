@@ -8,22 +8,14 @@ Source mirror: [github.com/mxmilkiib/wishcrate](https://github.com/mxmilkiib/wis
 
 | Environment | Status |
 | --- | --- |
-| Local Wrangler, port 8787 | JavaScript Worker and static UI. Standalone zero-Python option. Live public wishlist, pagination, details and fonts verified against real Bandcamp data. |
 | Local Python, port 8765 | Primary implementation using Requests and Beautiful Soup. Shares the same UI and API contract; serves the Vercel deployment as well. |
-| [Cloudflare production](https://wishcrate.github-76c.workers.dev/) | UI and pagination deployed. Bandcamp returns a Client Challenge for profile and release requests from the Cloudflare network. New imports do not work there. |
 | [Vercel production](https://bandcamp-wishlist-list.vercel.app/) | Live and verified. Wishlist import, pagination, avatars, tags and prices all work against real Bandcamp data. Python runs as serverless functions; visitors need no local server. |
 
-Vercel is the primary host. The Worker exists so the app can run standalone
-without Python: its API answers are verified to match the Python implementation
-against live data. Differences that remain are deliberate for local use: it
-sends no edge-cache headers (there is no shared cache locally) and no Content
-Security Policy (static assets bypass the Worker entirely). The deployed
-Cloudflare copy additionally predates the profile photo, floating scroll
-controls, preview player and challenge error handling, and cannot be fixed by
-redeployment while Bandcamp challenges that network. `public/.assetsignore`
-must name every file the assets pipeline serves, including `fonts/` additions.
-Local edits do not automatically update any host; redeploy with
-`vercel deploy --prod`.
+Vercel is the only host. The Cloudflare Worker implementation was removed:
+Bandcamp answers the Cloudflare production network with a browser challenge,
+so a deployed Worker could never import wishlists, and the local-standalone
+use did not justify maintaining a duplicate parser. Local edits do not
+automatically update the host; redeploy with `vercel deploy --prod`.
 
 ## Request flow
 
@@ -35,8 +27,8 @@ Local edits do not automatically update any host; redeploy with
    styles and fonts, bcbits images, the bandcamp.com player frame and the
    Frankfurter rates API.
 2. Bandcamp does not permit direct cross-origin browser reads. The browser calls
-   same-origin `/api/` endpoints. `worker.js` uses Cloudflare HTMLRewriter;
-   `server.py` parses the same public data for local Python and Vercel.
+   same-origin `/api/` endpoints, which `server.py` parses from public pages
+   for both local Python and Vercel.
 3. `GET /api/wishlist?name=andrewjervis` reads the fan page's embedded JSON.
    It returns the first releases, total, numeric fan ID, avatar image ID and next token.
    `GET /api/more?fan=...&token=...` fetches up to 100 more items per request.
@@ -74,11 +66,9 @@ stale-if-error=86400`. Browsers still revalidate, while Vercel's CDN can reuse
 a warm detail response for six hours, refresh it in the background for another
 day and keep serving it for a day if Bandcamp errors. Wishlist and pagination
 responses remain uncached because they are more volatile and account for few
-requests beside detail lookups. The Cloudflare Worker also remains uncached:
-Bandcamp currently challenges its production network, so a cache there cannot
-fill reliably. Browser localStorage remains the larger persistent cache; the
-shared detail cache mainly helps refreshes, other browsers or devices, cleared
-storage and overlapping users.
+requests beside detail lookups. Browser localStorage remains the larger
+persistent cache; the shared detail cache mainly helps refreshes, other
+browsers or devices, cleared storage and overlapping users.
 
 ## Browser state
 
@@ -169,7 +159,7 @@ has independent storage. Moving hosts does not transfer a queue.
 
 ## Deployment checks
 
-See [README](README.md) for local and Cloudflare commands. Vercel uses
+See [README](README.md) for local commands. Vercel uses
 `vercel.json` to publish `public/` and the three Python endpoints in `api/`,
 which each reuse the shared handler in `server.py`. `requirements.txt` pins
 runtime dependencies. No Python service needs to run on the developer's
