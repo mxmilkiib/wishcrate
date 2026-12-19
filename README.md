@@ -38,7 +38,7 @@ Run the offline parser tests with:
 
 ## Interface notes
 
-The View menu controls density, width, themes and Buy next placement. When
+The View menu controls interface size, width, themes and Buy next placement. When
 Buy next is floating, drag the vertical-arrow control in its header to move it
 up or down the right edge; the position is stored in the browser. The Wider
 wishlist table option changes the table width in every placement, and Tighter

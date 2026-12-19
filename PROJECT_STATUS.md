@@ -1,6 +1,6 @@
 # Wishcrate project status
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 Source mirror: [github.com/mxmilkiib/wishcrate](https://github.com/mxmilkiib/wishcrate)
 
@@ -46,8 +46,9 @@ automatically update the host; redeploy with `vercel deploy --prod`.
    rather than retrying.
 5. The browser loads artwork and profile photos from Bandcamp's image CDN.
    A username initial stands in for an unavailable photo. Frankfurter rates
-   are cached for 24 hours. Estimates default to GBP, with separate totals
-   for unsupported currencies. A Convert currencies view option toggles
+   are cached for 24 hours, and its currency metadata filters the menu to
+   genuine fiat: crypto, metals and the XDR basket are excluded. Estimates
+   default to GBP, with separate totals for unsupported currencies. A Convert currencies view option toggles
    conversion; with it off, prices and queue totals stay in their original
    currencies. Buy opens Bandcamp; Wishcrate never checks out.
 6. Preview uses Bandcamp's official embedded player iframe, built from the
@@ -97,7 +98,7 @@ has independent storage. Moving hosts does not transfer a queue.
 - `plan:<username>` holds queue order, skipped IDs and the hide-skipped setting.
   Neither skipping nor reordering changes Bandcamp. Other open tabs following
   the same user pick up plan changes live through storage events.
-- `appearance` stores theme, density, tag count, table width, currency
+- `appearance` stores theme, interface size, tag count, table width, currency
   conversion, row-action visibility, never-wrap tags and Buy next placement,
   folding and floating vertical position. `currency`, `rates` and `ratesTime`
   control price presentation.
@@ -112,8 +113,8 @@ has independent storage. Moving hosts does not transfer a queue.
   links back to the base URL and demo. Back and forward navigation reload the
   user named by each history entry without adding another entry.
 - The table uses fixed layout. Natural release widths are measured in one
-  batched max-content pass per release and cached until the font, table density
-  or interface size changes. The Release column uses the 85th percentile of
+  batched max-content pass per release and cached until the font, compact
+  table setting or interface size changes. The Release column uses the 85th percentile of
   those widths, capped at 500px and 45% of the table, so long compilation
   titles can wrap without narrowing the tags on every row. The genre tags
   column absorbs the remaining width.
@@ -164,6 +165,9 @@ has independent storage. Moving hosts does not transfer a queue.
 - Dragging a row dims it and gives it a dashed accent outline until the drag
   ends. The floating scroll controls hide only the arrow for the edge the
   page is already at, keeping the opposite direction available.
+- Interface size scales the whole interface with CSS zoom in five steps:
+  0.85, 1, 1.15, 1.35 and 1.6, defaulting to 1.15. Values stored by earlier
+  versions all land on steps of the current scale.
 - Dark mode follows the browser's preferred colour scheme until the user
   toggles it explicitly, after which the saved choice wins. The theme picker
   arranges eight accent themes in a four-by-two grid with colour swatches.
