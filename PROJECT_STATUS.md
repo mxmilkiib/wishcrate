@@ -324,3 +324,29 @@ zooms apply and persist, stored legacy values land on matching buttons
 forest, plum, rose and teal in both light and dark modes while ember keeps
 the original look. Verified on production after deploying: the served markup
 carries the new radio values and the stylesheet the colour-mix rules.
+
+2026-12-19 (sixth deployment) - replaceable caches move from localStorage
+to IndexedDB while queues, skips and preferences remain in localStorage;
+portable JSON backups export and restore those plans with a preview;
+switching lists cancels obsolete wishlist, pagination, avatar and detail
+requests; rows update incrementally; keyboard and accessibility support
+expands; first-use defaults become compact Buy next and all tags; and
+wrapped release titles balance their line lengths. Verified locally before
+deploying with 62 browser checks, 19 offline parser checks and the live
+Bandcamp fixture check. The detailed production browser verification below
+covers the same client code together with the seventh deployment's build
+identifier correction.
+
+2026-12-19 (seventh deployment) - build identifiers now parse and normalise
+`vercel.json` before hashing because Vercel injects project metadata and
+canonicalises the configuration in its build workspace. Verified on
+production: the build log and deployed Help marker both report
+`871c3f2a82`, matching `node scripts/stamp.mjs` locally; wishlist,
+pagination and detail endpoints return live Bandcamp data, with
+`x-vercel-cache: HIT` and rising ages on repeat requests. A fresh headless
+Chromium profile passed all nine production checks: the expected build
+marker, Medium 1.35 zoom, compact wishlist and queue defaults, all-tags
+default, balanced title wrapping, all 718 live rows with avatar, tags and
+prices, incremental queue interaction, compact queue entries, a populated
+fiat currency menu, queue persistence across reload, and no browser
+exceptions or Content Security Policy reports.
