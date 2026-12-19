@@ -793,9 +793,9 @@ function syncRow(item,genre=$('#genre').value) {
     row.dataset.id=item.id
     row.innerHTML=`<td><div class="release">${icon('grip')}${release(item)}</div></td>
       <td><div class="tags"></div></td><td class="price"></td>
-      <td><div class="actions"><button data-action="skip"></button>
+      <td><div class="actions"><button data-action="toggle"></button>
       ${item.buy&&item.url?`<a class="buy" href="${esc(item.url)}" target="_blank" rel="noopener" title="Buy on Bandcamp" aria-label="Buy ${esc(item.title)} on Bandcamp"></a>`:'<small>Unavailable</small>'}
-      <button data-action="toggle"></button></div></td>`
+      <button data-action="skip"></button></div></td>`
     view={row,buy:row.querySelector('.buy')}
     rowViews.set(item,view)
   }

@@ -250,9 +250,9 @@ body.playing #scroll-controls {bottom:72px}
 .actions>* {height:33px;width:33px;border-radius:3px}
 .actions button {color:#777871}
 .actions button:hover,.buy:hover,.entry button:hover {color:var(--accent-deep);background:var(--soft)}
-.buy,.actions button:last-child {border:1px solid #dcddd6;font-weight:700;color:var(--ink)}
+.buy,.actions button[data-action=toggle] {border:1px solid #dcddd6;font-weight:700;color:var(--ink)}
 .buy {width:auto;min-width:33px;padding:0 5px;font-size:13px}
-.actions .ordernum:last-child {background:var(--soft);color:var(--accent-deep);border-color:var(--accent)}
+.actions .ordernum[data-action=toggle] {background:var(--soft);color:var(--accent-deep);border-color:var(--accent)}
 tbody tr.queued {background:var(--soft);box-shadow:inset 4px 0 var(--accent)}
 tbody tr.skipped {background:#efefec}
 .dark tbody tr.skipped {background:#303032}
@@ -493,7 +493,7 @@ html:where(:not(.folded)[data-placement="floating"]) #scroll-controls:not([hidde
 }
 .dark :is(header,.panel,dialog,#appearance),.dark .field {background:var(--surface);border-color:var(--line)}
 .dark .username {background:#30312f}
-.dark :is(td,.entry,tr+tr,.buy,.actions button:last-child) {border-color:var(--line)}
+.dark :is(td,.entry,tr+tr,.buy,.actions button[data-action=toggle]) {border-color:var(--line)}
 .dark :is(th,.drop) {background:#30312f;color:var(--muted)}
 .dark .drop {border-color:#60615c}
 .dark .drag .drop {border-color:var(--accent)}

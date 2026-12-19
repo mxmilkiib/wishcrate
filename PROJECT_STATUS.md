@@ -194,7 +194,7 @@ replacing plans. The file never goes to the server.
 - With at least 940px of layout width after zoom, the scroll arrows sit
   beside the open player. Otherwise they sit above it, left of an expanded
   floating queue. At 520px or less that queue hides the arrows.
-- Row actions (skip, buy, queue) are always visible in a 128px right-aligned
+- Row actions (queue, buy, skip) are always visible in a 128px right-aligned
   sticky column by default. The price column is sticky beside it, keeping both
   available if the table ever scrolls horizontally within its panel. Show
   row actions on hover only removes the action column's width at viewports of
