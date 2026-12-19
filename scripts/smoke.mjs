@@ -118,6 +118,9 @@ async function setAppearance(appearance) {
 
 await send('Runtime.enable')
 await send('Page.enable')
+// Keep regression checks independent of live artwork, embeds and exchange rates.
+await send('Network.enable')
+await send('Network.setBlockedURLs',{urls:['https://*']})
 await emulate(1440)
 await reload()
 // Check the actual defaults before calibrating the pixel measurements.

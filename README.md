@@ -23,6 +23,11 @@ is the primary development setup.
 
 ## Checks
 
+GitHub Actions runs the parser tests and Chrome regression checks on pushes
+and pull requests. It stamps the page just like Vercel does. The short build
+ID appears at the bottom of Help on deployed pages. To compare a local
+checkout without changing it, run `node scripts/stamp.mjs`.
+
 With Chromium and Node.js 22.4+ installed, run the browser checks. Activate the
 virtual environment first so the script can start the Python server if needed:
 
