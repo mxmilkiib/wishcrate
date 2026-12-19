@@ -17,7 +17,7 @@ so a deployed Worker could never import wishlists, and the local-standalone
 use did not justify maintaining a duplicate parser. Local edits do not
 automatically update the host; redeploy with `vercel deploy --prod`.
 
-Vercel runs `node scripts/stamp.mjs --write` in its build workspace to put a
+Vercel runs `node scripts/stamp.mjs --write --publish` in its build workspace to put a
 short content ID in Help. It covers the HTML, scripts, stylesheet, crate artwork, shared
 server, requirements and Vercel configuration. The configuration is parsed
 and normalised because Vercel injects project metadata before the build.
@@ -90,7 +90,7 @@ API errors carry `no-store`. IndexedDB provides the longer-lived browser
 persistent cache; the shared detail cache mainly helps refreshes, other
 browsers or devices, cleared storage and overlapping users.
 
-The build writes `dist/index.html` with separate SHA-256 fingerprints in the
+The build writes `index.html` with separate SHA-256 fingerprints in the
 filenames of both scripts, the stylesheet and the Buy next SVG. The SVG
 inherits the theme accent through `currentColor`. Vercel serves `/assets/`
 with `max-age=31536000, immutable`; the HTML revalidates so a reload picks up
@@ -229,10 +229,11 @@ replacing plans. The file never goes to the server.
 ## Deployment checks
 
 See [README](README.md) for local commands. Vercel uses
-`vercel.json` to publish `dist/` and the three Python endpoints in `api/`,
+`vercel.json` to publish `public/` and the three Python endpoints in `api/`,
 which each reuse the shared handler in `server.py`. `requirements.txt` pins
 runtime dependencies. No Python service needs to run on the developer's
-machine after deployment.
+machine after deployment. The Python builder serves `public/` directly, so
+`--publish` writes there on Vercel. Local and CI builds use `dist/` instead.
 
 `.github/workflows/checks.yml` runs the offline parser suite, stamps the page
 with `scripts/stamp.mjs --write`, then runs `node scripts/smoke.mjs --built` with
@@ -349,3 +350,10 @@ default, balanced title wrapping, all 718 live rows with avatar, tags and
 prices, incremental queue interaction, compact queue entries, a populated
 fiat currency menu, queue persistence across reload, and no browser
 exceptions or Content Security Policy reports.
+
+2026-12-19 (eighth deployment) - added Help links, stable genre tag columns,
+theme colours and a theme-aware Buy next crate. The build logged `97f8bdfb66`
+but Vercel served the original `public/` rather than `dist/`. The browser
+passed eight of nine checks, including the 718-release import and queue
+persistence, but Help said Local development. The hashed stylesheet returned
+404. Wishlist, pagination and detail endpoints all returned live data.
