@@ -243,3 +243,11 @@ then `HIT` on repeat organic requests, while a nonced request bypasses
 with `MISS` against a warm cache. Errors remain uncached. The nonce's
 propagation through the whole pagination chain was verified in a live
 browser session locally.
+
+2026-12-19 (fourth deployment) - the price column width now adapts to its
+content instead of a fixed 60px, floored at 60px and capped at 110px.
+Verified on production in headless Chromium with the live 718-release list:
+the column width adapts as converted prices demand (72px for the initial
+GBP-priced rows), no price wraps or clips in converted or original currency
+modes at desktop or narrow widths, and the compact GBP-only case keeps the
+60px floor.
