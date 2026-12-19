@@ -18,7 +18,7 @@ use did not justify maintaining a duplicate parser. Local edits do not
 automatically update the host; redeploy with `vercel deploy --prod`.
 
 Vercel runs `node scripts/stamp.mjs --write` in its build workspace to put a
-short content ID in Help. It covers the HTML, scripts, stylesheet, shared
+short content ID in Help. It covers the HTML, scripts, stylesheet, crate artwork, shared
 server, requirements and Vercel configuration. The configuration is parsed
 and normalised because Vercel injects project metadata before the build.
 Identical inputs give the same ID, so the Help text distinguishes a current
@@ -90,12 +90,12 @@ API errors carry `no-store`. IndexedDB provides the longer-lived browser
 persistent cache; the shared detail cache mainly helps refreshes, other
 browsers or devices, cleared storage and overlapping users.
 
-Static assets split by mutability. The fonts, logo, favicon and og image
-never change content at their URLs, so `vercel.json` sends `max-age=31536000,
-immutable` for them. Use a new URL when replacing one. `index.html`,
-`style.css`, `storage.js` and `app.js` keep `must-revalidate`: they mutate at fixed URLs,
-so long caching could pair a fresh page with stale code after a deploy.
-Their revalidations are cheap conditional requests answered from the edge.
+The build writes `dist/index.html` with separate SHA-256 fingerprints in the
+filenames of both scripts, the stylesheet and the Buy next SVG. The SVG
+inherits the theme accent through `currentColor`. Vercel serves `/assets/`
+with `max-age=31536000, immutable`; the HTML revalidates so a reload picks up
+changed URLs. Fonts, favicon and social image also cache for a year and need
+new URLs when replaced. Local development uses the original files in `public/`.
 
 ## Browser state
 
@@ -229,13 +229,13 @@ replacing plans. The file never goes to the server.
 ## Deployment checks
 
 See [README](README.md) for local commands. Vercel uses
-`vercel.json` to publish `public/` and the three Python endpoints in `api/`,
+`vercel.json` to publish `dist/` and the three Python endpoints in `api/`,
 which each reuse the shared handler in `server.py`. `requirements.txt` pins
 runtime dependencies. No Python service needs to run on the developer's
 machine after deployment.
 
 `.github/workflows/checks.yml` runs the offline parser suite, stamps the page
-with `scripts/stamp.mjs --write`, then runs the browser regression suite with
+with `scripts/stamp.mjs --write`, then runs `node scripts/smoke.mjs --built` with
 the Ubuntu runner's preinstalled Chrome. The workflow uses no secrets or
 project-specific services. Browser checks block external HTTPS requests so
 artwork, embeds and exchange-rate availability do not make them flaky. They

@@ -1,5 +1,6 @@
 .wrangler/
 .vercel/
+/dist/
 .venv/
 __pycache__/
 *.pyc

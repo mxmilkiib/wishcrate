@@ -31,6 +31,11 @@ deployed pages, so a long-lived tab can be compared with the current
 deployment. To compare a local checkout without changing it, run
 `node scripts/stamp.mjs`.
 
+`node scripts/stamp.mjs --write` builds `dist/` without changing `public/`.
+The deployed page references individually hashed scripts, CSS and crate
+artwork so browsers can cache unchanged files for a year. Run
+`node scripts/smoke.mjs --built` to check that build on port 8766.
+
 With Chromium and Node.js 22.4+ installed, run the browser checks. Activate the
 virtual environment first so the script can start the Python server if needed:
 
