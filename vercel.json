@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node scripts/stamp.mjs --write --publish",
+  "buildCommand": "node scripts/stamp.mjs --publish",
   "outputDirectory": "public",
   "functions": {
     "api/**/*.py": {
