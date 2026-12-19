@@ -119,7 +119,7 @@ await send('Runtime.enable')
 await send('Page.enable')
 await emulate(1440)
 await reload()
-// Pin the interface size to Small so zoom scaling does not distort measurements
+// Pin the interface size to zoom 1 so scaling does not distort measurements
 await evaluate(`document.querySelector('#ui-size input[value="1"]').click();true`)
 await reload()
 
