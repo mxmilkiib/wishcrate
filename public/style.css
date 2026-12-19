@@ -224,7 +224,7 @@ body.playing #scroll-controls {bottom:72px}
 .meta {min-width:0;flex:1}
 .meta a,.meta span {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .meta a {font-size:16px;font-weight:700;letter-spacing:-.35px}
-.release .meta a {white-space:normal;overflow-wrap:anywhere}
+.release .meta a {white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
 .meta span {color:var(--muted);margin-top:4px;font-size:14px}
 .tags {flex-wrap:wrap;gap:5px;padding-right:2px}
 .nowrap section>.panel {overflow-x:auto}

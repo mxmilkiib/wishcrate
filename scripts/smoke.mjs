@@ -155,14 +155,21 @@ const initial=await evaluate(`(()=>{
  document.querySelector('#queue-move').dispatchEvent(new KeyboardEvent('keydown',{key:'End'}))
  const nav=document.querySelector('#scroll-controls').getBoundingClientRect()
  const player=document.querySelector('#player').getBoundingClientRect()
+ const title=[...document.querySelectorAll('.release .meta a')].find(a=>a.textContent==='There Is Love In You')
+ const range=document.createRange()
+ range.selectNodeContents(title)
+ const lines=[...range.getClientRects()].map(rect=>rect.width)
  return {top:q.getBoundingClientRect().top,compact:document.querySelector('#compact-table').checked,
   compactQueue:document.querySelector('#compact-queue').checked&&document.documentElement.classList.contains('compact-queue'),
   tagsAll:document.querySelector('#tag-count input:checked').value==='0',
   zoom:getComputedStyle(document.documentElement).zoom,gap:nav.left-player.right,
+  titleWrap:getComputedStyle(title).textWrap,titleLines:lines.length,
+  titleRatio:lines.length===2?Math.min(...lines)/Math.max(...lines):1,
   delta:Math.abs(nav.top+nav.height/2-player.top-player.height/2)}
 })()`)
 check('Medium compact layout keeps the queue on screen',initial.zoom==='1.35'&&initial.compact&&initial.top>=12,JSON.stringify(initial))
 check('first-use defaults compact Buy next and show all tags',initial.compactQueue&&initial.tagsAll,JSON.stringify(initial))
+check('wrapped release titles balance their lines',initial.titleWrap==='balance'&&initial.titleLines===2&&initial.titleRatio>0.55,JSON.stringify(initial))
 check('scroll controls align beside the player',initial.gap>0&&initial.delta<2,JSON.stringify(initial))
 await emulate(1024)
 check('username field remains usable at Medium',await evaluate(`document.querySelector('#name').offsetWidth>100`))

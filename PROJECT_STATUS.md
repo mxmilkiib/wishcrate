@@ -152,7 +152,8 @@ replacing plans. The file never goes to the server.
   batched max-content pass per release and cached until the list, font, compact
   table setting or interface size changes. The Release column uses the 85th percentile of
   those widths, capped at 500px and 45% of the table, so long compilation
-  titles can wrap without narrowing the tags on every row. Price fits the
+  titles can wrap without narrowing the tags on every row. Wrapped titles
+  balance their line lengths where the browser supports it. Price fits the
   widest visible formatted amount plus 12px, with a 60px minimum and a
   110px maximum. The genre tags column absorbs the remaining width.
 - The Never wrap genre tags option only acts at viewports of 1200px or wider.
