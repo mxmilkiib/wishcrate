@@ -245,16 +245,16 @@ tbody tr.skipped {background:#efefec}
 #empty {padding:35px;text-align:center}
 aside {align-self:start;position:sticky;top:18px}
 #queue {max-height:calc(100vh - 36px);display:flex;flex-direction:column}
-.banner {position:relative;flex:none;padding:25px 23px;height:136px;background:#ffe6ce url("/crate.svg") no-repeat right bottom;background-size:auto 96%;border-bottom:1px solid #eed7c4}
-#queue-move {display:none;position:absolute;top:8px;right:8px;width:29px;height:29px;border-radius:50%;color:#74503c;background:#ffffff57}
+.banner {position:relative;flex:none;padding:25px 23px;height:136px;background:color-mix(in oklch,var(--accent) 17%,white) url("/crate.svg") no-repeat right bottom;background-size:auto 96%;border-bottom:1px solid color-mix(in oklch,var(--accent) 27%,white)}
+#queue-move {display:none;position:absolute;top:8px;right:8px;width:29px;height:29px;border-radius:50%;color:color-mix(in oklch,var(--accent-deep) 60%,black);background:#ffffff57}
 #queue-move:hover {color:var(--accent-deep);background:white}
-.dark #queue-move {color:#f8d4bc;background:#0003}
+.dark #queue-move {color:color-mix(in oklch,var(--accent) 32%,white);background:#0003}
 .dark #queue-move:hover {color:var(--accent);background:#0006}
 #fold {gap:9px;letter-spacing:inherit}
 #fold span {border-radius:50%;background:#ffffff52;width:25px;height:25px}
 h2 {font-size:26px;letter-spacing:-1px;font-weight:800}
-.banner .count {background:#ffcbab;height:25px;min-width:25px;padding:0 7px;font-size:14px}
-.banner p {font-size:14px;line-height:1.45;margin-top:9px;color:#604535}
+.banner .count {background:color-mix(in oklch,var(--accent) 36%,white);height:25px;min-width:25px;padding:0 7px;font-size:14px}
+.banner p {font-size:14px;line-height:1.45;margin-top:9px;color:color-mix(in oklch,var(--accent-deep) 60%,black)}
 #list {overflow:auto;min-height:0}
 .entry {gap:10px;padding:0 16px;min-height:80px;border-bottom:1px solid #eeede7}
 .entry img {width:44px;height:44px}
@@ -439,9 +439,9 @@ html:not(.folded)[data-placement="floating"] #scroll-controls:not([hidden]) {rig
 .dark :is(th,.count,.drop),.dark tr:not(.queued,.skipped):hover {background:#30312f;color:var(--muted)}
 .dark .drop {border-color:#60615c}
 .dark .drag .drop {border-color:var(--accent)}
-.dark :is(.banner,#notice) {background-color:#573327;border-color:#764831}
-.dark .banner p {color:#f8d4bc}
-.dark .banner .count {background:#884627;color:#fff1df}
+.dark :is(.banner,#notice) {background-color:color-mix(in oklch,var(--accent) 21%,var(--surface));border-color:color-mix(in oklch,var(--accent) 36%,var(--surface))}
+.dark .banner p {color:color-mix(in oklch,var(--accent) 32%,white)}
+.dark .banner .count {background:color-mix(in oklch,var(--accent) 44%,var(--surface));color:#fff1df}
 .dark :is(.entry b,.entry button,.actions button,.field>span) {color:var(--muted)}
 .dark .switch input:not(:checked) {background:#64645f}
 .dark input::placeholder {color:#aaa9a3}
