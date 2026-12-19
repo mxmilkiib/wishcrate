@@ -257,6 +257,7 @@ tagCount.onchange=event=>{
 const uiSize=$('#ui-size')
 const savedSize=[...uiSize.elements].find(input=>input.value===String(appearance.uiSize))
 if (savedSize) savedSize.checked=true
+else if (appearance.uiSize!=null) uiSize.elements[0].checked=true
 function applySize() {
   document.documentElement.style.zoom=uiSize.querySelector(':checked').value
 }
