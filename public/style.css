@@ -76,9 +76,10 @@ form .field,form .primary {height:38px}
 #help {color:var(--muted);border-radius:50%}
 #help.pulse {color:var(--accent);animation:help-pulse 1.8s ease-out infinite}
 @keyframes help-pulse {
-  0% {box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}
+  0% {box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent)}
+  50% {color:#fff;background-color:color-mix(in srgb,var(--accent) 70%,black)}
   70% {box-shadow:0 0 0 11px transparent}
-  100% {box-shadow:0 0 0 0 transparent}
+  100% {box-shadow:0 0 0 0 transparent;color:var(--accent)}
 }
 #view {font-size:14px;font-weight:600}
 #view:has(+#appearance:popover-open) {color:var(--accent-deep);background:var(--soft);border-radius:4px}
@@ -233,7 +234,7 @@ body.playing #scroll-controls {bottom:72px}
 .actions button:hover,.buy:hover,.entry button:hover {color:var(--accent-deep);background:var(--soft)}
 .buy,.actions button:last-child {border:1px solid #dcddd6;font-weight:700;color:var(--ink)}
 .buy {width:auto;min-width:33px;padding:0 5px;font-size:13px}
-.actions [title="Remove from Buy next"]:last-child {background:var(--soft);color:var(--accent-deep);border-color:#ffcfb9}
+.actions .ordernum:last-child {background:var(--soft);color:var(--accent-deep);border-color:var(--accent)}
 tbody tr.queued {background:var(--soft);box-shadow:inset 4px 0 var(--accent)}
 tbody tr.skipped {background:#efefec}
 .dark tbody tr.skipped {background:#303032}
@@ -437,9 +438,9 @@ html:not(.folded)[data-placement="floating"] #scroll-controls:not([hidden]) {rig
   --ink:#f5f2eb;
   --muted:#b7b6b0;
   --line:#41413f;
-  --soft:#472e24;
+  --soft:color-mix(in oklch,var(--accent) 16%,var(--surface));
   --surface:#242524;
-  --accent-deep:#ff9b73;
+  --accent-deep:color-mix(in srgb,var(--accent) 55%,white);
   background:linear-gradient(100deg,#171817,#1c1d1c 55%,#171817)
 }
 .dark :is(header,.panel,dialog,#appearance),.dark .field {background:var(--surface);border-color:var(--line)}
@@ -461,7 +462,7 @@ html:not(.folded)[data-placement="floating"] #scroll-controls:not([hidden]) {rig
 .dark .c3 {color:#ffbf87}
 .dark .c4 {color:#ffa5c7}
 .dark .c5 {color:#ebcf81}
-.dark :is(#details,#retry-failed,.actions [title="Remove from Buy next"]:last-child,a:hover,button:not(.primary):hover) {color:#ff9b73}
+.dark :is(#details,#retry-failed,a:hover,button:not(.primary):hover) {color:var(--accent-deep)}
 .dark .jump {background:#343532}
 .dark #scroll-controls {color:var(--surface)}
 
