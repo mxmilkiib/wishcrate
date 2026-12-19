@@ -377,3 +377,12 @@ returned 718 releases, 100 on the next page and seven tags with a USD 13
 price. All nine production browser checks passed, including queue persistence
 and no exceptions or CSP violations. Local checks: 66 development, 67 built
 and 19 parser checks passed.
+
+2026-12-19 (eleventh deployment) - inset wishlist actions by 10px and let
+outside clicks dismiss Help. Verified the candidate HTML and all four hashed
+assets against the local build and checked the wishlist API before promoting
+`dpl_EBf36mEnhUwvViB3ZjLjAUfWvosE` to https://bandcamp-wishlist-list.vercel.app/.
+Build `a79bf5791a` passed all 11 production browser checks, including both
+changes and queue persistence. HTML revalidates and assets remain immutable.
+Live endpoints returned 718 releases, 100 on the next page and seven tags
+with a USD 13 price. Local checks: 67 built browser and 19 parser tests passed.
