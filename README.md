@@ -24,9 +24,12 @@ is the primary development setup.
 ## Checks
 
 GitHub Actions runs the parser tests and Chrome regression checks on pushes
-and pull requests. It stamps the page just like Vercel does. The short build
-ID appears at the bottom of Help on deployed pages. To compare a local
-checkout without changing it, run `node scripts/stamp.mjs`.
+and pull requests. The workflow uses the Ubuntu runner's preinstalled Chrome
+and needs no secrets or project-specific services. It stamps the page just
+like Vercel does. The short build ID appears at the bottom of Help on
+deployed pages, so a long-lived tab can be compared with the current
+deployment. To compare a local checkout without changing it, run
+`node scripts/stamp.mjs`.
 
 With Chromium and Node.js 22.4+ installed, run the browser checks. Activate the
 virtual environment first so the script can start the Python server if needed:
@@ -55,6 +58,12 @@ Buy next is floating, drag the vertical-arrow control in its header to move it
 up or down the right edge; the position is stored in the browser. The Wider
 wishlist table option changes the table width in every placement, and Tighter
 section spacing also compacts the search controls.
+
+Tabbing from the top of the page reveals shortcuts to the wishlist search,
+Buy next and the player. In the wishlist, Up and Down move the same kind of
+control between adjacent releases; in Buy next they reorder the focused entry.
+Queue, skip and reorder actions are announced to assistive technology. The
+help and playing indicators stop animating when reduced motion is requested.
 
 ## Back up and restore
 

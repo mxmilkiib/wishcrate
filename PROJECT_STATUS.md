@@ -20,8 +20,9 @@ automatically update the host; redeploy with `vercel deploy --prod`.
 Vercel runs `node scripts/stamp.mjs --write` in its build workspace to put a
 short content ID in Help. It covers the HTML, scripts, stylesheet, shared
 server, requirements and Vercel configuration. Identical inputs give the
-same ID. The local page says "Local development"; `node scripts/stamp.mjs`
-prints the expected ID without editing it.
+same ID, so the Help text distinguishes a current deployment from an old tab.
+The local page says "Local development"; `node scripts/stamp.mjs` prints the
+expected ID without editing it.
 
 ## Request flow
 
@@ -197,6 +198,16 @@ replacing plans. The file never goes to the server.
   701px or wider on hover-capable devices; the buttons appear over the price
   on row hover or focus, hiding it. Devices without hover keep the actions
   visible.
+- Keyboard-only operation starts with visually hidden shortcut buttons for
+  search, Buy next and the player. Up and Down in the wishlist move the same
+  kind of control between adjacent rows. Buy next entries are list items with
+  release names and positions; their move and remove controls are named for
+  the release. Queue, skip and reorder outcomes go to an aria-live status,
+  and focus moves to the same control or a neighbour when rendering replaces
+  an entry.
+- The help ripple and playing indicator honour `prefers-reduced-motion`.
+  Genre filters expose pressed state, the table and player have labels, and
+  both dialogs have accessible names.
 - Compact wishlist rows are on by default. Queued rows use a tint of the
   selected theme and show their Buy next position in place of the add button.
   Clicking a genre tag filters by it, highlights matching tags across the
@@ -219,6 +230,13 @@ See [README](README.md) for local commands. Vercel uses
 which each reuse the shared handler in `server.py`. `requirements.txt` pins
 runtime dependencies. No Python service needs to run on the developer's
 machine after deployment.
+
+`.github/workflows/checks.yml` runs the offline parser suite, stamps the page
+with `scripts/stamp.mjs --write`, then runs the browser regression suite with
+the Ubuntu runner's preinstalled Chrome. The workflow uses no secrets or
+project-specific services. Browser checks block external HTTPS requests so
+artwork, embeds and exchange-rate availability do not make them flaky. They
+also fail on browser exceptions and security or Content Security Policy reports.
 
 Before deploying, run `node scripts/smoke.mjs` for the layout regression
 checks and `python3 -m unittest discover -s tests` for the parser tests.
