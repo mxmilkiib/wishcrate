@@ -1,5 +1,6 @@
 import json
 import re
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -158,6 +159,15 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
-    print("Wishcrate: http://127.0.0.1:8765", flush=True)
+    port = 8765
+    if "--built" in sys.argv:
+        ROOT = ROOT.with_name("dist")
+        port = 8766
+        for path in ("/app.js", "/storage.js", "/style.css", "/crate.svg"):
+            mime = FILES.pop(path)
+            name, extension = path[1:].split(".")
+            for asset in (ROOT / "assets").glob(f"{name}.*.{extension}"):
+                FILES["/assets/" + asset.name] = mime
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    print(f"Wishcrate: http://127.0.0.1:{port}", flush=True)
     server.serve_forever()

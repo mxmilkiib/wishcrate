@@ -2,14 +2,15 @@
 // Browser smoke test. Starts the Python server if needed, drives headless
 // Chromium over CDP against the demo and simulated wishlist responses,
 // then exits non-zero if any check fails.
-// Usage: node scripts/smoke.mjs
+// Usage: node scripts/smoke.mjs [--built]
 
 import {spawn} from 'node:child_process'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-const ORIGIN='http://127.0.0.1:8765'
+const built=process.argv.includes('--built')
+const ORIGIN=built?'http://127.0.0.1:8766':'http://127.0.0.1:8765'
 const CHROME=process.env.CHROMIUM_BIN||'chromium'
 const port=20000+Math.floor(Math.random()*20000)
 const profile=mkdtempSync(join(tmpdir(),'wishcrate-smoke-'))
@@ -37,14 +38,14 @@ async function probe() {
   catch { return false }
 }
 if (!await probe()) {
-  server=spawn('python3',['server.py'],{cwd:new URL('..',import.meta.url).pathname,stdio:'ignore'})
+  server=spawn('python3',built?['server.py','--built']:['server.py'],{cwd:new URL('..',import.meta.url).pathname,stdio:'ignore'})
   const start=Date.now()
   while (Date.now()-start<10000) {
     if (await probe()) break
     await new Promise(r=>setTimeout(r,200))
   }
   if (!await probe()) {
-    console.error('Could not start server.py on port 8765')
+    console.error('Could not start server.py at '+ORIGIN)
     cleanup()
     process.exit(2)
   }
@@ -136,6 +137,19 @@ await send('Network.setBlockedURLs',{urls:['https://*']})
 await emulate(1440)
 await reload()
 check('help exposes a build or local-development marker',await evaluate(`/^(Local development|Build [0-9a-f]{10})$/.test(document.querySelector('#build').textContent)`))
+if (built) {
+  check('deployed asset names match their contents',await evaluate(`(async()=>{
+    const assets=[...document.querySelectorAll('script[src],link[rel=stylesheet],.crate use')]
+    for (const asset of assets) {
+      const path=asset.getAttribute('src')||asset.getAttribute('href')
+      const response=await fetch(path)
+      const hash=await crypto.subtle.digest('SHA-256',await response.arrayBuffer())
+      const digest=Array.from(new Uint8Array(hash).slice(0,8),b=>b.toString(16).padStart(2,'0')).join('')
+      if (!response.ok || !path.startsWith('/assets/') || !path.includes('.'+digest+'.')) return false
+    }
+    return document.querySelector('#build').textContent.startsWith('Build ') && assets.length===4
+  })()`))
+}
 await press('Tab',9)
 check('keyboard navigation starts with a visible shortcut',await evaluate(`document.activeElement.matches('.shortcut') && document.activeElement.offsetWidth>1`))
 await press('Enter',13)

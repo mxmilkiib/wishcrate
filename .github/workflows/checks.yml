@@ -30,4 +30,4 @@ jobs:
       - name: Check the stamped interface in Chrome
         env:
           CHROMIUM_BIN: google-chrome
-        run: node scripts/smoke.mjs
+        run: node scripts/smoke.mjs --built
