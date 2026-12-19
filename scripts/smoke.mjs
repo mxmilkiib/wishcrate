@@ -106,6 +106,12 @@ async function emulate(width,height=850) {
   await send('Emulation.setEmulatedMedia',{features:[{name:'hover',value:'hover'},{name:'pointer',value:'fine'}]})
   await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
 }
+async function press(key,code) {
+  for (const type of ['keyDown','keyUp']) {
+    const text=key==='Enter'&&type==='keyDown'?'\r':''
+    await send('Input.dispatchKeyEvent',{type,key,code:key,windowsVirtualKeyCode:code,text})
+  }
+}
 async function reload() {
   await send('Page.navigate',{url:ORIGIN+'/'})
   await waitFor('document.readyState==="complete" && document.querySelectorAll("tbody tr").length===11')
@@ -124,6 +130,19 @@ await send('Network.setBlockedURLs',{urls:['https://*']})
 await emulate(1440)
 await reload()
 check('help exposes a build or local-development marker',await evaluate(`/^(Local development|Build [0-9a-f]{10})$/.test(document.querySelector('#build').textContent)`))
+await press('Tab',9)
+check('keyboard navigation starts with a visible shortcut',await evaluate(`document.activeElement.matches('.shortcut') && document.activeElement.offsetWidth>1`))
+await press('Enter',13)
+check('search shortcut moves focus into the wishlist',await evaluate(`document.activeElement.id==='search'`))
+await evaluate(`document.querySelector('[data-focus="#fold"]').focus()`)
+await press('Enter',13)
+const foldFocused=await evaluate(`document.activeElement.id==='fold'`)
+await evaluate(`document.querySelector('[data-focus="#player iframe"]').focus()`)
+await press('Enter',13)
+check('shortcut buttons reach Buy next and the player',foldFocused&&await evaluate(`document.activeElement.matches('#player iframe')`))
+await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
+check('reduced motion suppresses both pulse animations',await evaluate(`['#help','.now-playing .preview svg'].every(selector=>getComputedStyle(document.querySelector(selector)).animationName==='none')`))
+await emulate(1440)
 // Check the actual defaults before calibrating the pixel measurements.
 const initial=await evaluate(`(()=>{
  const q=document.querySelector('#queue')
@@ -364,6 +383,30 @@ const reuse=await evaluate(`(()=>{
 })()`)
 check('queue edits preserve table nodes and focus',reuse.queued&&reuse.focused&&reuse.stable,JSON.stringify(reuse))
 check('sorting and filtering reuse release rows and artwork',reuse.sorted&&reuse.filtered&&reuse.reused,JSON.stringify(reuse))
+
+await evaluate(`document.querySelector('tbody [data-action=toggle]').focus()`)
+await press('ArrowDown',40)
+check('Down focuses the same action on the next release',await evaluate(`document.activeElement.matches('[data-action=toggle]') &&
+ document.activeElement.closest('tr').sectionRowIndex===1 && document.activeElement.getAttribute('aria-label').includes('Cascade')`))
+await press('ArrowUp',38)
+await press('Enter',13)
+check('keyboard queue edits announce the release and preserve focus',await evaluate(`document.activeElement.closest('tr')?.classList.contains('queued') &&
+ document.querySelector('#plan-status').textContent.includes('Awake')`))
+await evaluate(`document.querySelector('#list .entry:last-child').focus()`)
+await press('ArrowUp',38)
+check('keyboard reordering follows the moved release',await evaluate(`document.activeElement===document.querySelector('#list').children[2] &&
+ document.activeElement.getAttribute('aria-label').includes('Awake')`))
+check('queue entries and controls expose release names',await evaluate(`document.activeElement.getAttribute('aria-label').includes('Awake by Tycho') &&
+ document.activeElement.querySelector('[data-action=toggle]').getAttribute('aria-label').includes('Remove Awake')`))
+await evaluate(`document.activeElement.querySelector('[data-action=toggle]').focus()`)
+await press('Enter',13)
+check('removing a queue item leaves focus on its neighbour',await evaluate(`document.activeElement===document.querySelector('#list .entry:last-child [data-action=toggle]')`))
+await evaluate(`document.querySelector('#hide').click();document.querySelector('tbody [data-action=skip]').focus()`)
+await press('Enter',13)
+check('hiding a skipped row keeps the next skip button focused',await evaluate(`document.activeElement===document.querySelector('tbody [data-action=skip]') &&
+ document.activeElement.getAttribute('aria-label').includes('Cascade')`))
+await evaluate(`document.querySelector('#hide').click();localStorage.removeItem('wishcrate:plan:')`)
+await reload()
 
 const filtered=await evaluate(`(()=>{
  const search=document.querySelector('#search')

@@ -40,6 +40,11 @@
 body,h2,p {margin:0}
 /* Container queries use the space left after interface zoom. */
 body {container-type:inline-size}
+.sr-only,.shortcut:not(:focus) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.shortcut:focus {position:fixed;top:8px;left:8px;z-index:5;background:var(--paper);color:#22221f;padding:10px 16px;border-radius:4px}
+body:not(.playing) .shortcut:last-child {display:none}
+:is(button,a,.entry,#queue-move,input[type=checkbox],iframe):focus-visible {outline:2px solid var(--ink);outline-offset:2px;scroll-margin-block:72px}
+.entry:focus-visible,.actions button:focus-visible {outline-offset:-2px}
 button,input,select {font:inherit;color:inherit;background:none;border:0;padding:0;min-width:0}
 button,select,a,input[type=checkbox] {cursor:pointer}
 button,a,.field,.switch,.top,form,.tools,.actions,.tags,.release,.entry,.foot,.drop,.totals,.brand,#source {
@@ -196,6 +201,10 @@ img {width:54px;height:54px;flex:none;border-radius:2px;background:#efede7;objec
 @keyframes pulse {
   0%,100% {transform:scale(1)}
   50% {transform:scale(1.18)}
+}
+@media(prefers-reduced-motion:reduce) {
+  #help.pulse,.now-playing .preview svg {animation:none}
+  .preview,.switch input:before {transition:none}
 }
 #player {
   position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:4;

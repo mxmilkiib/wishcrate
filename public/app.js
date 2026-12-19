@@ -23,6 +23,9 @@ const paths = {
 }
 const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[key]}</svg>`
 document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon))
+for (const shortcut of document.querySelectorAll('.shortcut')) {
+  shortcut.onclick=()=>$(shortcut.dataset.focus).focus()
+}
 
 const samples = [
   ['Awake','Tycho',3370493783,'tycho/awake','Ambient,Electronic',10],
@@ -603,7 +606,8 @@ $('#details').onclick=()=>{
   pump()
 }
 function button(key,label,action=key) {
-  return `<button data-action="${action}" title="${label}" aria-label="${label}">${icon(key)}</button>`
+  const text=esc(label)
+  return `<button data-action="${action}" title="${text}" aria-label="${text}">${icon(key)}</button>`
 }
 function release(i) {
   const art=esc(String(i.art).padStart(10,'0'))
@@ -747,12 +751,12 @@ function tag(t) {
   const palette={ambient:0,electronic:1,house:2,funk:3,psychedelic:4,jazz:5,downtempo:0,techno:3}
   const color=palette[t.toLowerCase()]??t.length%6
   const active=$('#genre').value===t?' active':''
-  return `<button class="tag c${color}${active}" data-action="filter" title="${active?'Clear filter':'Filter by'} ${esc(t)}">${esc(t)}</button>`
+  return `<button class="tag c${color}${active}" data-action="filter" aria-pressed="${!!active}" title="${active?'Clear filter':'Filter by'} ${esc(t)}">${esc(t)}</button>`
 }
 function tagList(tags=[]) {
   const limit=tagLimit||tags.length
   const hidden=tags.slice(limit)
-  const more=hidden.length?`<button class="more" data-action="expand" title="${esc(hidden.join(', '))}">+${hidden.length}</button>`:''
+  const more=hidden.length?`<button class="more" data-action="expand" aria-label="Show ${hidden.length} more tags" title="${esc(hidden.join(', '))}">+${hidden.length}</button>`:''
   return tags.slice(0,limit).map(tag).join('')+more
 }
 // Keep filtered rows available, but let the whole view go when its list is replaced.
@@ -765,7 +769,7 @@ function syncPlan(view,id) {
     view.row.classList.toggle('queued',!!position)
     toggle.classList.toggle('ordernum',!!position)
     toggle.title=position?`Position ${position} in Buy next - press to remove`:'Add to Buy next'
-    toggle.setAttribute('aria-label',position?'Remove from Buy next':'Add to Buy next')
+    toggle.setAttribute('aria-label',position?`Remove ${byId.get(id).title} from Buy next, position ${position}`:`Add ${byId.get(id).title} to Buy next`)
     toggle.innerHTML=position||icon('plus')
     view.position=position
   }
@@ -774,7 +778,7 @@ function syncPlan(view,id) {
     const control=view.row.querySelector('[data-action=skip]')
     view.row.classList.toggle('skipped',skip)
     control.title=skip?'Unskip release':'Skip release'
-    control.setAttribute('aria-label',control.title)
+    control.setAttribute('aria-label',`${skip?'Unskip':'Skip'} ${byId.get(id).title}`)
     control.innerHTML=icon(skip?'show':'skip')
     view.skipped=skip
   }
@@ -788,7 +792,7 @@ function syncRow(item,genre=$('#genre').value) {
     row.innerHTML=`<td><div class="release">${icon('grip')}${release(item)}</div></td>
       <td><div class="tags"></div></td><td class="price"></td>
       <td><div class="actions"><button data-action="skip"></button>
-      ${item.buy&&item.url?`<a class="buy" href="${esc(item.url)}" target="_blank" rel="noopener" title="Buy on Bandcamp" aria-label="Buy on Bandcamp"></a>`:'<small>Unavailable</small>'}
+      ${item.buy&&item.url?`<a class="buy" href="${esc(item.url)}" target="_blank" rel="noopener" title="Buy on Bandcamp" aria-label="Buy ${esc(item.title)} on Bandcamp"></a>`:'<small>Unavailable</small>'}
       <button data-action="toggle"></button></div></td>`
     view={row,buy:row.querySelector('.buy')}
     rowViews.set(item,view)
@@ -937,6 +941,9 @@ function render() {
   pump()
 }
 function renderQueue() {
+  const focus=document.activeElement
+  const entry=focus.closest('#list .entry')
+  const oldIndex=entry && [...$('#list').children].indexOf(entry)
   $('#jumpCount').textContent=$('#queued').textContent=queue.length
   const totals=new Map()
   let unknown=0
@@ -947,11 +954,17 @@ function renderQueue() {
       const shown=converted(i)
       totals.set(shown.currency,(totals.get(shown.currency)||0)+shown.price)
     }
-    return `<div class="entry${playing===i.id?' now-playing':''}" tabindex="0" draggable="true" data-id="${esc(i.id)}">
+    return `<div class="entry${playing===i.id?' now-playing':''}" role="listitem" aria-label="${n+1}. ${esc(i.title)} by ${esc(i.artist)}" tabindex="0" draggable="true" data-id="${esc(i.id)}">
       ${icon('grip')}<b>${n+1}</b>${release(i)}<span class="price">${price(i)}</span>
-      <div class="moves">${n?button('up','Move up'):''}${n<queue.length-1?button('down','Move down'):''}</div>
-      ${button('x','Remove from Buy next','toggle')}</div>`
+      <div class="moves">${n?button('up',`Move ${i.title} up`):''}${n<queue.length-1?button('down',`Move ${i.title} down`):''}</div>
+      ${button('x',`Remove ${i.title} from Buy next`,'toggle')}</div>`
   }).join('')
+  if (entry) {
+    const target=$(`#list [data-id="${entry.dataset.id}"]`)||$('#list').children[Math.min(oldIndex,queue.length-1)]
+    const selector=focus.dataset.action?`[data-action="${focus.dataset.action}"]`:'a'
+    const control=focus!==entry && target?.querySelector(selector)
+    ;(control||target||$('#fold')).focus({preventScroll:true})
+  }
   $('#total').innerHTML=[...totals].map(([c,v])=>money(v,c)).join('<br>') || (unknown?'Pending':money(0,currency))
   $('#unknown').textContent=unknown?`${unknown} not yet priced`:''
 }
@@ -971,6 +984,7 @@ function move(id,index) {
   queue=queue.filter(q=>q!==id)
   queue.splice(index,0,id)
   saveQueue()
+  $('#plan-status').textContent=`${byId.get(id).title} is number ${queue.indexOf(id)+1} of ${queue.length} in Buy next.`
 }
 function step(id,delta) {
   const index=queue.indexOf(id)+delta
@@ -984,23 +998,54 @@ document.addEventListener('click',e=>{
   const id=control.closest('[data-id]')?.dataset.id
   switch(control.dataset.action) {
     case 'return': return load(read('last'))
-    case 'expand': control.parentElement.innerHTML=byId.get(id).tags.map(tag).join(''); fitColumns(); return
+    case 'expand': {
+      const tags=control.parentElement
+      tags.innerHTML=byId.get(id).tags.map(tag).join('')
+      tags.children[tagLimit]?.focus()
+      fitColumns()
+      return
+    }
     case 'preview': preview(byId.get(id)); return
-    case 'filter':
+    case 'filter': {
+      const row=control.closest('tr')
       $('#genre').value=$('#genre').value===control.textContent?'':control.textContent
-      return render()
-    case 'skip':
+      render()
+      const active=[...row.querySelectorAll('.tag')].find(tag=>tag.textContent===control.textContent)
+      ;(active||$('#genre')).focus()
+      return
+    }
+    case 'skip': {
+      const index=control.closest('tr').sectionRowIndex
       skipped.has(id)?skipped.delete(id):skipped.add(id)
       persist()
-      if ($('#hide').checked) return render()
+      $('#plan-status').textContent=`${byId.get(id).title} ${skipped.has(id)?'skipped':'unskipped'}.`
+      if ($('#hide').checked) {
+        render()
+        const rows=$('tbody').rows
+        const next=rows[Math.min(index,rows.length-1)]
+        ;(next?.querySelector('[data-action=skip]')||$('#search')).focus()
+        return
+      }
       return syncPlan(rowViews.get(byId.get(id)),id)
+    }
     case 'toggle':
       queue.includes(id)?queue.splice(queue.indexOf(id),1):queue.push(id)
+      $('#plan-status').textContent=`${byId.get(id).title} ${queue.includes(id)?'added to':'removed from'} Buy next.`
       return saveQueue()
     case 'up': return step(id,-1)
     case 'down': return step(id,1)
   }
 })
+$('tbody').onkeydown=e=>{
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !['ArrowUp','ArrowDown'].includes(e.key)) return
+  const row=e.target.closest('tr')
+  const next=e.key==='ArrowUp'?row.previousElementSibling:row.nextElementSibling
+  if (!next) return
+  const action=e.target.dataset.action
+  const selector=action?`[data-action="${action}"]`:e.target.matches('.buy')?'.buy':'.meta a'
+  e.preventDefault()
+  ;(next.querySelector(selector)||next.querySelector('.meta a')).focus()
+}
 $('#list').onkeydown=e=>{
   if (['ArrowUp','ArrowDown'].includes(e.key)) {
     e.preventDefault()

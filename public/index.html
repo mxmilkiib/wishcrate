@@ -21,6 +21,11 @@
 <link rel="stylesheet" href="/style.css">
 <script defer src="/storage.js"></script>
 <script defer src="/app.js"></script>
+<nav aria-label="Keyboard shortcuts">
+  <button class="shortcut" data-focus="#search">Skip to wishlist search</button>
+  <button class="shortcut" data-focus="#fold">Skip to Buy next</button>
+  <button class="shortcut" data-focus="#player iframe">Skip to player</button>
+</nav>
 <header>
   <div class="wrap top">
     <a class="brand" href="/" aria-label="Wishcrate home">
@@ -128,15 +133,15 @@
       </div>
       <div class="foot" hidden><span id="results"></span><button id="retry-failed" hidden></button><button id="details"></button></div>
       <div class="panel">
-        <table>
-          <thead><tr><th>Release</th><th>Genre tags</th><th>Price</th><th>Actions</th></tr></thead>
+        <table aria-label="Wishlist releases">
+          <thead><tr><th scope="col">Release</th><th scope="col">Genre tags</th><th scope="col">Price</th><th scope="col">Actions</th></tr></thead>
           <tbody></tbody>
         </table>
         <p id="empty" hidden></p>
       </div>
       <a class="jump" href="#queue">Buy next <span id="jumpCount"></span><span data-icon="down"></span></a>
     </section>
-    <aside class="panel" id="queue">
+    <aside class="panel" id="queue" aria-label="Buy next">
       <div class="banner">
         <div id="queue-move" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Move Buy next up or down" aria-valuemin="12" aria-valuemax="1000" aria-valuenow="64" title="Move Buy next up or down" data-icon="move"></div>
         <h2><button id="fold" aria-expanded="true" aria-controls="list">
@@ -144,14 +149,15 @@
         </button></h2>
         <p>Drag releases here to<br>plan your purchases.</p>
       </div>
-      <div id="list"></div>
+      <div id="list" role="list" aria-label="Purchase order"></div>
       <div class="drop"><span data-icon="plus"></span> Drop release here</div>
       <div class="totals"><span>Estimated total</span><strong id="total"></strong></div>
       <small id="unknown"></small>
     </aside>
   </div>
 </main>
-<div id="player" hidden>
+<div class="sr-only" id="plan-status" role="status" aria-atomic="true"></div>
+<div id="player" role="region" aria-label="Release preview" hidden>
   <button id="player-prev" title="Previous release" aria-label="Previous release" data-icon="prev"></button>
   <iframe title="Bandcamp player" allow="autoplay" loading="lazy"></iframe>
   <button id="player-next" title="Next release" aria-label="Next release" data-icon="next"></button>
@@ -162,11 +168,12 @@
   <button id="to-top" title="Back to top" aria-label="Back to top" data-icon="up"></button>
   <button id="to-bottom" title="Go to bottom" aria-label="Go to bottom" data-icon="down"></button>
 </nav>
-<dialog>
+<dialog aria-labelledby="help-heading">
   <button id="close" aria-label="Close" data-icon="x"></button>
-  <h2>Using Wishcrate</h2>
+  <h2 id="help-heading">Using Wishcrate</h2>
   <p>Enter the username from bandcamp.com/username to load a public fan wishlist. The demo uses sample prices and tags.</p>
   <p>Drag a release to Buy next or press +. Drag again to reorder, or focus a queue item and use the up and down arrow keys. On touchscreens use the arrow buttons.</p>
+  <p>Keyboard: Tab from the top of the page to jump to search, Buy next or the player. In the wishlist, use Up and Down to move between releases and Tab to move between controls.</p>
   <p>When Buy next is floating, drag the vertical arrows in its header to move it up or down the right edge. The position is remembered. Focus the arrows to use the keyboard.</p>
   <p>The eye button dims a release without removing it from Bandcamp. Skips, queue order and wishlist data stay in this browser. Reloading a saved username uses the cache. Use refresh to check for changes.</p>
   <p>Use View &gt; Plan backups to transfer queues, skips and preferences as a JSON file. Import shows a preview before replacing matching plans. Open the same Bandcamp username to see its restored queue.</p>
