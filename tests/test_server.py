@@ -154,6 +154,26 @@ class DetailsTests(unittest.TestCase):
         self.assertEqual(result["price"], 0)
         self.assertFalse(result["plus"])
 
+    def test_price_with_seller_currency_and_unrelated_blobs(self):
+        soup = fixture_soup("album.html")
+        soup.select_one(".buyItemExtra:not(.buyItemNyp)").extract()
+        soup.select_one(".base-text-color").string = "$1,234.50"
+        soup.body.insert(0, soup.new_tag("div", attrs={"data-blob": "[]"}))
+        result = self.parse(soup)
+        self.assertEqual((result["price"], result["currency"]), (1234.5, "USD"))
+        self.assertTrue(result["plus"])
+
+    def test_ambiguous_amount_is_not_a_price(self):
+        soup = fixture_soup("album.html")
+        soup.select_one(".base-text-color").string = "12,50"
+        self.assertIsNone(self.parse(soup)["price"])
+
+    def test_name_your_price(self):
+        soup = fixture_soup("album.html")
+        soup.select_one(".buyItem.digital .main-button").string = "Name Your Price"
+        result = self.parse(soup)
+        self.assertEqual((result["price"], result["currency"], result["plus"]), (0, "USD", True))
+
     def test_invalid_release_url_rejected(self):
         for bad in ("", "https://example.com/album/x", "https://bandcamp.com/evil"):
             with self.assertRaisesRegex(ValueError, "Invalid Bandcamp release"):

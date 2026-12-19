@@ -6,6 +6,8 @@ then writes trimmed copies containing only the markup and JSON structure the
 parser consumes. Run when Bandcamp markup changes or fixtures go missing:
 
     python3 scripts/harvest_fixtures.py
+
+Use --check to test live and committed markup without writing either fixture.
 """
 
 import json
@@ -72,7 +74,7 @@ def parseable(fixture):
     try:
         if soup.select_one(".tralbum-tags"):
             result = server.details("https://example.bandcamp.com/album/x")
-            return bool(result["tags"]) and bool(result["currency"])
+            return bool(result["tags"]) and bool(result["currency"]) and result["price"] is not None
         return bool(server.wishlist("andrewjervis")["items"])
     except (ValueError, KeyError, TypeError, AttributeError):
         return False
@@ -82,8 +84,7 @@ def parseable(fixture):
 
 if __name__ == "__main__":
     if "--check" in sys.argv:
-        # Compare live markup with the committed fixtures without overwriting:
-        # failure means Bandcamp rearranged something or the fixtures aged.
+        # Check parser output, not exact content: prices and wishlists change.
         sys.path.insert(0, str(ROOT))
         stale = []
         for name, harvest in (("album.html", harvest_album), ("fan.html", harvest_fan)):

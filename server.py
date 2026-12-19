@@ -76,28 +76,35 @@ def details(url):
     tags = list(dict.fromkeys(a.get_text(strip=True) for a in soup.select(".tralbum-tags .tag")))
     button = soup.select_one(".buyItem.digital .main-button")
     result = dict(tags=tags, price=None, currency="", plus=False)
-    if button:
-        amount = button.select_one(".base-text-color")
-        currency = button.select_one(".buyItemExtra:not(.buyItemNyp)")
-        if amount and currency:
-            value = re.sub(r"[^\d.]", "", amount.text)
-            if value:
-                result.update(price=float(value), currency=currency.text.strip(),
-                              plus=bool(button.select_one(".buyItemNyp")))
-        if "name your price" in button.text.lower():
-            result.update(price=0, plus=True)
-        elif "free download" in button.text.lower():
-            result.update(price=0)
+    currency = button and button.select_one(".buyItemExtra:not(.buyItemNyp)")
+    if currency:
+        result["currency"] = currency.get_text(strip=True)
     if not result["currency"]:
         for el in soup.select("[data-blob]"):
             try:
-                sellers = json.loads(el["data-blob"]).get("item_sellers") or {}
+                blob = json.loads(el["data-blob"])
             except (ValueError, TypeError):
                 continue
-            currencies = [s["currency"] for s in sellers.values() if s.get("currency")]
+            sellers = blob.get("item_sellers") if isinstance(blob, dict) else None
+            if not isinstance(sellers, dict):
+                continue
+            currencies = [s["currency"] for s in sellers.values() if isinstance(s, dict) and s.get("currency")]
             if currencies:
                 result["currency"] = currencies[0]
                 break
+    if button:
+        amount = button.select_one(".base-text-color")
+        label = " ".join(button.stripped_strings).lower()
+        if "name your price" in label:
+            result.update(price=0, plus=True)
+        elif "free download" in label:
+            result.update(price=0)
+        elif amount and result["currency"]:
+            # Bandcamp uses comma group separators and a decimal point.
+            value = re.sub(r"[^\d.,]", "", amount.text)
+            if re.fullmatch(r"\d+(?:,\d{3})*(?:\.\d+)?", value):
+                result.update(price=float(value.replace(",", "")),
+                              plus=bool(button.select_one(".buyItemNyp")))
     return result
 
 
