@@ -174,7 +174,7 @@ th:first-child {padding-left:48px;width:38%}
 }
 @media(min-width:1001px) {
   .wide .layout {grid-template-columns:minmax(0,1fr) 330px}
-  .wide .banner {background-size:42% auto}
+  .wide .banner {--crate-width:42%}
 }
 th:nth-child(3) {width:60px}
 td.price {padding-right:2px}
@@ -272,7 +272,8 @@ tbody tr.skipped {background:#efefec}
 #empty {padding:35px;text-align:center}
 aside {align-self:start;position:sticky;top:18px}
 #queue {max-height:calc(var(--viewport-height) - 36px);display:flex;flex-direction:column;overflow:auto}
-.banner {position:relative;flex:none;padding:25px 23px;height:136px;background:var(--banner) url("/crate.svg") no-repeat right bottom;background-size:auto 96%;border-bottom:1px solid color-mix(in oklch,var(--accent) 27%,white)}
+.banner {position:relative;isolation:isolate;flex:none;padding:25px 23px;height:136px;background:var(--banner);border-bottom:1px solid color-mix(in oklch,var(--accent) 27%,white)}
+.crate {position:absolute;right:0;bottom:0;width:var(--crate-width,100%);height:96%;color:var(--accent);pointer-events:none;z-index:-1}
 #queue-move {display:none;position:absolute;top:8px;right:8px;width:29px;height:29px;border-radius:50%;color:color-mix(in oklch,var(--accent-deep) 60%,black);background:#ffffff57}
 #queue-move:hover {color:var(--accent-deep);background:white}
 .dark #queue-move {color:color-mix(in oklch,var(--accent) 32%,white);background:#0003}
@@ -323,13 +324,13 @@ dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underli
   th:last-child {width:128px}
   .actions {gap:3px}
   .tag {padding:4px 6px}
-  .banner {background-size:47% auto}
+  .banner {--crate-width:47%}
   .entry {gap:7px;padding:0 11px}
 }
 @container (max-width:1000px) {
   .layout {grid-template-columns:1fr;margin-top:18px}
   aside {position:static}
-  .banner {background-size:auto 100%}
+  .banner {--crate-width:100%}
   form {width:62%}
   .top {gap:14px}
   .moves {display:flex}
@@ -390,7 +391,7 @@ dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underli
   .entry .moves {display:block}
   .entry {gap:6px;padding:0 7px}
   .entry img {width:36px;height:36px}
-  .banner {background-size:46% auto}
+  .banner {--crate-width:46%}
   .entry>svg {display:none}
   #player {gap:6px;padding:4px 8px}
   #player-title {display:none}
@@ -404,7 +405,8 @@ dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underli
 .compact-table .meta span,.compact-queue .entry .meta span {font-size:12px;margin-top:0}
 .compact-table .tag {padding:3px 6px}
 .compact-queue .entry {min-height:48px;gap:7px;padding:3px 10px}
-.compact-queue .banner {height:76px;padding:12px 18px;background-size:auto 100%}
+.compact-queue .banner {height:76px;padding:12px 18px}
+.compact-queue .crate,[data-placement="top"] .crate,[data-placement="floating"] .crate {height:100%}
 .compact-queue h2 {font-size:21px}
 .compact-queue .banner p {font-size:12px;margin-top:2px}
 .compact-queue .banner br {display:none}
@@ -443,7 +445,7 @@ dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underli
 }
 
 html:not(.folded) [data-placement="top"] #queue {position:static;grid-row:1;max-height:calc(var(--viewport-height) * .7)}
-html:not(.folded) [data-placement="top"] .banner {height:auto;padding:12px 18px;background-size:auto 100%}
+html:not(.folded) [data-placement="top"] .banner {height:auto;padding:12px 18px}
 .layout[data-placement="top"] .banner p {display:none}
 .layout[data-placement="top"] .jump,.layout[data-placement="floating"] .jump {display:none}
 html:not(.folded) [data-placement="floating"] #queue {
@@ -451,7 +453,7 @@ html:not(.folded) [data-placement="floating"] #queue {
   width:min(380px,calc(100% - 24px));max-height:min(calc(var(--viewport-height) * .7),calc(var(--viewport-height) - 90px));
   box-shadow:0 8px 36px #0003
 }
-html:not(.folded) [data-placement="floating"] .banner {background-size:auto 100%;height:auto;padding:14px 18px}
+html:not(.folded) [data-placement="floating"] .banner {height:auto;padding:14px 18px}
 html:not(.folded) [data-placement="floating"] #queue-move {display:grid;cursor:grab;touch-action:none}
 html:not(.folded) [data-placement="floating"] #queue-move:active {cursor:grabbing}
 html:where(:not(.folded)[data-placement="floating"]) #scroll-controls:not([hidden]) {right:408px}
@@ -471,7 +473,8 @@ html:where(:not(.folded)[data-placement="floating"]) #scroll-controls:not([hidde
 .folded #queue.pinned {justify-self:end;width:max-content;margin-right:-12px;border-radius:0 0 0 5px;box-shadow:0 3px 14px #0002}
 .folded #queue.drag {outline:2px dashed var(--accent)}
 .folded #queue>:not(.banner),.folded .banner p,.folded .jump {display:none}
-.folded .banner {height:auto;padding:0;background-image:none;border:0}
+.folded .banner {height:auto;padding:0;border:0}
+.folded .crate {display:none}
 .folded #fold {width:100%;justify-content:flex-start;padding:10px 16px;font-size:18px;letter-spacing:-.4px}
 .folded #fold span {margin-left:auto;transform:rotate(180deg)}
 .folded th:nth-child(2) {width:45%}
