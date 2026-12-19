@@ -2,6 +2,11 @@
 
 ## Deploy ritual
 
+Run `node scripts/stamp.mjs --stage` before uploading. The Python preset
+collects static paths before the build. Use `vercel deploy --prod --skip-domain`,
+verify the HTML, all four hashed assets and API with `vercel curl`, then
+`vercel promote <deployment-id>` before the public production checks.
+
 Every `vercel deploy --prod` is a three-step unit of work, never just the
 deploy: deploy, verify against production (endpoints plus a headless-browser
 pass when client code changed), then write the deployment log entry in

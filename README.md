@@ -36,6 +36,9 @@ The deployed page references individually hashed scripts, CSS and crate
 artwork so browsers can cache unchanged files for a year. Run
 `node scripts/smoke.mjs --built` to check that build on port 8766.
 
+Before deploying to Vercel, run `node scripts/stamp.mjs --stage` to include
+the hashed files in the upload. See [deployment checks](PROJECT_STATUS.md#deployment-checks).
+
 With Chromium and Node.js 22.4+ installed, run the browser checks. Activate the
 virtual environment first so the script can start the Python server if needed:
 

@@ -15,9 +15,9 @@ Vercel is the only host. The Cloudflare Worker implementation was removed:
 Bandcamp answers the Cloudflare production network with a browser challenge,
 so a deployed Worker could never import wishlists, and the local-standalone
 use did not justify maintaining a duplicate parser. Local edits do not
-automatically update the host; redeploy with `vercel deploy --prod`.
+automatically update the host; run `node scripts/stamp.mjs --stage` before deployment.
 
-Vercel runs `node scripts/stamp.mjs --write --publish` in its build workspace to put a
+Vercel runs `node scripts/stamp.mjs --publish` in its build workspace to put a
 short content ID in Help. It covers the HTML, scripts, stylesheet, crate artwork, shared
 server, requirements and Vercel configuration. The configuration is parsed
 and normalised because Vercel injects project metadata before the build.
@@ -232,8 +232,9 @@ See [README](README.md) for local commands. Vercel uses
 `vercel.json` to publish `public/` and the three Python endpoints in `api/`,
 which each reuse the shared handler in `server.py`. `requirements.txt` pins
 runtime dependencies. No Python service needs to run on the developer's
-machine after deployment. The Python builder serves `public/` directly, so
-`--publish` writes there on Vercel. Local and CI builds use `dist/` instead.
+machine after deployment. The Python preset collects static paths before
+the build. Stage hashed files locally before upload. The remote build checks
+their bytes before publishing the stamped HTML.
 
 `.github/workflows/checks.yml` runs the offline parser suite, stamps the page
 with `scripts/stamp.mjs --write`, then runs `node scripts/smoke.mjs --built` with
@@ -253,15 +254,16 @@ overwriting them. It does not compare the fan's current releases or prices
 with past values. The manual checks below cover pagination, deployment and
 real imports that the demo and offline tests do not exercise.
 
-1. Sign in with `vercel login`, verify the account with `vercel whoami`, then
-   run `vercel deploy` from the project root for a preview. Use the Other
-   framework preset if asked.
-2. On the preview, import a public fan with multiple pages. Verify the avatar,
+1. Verify the account with `vercel whoami`, then run `node scripts/stamp.mjs --stage`
+   and `vercel deploy --prod --skip-domain` from the project root. Keep the
+   Python preset. Use `vercel curl` to compare the HTML and all four hashed
+   assets with the local build before promotion.
+2. On the candidate, import a public fan with multiple pages. Verify the avatar,
    later releases, tags and digital prices. HTTP 200 alone is insufficient:
    Bandcamp can return a browser challenge instead of release data.
 3. Queue and skip releases, reload, and verify persistence. Check the floating
    top and bottom controls midway through the list at desktop and mobile widths.
-4. After confirming the preview, publish with `vercel --prod`. Record the URL
+4. Publish the verified candidate with `vercel promote <deployment-id>`. Record the URL
    and results here. Verify again on production because network behaviour can differ.
 
 ## Deployment log
@@ -357,3 +359,21 @@ but Vercel served the original `public/` rather than `dist/`. The browser
 passed eight of nine checks, including the 718-release import and queue
 persistence, but Help said Local development. The hashed stylesheet returned
 404. Wishlist, pagination and detail endpoints all returned live data.
+
+2026-12-19 (ninth deployment) - writing to `public/` under the Python preset
+published the updated HTML (`12cab13013`) but not the four new asset paths.
+All four returned 404 and the production browser timed out loading the demo.
+All three API routes still worked. Promoted deployment eight again and
+confirmed the original page and script were available.
+
+2026-12-19 (tenth deployment) - staged the hashed assets before upload.
+Attempts to disable the Python preset failed function detection before
+deployment. Kept the preset and checked the HTML and all four files byte
+for byte against the local build before promoting `dpl_HL75SfsstwQzdzS22TU7uY7ThmrB`
+to https://bandcamp-wishlist-list.vercel.app/. Production Help reports
+`77010d62de`. HTML revalidates; both scripts, CSS and crate SVG match their
+filename hashes and return `max-age=31536000, immutable`. Live endpoints
+returned 718 releases, 100 on the next page and seven tags with a USD 13
+price. All nine production browser checks passed, including queue persistence
+and no exceptions or CSP violations. Local checks: 66 development, 67 built
+and 19 parser checks passed.
