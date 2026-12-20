@@ -251,6 +251,8 @@ replacing plans. The file never goes to the server.
 - Dark mode follows the browser's preferred colour scheme until the user
   toggles it explicitly, after which the saved choice wins. The theme picker
   arranges eight accent themes in four columns, or two on narrow layouts.
+  Each colour dot has a 2px dark separating ring so it remains visible on
+  the selected label.
 
 ## Deployment checks
 
