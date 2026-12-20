@@ -543,3 +543,20 @@ all 718 live rows and queue persistence. HTML revalidates, all four assets are
 immutable and the wishlist API answered from the edge cache. Live endpoints
 returned 718 releases, 100 on the next page and seven tags with a USD 13
 price. Local checks: 92 built browser and 19 parser tests passed.
+
+2026-12-20 (twenty-first deployment) - centred the selected theme swatch ring
+by replacing the rasterised box-shadow with a true 2px border on a 12px
+circle, and moved the Buy next section below the Wishlist section in the View
+menu. Checked the candidate HTML byte for byte against the local build,
+matched all four hashed assets and verified wishlist, pagination and
+release-detail API responses before promoting
+`dpl_CWJFfzw9LJzLv51pNuywHTfEUcP2` to
+https://bandcamp-wishlist-list.vercel.app/. Build `2db3d18f64` passed all 29
+production browser checks, including the Appearance, Wishlist, Buy next and
+Plan backups heading sequence at mobile and desktop widths, the centred
+swatch ring measured independently of interface zoom (Chromium resolves
+border widths divided by zoom), reset visibility, all 718 live rows and
+queue persistence. HTML revalidates, all four assets are immutable and the
+wishlist API answered from the edge cache. Live endpoints returned 718
+releases, 100 on the next page and seven tags with a USD 13 price. Local
+checks: 92 built browser and 19 parser tests passed.
