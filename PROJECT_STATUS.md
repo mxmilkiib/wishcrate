@@ -585,3 +585,20 @@ the next page and seven tags with a USD 13 price. Resolved padding and
 font-size values are not zoom-adjusted in Chromium the way border widths
 are, so the harnesses measure them uncorrected. Local checks: 95 built
 browser and 19 parser tests passed.
+
+2026-12-20 (twenty-third deployment) - removed the slack below the compact
+floating Buy next title by reducing its header to 44px (the crate artwork
+never affected layout; it is painted behind the content), shifted the
+floating crate 40px clear of the right edge so the repositioning handle
+sits on plain header background, and slimmed the tight-mode page header to
+38px with 32px controls, a smaller wordmark and no tagline. Checked the
+candidate HTML byte for byte against the local build, matched all four
+hashed assets and verified wishlist, pagination and release-detail API
+responses before promoting `dpl_2ibaHGP5YaNiaPntQnY8hFGNWuF6` to
+https://bandcamp-wishlist-list.vercel.app/. Build `be078aea21` passed all
+33 production browser checks, including the banner height, crate-handle
+clearance, tight header geometry, all 718 live rows and queue persistence.
+HTML revalidates, all four assets are immutable and the wishlist API
+answered from the edge cache. Live endpoints returned 718 releases, 100 on
+the next page and seven tags with a USD 13 price. Local checks: 97 built
+browser and 19 parser tests passed.
