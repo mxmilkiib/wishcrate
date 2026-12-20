@@ -210,7 +210,9 @@ replacing plans. The file never goes to the server.
   sidebar when the queue sits alongside the wishlist.
 - The player uses 4px of vertical inner padding. Tighter section spacing
   reduces the search-row controls to 38px high and reduces the horizontal
-  padding inside the search field to 10px. At 700px or less of post-zoom
+  padding inside the search field to 10px. It also slims the page header to
+  38px with 32px controls, shrinks the wordmark and drops the tagline. At
+  700px or less of post-zoom
   layout width the player drops its title link and tightens its gaps so the
   embedded controls keep most of the width. Beyond 1000px of post-zoom width
   the search row gains proportional end margins of 2.5% up to 32px, unless

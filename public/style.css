@@ -437,8 +437,12 @@ dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underli
   }
 }
 .compact-queue .moves button {padding:1px}
-.tight .top {height:50px;gap:12px}
-.tight #appearance {top:48px}
+.tight .top {height:38px;gap:12px}
+.tight form .field,.tight form .primary,.tight .top .currency {height:32px}
+.tight .brand {font-size:25px}
+.tight .brand svg {width:42px;height:36px}
+.tight .brand-text small {display:none}
+.tight #appearance {top:36px}
 .tight .layout {margin:6px 0 16px;gap:12px}
 .tight .tools {margin:4px 8px 5px;gap:7px}
 .tight .tools .field {height:38px}

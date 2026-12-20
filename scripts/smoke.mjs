@@ -622,6 +622,19 @@ const narrowTools=await evaluate(`(()=>{${insetMeasure};return measure()})()`)
 check('narrow layout keeps the search row ends flush',narrowTools.left===8&&narrowTools.right===8,JSON.stringify(narrowTools))
 await emulate(1440)
 
+const tightHeader=await evaluate(`(()=>{
+ const top=document.querySelector('.top'),field=document.querySelector('form .field'),tagline=document.querySelector('.brand-text small'),brand=document.querySelector('.brand svg')
+ const measure=()=>({bar:top.offsetHeight,field:field.offsetHeight,tagline:getComputedStyle(tagline).display,logo:brand.getBoundingClientRect().height})
+ const full=measure()
+ document.documentElement.classList.add('tight')
+ const tight=measure()
+ document.documentElement.classList.remove('tight')
+ return {full,tight}
+})()`)
+check('tight mode slims the header and drops the tagline',tightHeader.tight.bar===38&&tightHeader.tight.field===32&&
+ tightHeader.tight.tagline==='none'&&tightHeader.full.bar===66&&tightHeader.full.tagline!=='none'&&
+ tightHeader.tight.logo<tightHeader.full.logo,JSON.stringify(tightHeader))
+
 const themeRing=await evaluate(`(()=>{
  const ember=document.querySelector('#theme input[value=""]'),ocean=document.querySelector('#theme input[value="ocean"]')
  ocean.click()

@@ -73,7 +73,8 @@ the vertical-arrow control in its header to move it up or down the right edge;
 the position is stored in the browser. Compact Buy next hides the floating
 panel's explanatory text to keep its header short. When folded and pinned,
 the strip keeps the same right-edge clearance as the expanded floating panel.
-Tighter section spacing also compacts the search controls.
+Tighter section spacing also compacts the search controls, slims the page
+header and drops the tagline.
 **Reset view options** at the bottom of the View menu restores the interface
 defaults, including Buy next placement, folding and floating position. Dark
 mode returns to the browser setting. Queues and skipped-release choices are
