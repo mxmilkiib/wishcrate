@@ -452,7 +452,7 @@ dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underli
 @container (max-width:400px) {
   .brand-text small {display:none}
   .compact-queue .banner p {display:none}
-  .compact-queue .banner {height:50px}
+  .compact-queue .banner {height:48px}
 }
 
 html:not(.folded) [data-placement="top"] #queue {position:static;grid-row:1;max-height:calc(var(--viewport-height) * .7)}
@@ -465,11 +465,12 @@ html:not(.folded) [data-placement="floating"] #queue {
   box-shadow:0 8px 36px #0003
 }
 html:not(.folded) [data-placement="floating"] .banner {height:auto;padding:14px 18px}
-html.compact-queue:not(.folded) [data-placement="floating"] .banner {height:50px;padding:8px 14px}
+html.compact-queue:not(.folded) [data-placement="floating"] .banner {height:44px;padding:8px 14px}
 html.compact-queue:not(.folded) [data-placement="floating"] .banner p {display:none}
 html.compact-queue:not(.folded) [data-placement="top"] .banner {padding:10px 18px}
 html:not(.folded) [data-placement="floating"] #list:empty+.drop {height:80px}
 html:not(.folded) [data-placement="floating"] #queue-move {display:grid;cursor:grab;touch-action:none}
+[data-placement="floating"] .crate {right:40px}
 html:not(.folded) [data-placement="floating"] #queue-move:active {cursor:grabbing}
 html:where(:not(.folded)[data-placement="floating"]) #scroll-controls:not([hidden]) {right:408px}
 @container (min-width:940px) {

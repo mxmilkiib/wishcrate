@@ -264,8 +264,13 @@ const floatingBanner=await evaluate(`(async()=>{
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  return {compact,full,restored:input.checked}
 })()`)
-check('compact floating Buy next shortens its header',floatingBanner.compact.height===50&&floatingBanner.compact.paragraph==='none'&&
+check('compact floating Buy next shortens its header',floatingBanner.compact.height===44&&floatingBanner.compact.paragraph==='none'&&
  floatingBanner.full.height>floatingBanner.compact.height+30&&floatingBanner.full.paragraph==='block'&&floatingBanner.restored,JSON.stringify(floatingBanner))
+const crateClearance=await evaluate(`(()=>{
+ const crate=document.querySelector('.crate').getBoundingClientRect(),move=document.querySelector('#queue-move').getBoundingClientRect()
+ return {crateRight:Math.round(crate.right),moveLeft:Math.round(move.left),gap:Math.round((move.left-crate.right)*10)/10,moveVisible:move.width>0}
+})()`)
+check('floating crate art clears the repositioning handle',crateClearance.moveVisible&&crateClearance.gap>=0,JSON.stringify(crateClearance))
 const compactEdges=await evaluate(`(async()=>{
  const input=document.querySelector('#compact-queue'),totals=document.querySelector('.totals'),banner=document.querySelector('.banner')
  const measure=()=>({bannerPadding:parseFloat(getComputedStyle(banner).paddingTop),totalsPadding:parseFloat(getComputedStyle(totals).paddingTop),
