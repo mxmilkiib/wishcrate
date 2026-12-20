@@ -456,6 +456,7 @@ html:not(.folded) [data-placement="floating"] #queue {
   box-shadow:0 8px 36px #0003
 }
 html:not(.folded) [data-placement="floating"] .banner {height:auto;padding:14px 18px}
+html:not(.folded) [data-placement="floating"] #list:empty+.drop {height:80px}
 html:not(.folded) [data-placement="floating"] #queue-move {display:grid;cursor:grab;touch-action:none}
 html:not(.folded) [data-placement="floating"] #queue-move:active {cursor:grabbing}
 html:where(:not(.folded)[data-placement="floating"]) #scroll-controls:not([hidden]) {right:408px}

@@ -227,6 +227,16 @@ check('retry button hidden without failures',base.retryHidden)
 check('details button hidden when nothing missing',base.detailsHidden)
 check('light theme uses a deep accent',base.lightDeep==='#bf3f0f',base.lightDeep)
 check('player uses 4px vertical padding',base.playerPadding==='4px',base.playerPadding)
+const emptyFloating=await evaluate(`(()=>{
+ const list=document.querySelector('#list')
+ const entries=[...list.children]
+ list.replaceChildren()
+ const height=document.querySelector('#queue').offsetHeight
+ const drop=document.querySelector('.drop').offsetHeight
+ list.replaceChildren(...entries)
+ return {height,drop}
+})()`)
+check('empty floating queue uses a shorter drop target',emptyFloating.drop===80&&emptyFloating.height<250,JSON.stringify(emptyFloating))
 
 // Keyboard movement and persistence, measured with the player closed so the
 // viewport edge is the only clamp

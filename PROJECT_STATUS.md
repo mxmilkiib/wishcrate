@@ -184,9 +184,9 @@ replacing plans. The file never goes to the server.
   floating panel's vertical-arrow slider can be dragged or adjusted with the
   arrow keys. Its distance from the bottom of the viewport is remembered and
   clamped in layout pixels after accounting for interface zoom. An open
-  player reserves the bottom row for playback and navigation. Folding
-  always turns the queue into a compact strip above
-  the list.
+  player reserves the bottom row for playback and navigation. An empty
+  floating queue uses an 80px rather than 115px drop target. Folding always
+  turns the queue into a compact strip above the list.
 - Wider wishlist table uses 12px side margins on desktop and sizes Release
   for the longest title or artist, up to 45% of the table. Both width options
   use a 330px Buy next sidebar when the queue sits alongside the wishlist.
