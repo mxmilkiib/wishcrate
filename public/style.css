@@ -152,6 +152,9 @@ form .field,form .primary {height:38px}
 .switch input:checked {background:var(--accent)}
 .switch input:checked:before {transform:translateX(14px)}
 .tools {gap:10px;margin:12px 8px 14px}
+@container (min-width:1001px) {
+  .tools {margin-inline:clamp(8px,2.5%,32px)}
+}
 .option {flex:none;position:relative;padding:0;gap:0;max-width:29%}
 .option span {position:absolute;left:13px;pointer-events:none;color:var(--ink)}
 .option span:last-child {left:auto;right:11px}

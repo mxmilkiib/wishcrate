@@ -581,6 +581,27 @@ const tight=await evaluate(`(()=>{
 })()`)
 check('tight mode compacts search controls',tight.normal===44&&tight.compact===38&&tight.padding==='10px',JSON.stringify(tight))
 
+// Search row end spacing
+const insetMeasure=`const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
+ const tools=document.querySelector('.tools'),section=tools.parentElement
+ const measure=()=>({left:Math.round((tools.getBoundingClientRect().left-section.getBoundingClientRect().left)/zoom*10)/10,
+  right:Math.round((section.getBoundingClientRect().right-tools.getBoundingClientRect().right)/zoom*10)/10})`
+await emulate(1440)
+const wideTools=await evaluate(`(()=>{
+ ${insetMeasure}
+ const plain=measure()
+ document.documentElement.classList.add('tight')
+ const tight=measure()
+ document.documentElement.classList.remove('tight')
+ return {plain,tight}
+})()`)
+check('wide layout insets the search row ends',wideTools.plain.left>18&&wideTools.plain.left<34&&
+ Math.abs(wideTools.plain.left-wideTools.plain.right)<1&&wideTools.tight.left===8,JSON.stringify(wideTools))
+await emulate(900)
+const narrowTools=await evaluate(`(()=>{${insetMeasure};return measure()})()`)
+check('narrow layout keeps the search row ends flush',narrowTools.left===8&&narrowTools.right===8,JSON.stringify(narrowTools))
+await emulate(1440)
+
 const themeRing=await evaluate(`(()=>{
  const ember=document.querySelector('#theme input[value=""]'),ocean=document.querySelector('#theme input[value="ocean"]')
  ocean.click()

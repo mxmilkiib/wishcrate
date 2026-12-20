@@ -209,7 +209,9 @@ replacing plans. The file never goes to the server.
   reduces the search-row controls to 38px high and reduces the horizontal
   padding inside the search field to 10px. At 700px or less of post-zoom
   layout width the player drops its title link and tightens its gaps so the
-  embedded controls keep most of the width.
+  embedded controls keep most of the width. Beyond 1000px of post-zoom width
+  the search row gains proportional end margins of 2.5% up to 32px, unless
+  tighter section spacing is keeping them flush.
 - With at least 940px of layout width after zoom, the scroll arrows sit
   beside the open player. Otherwise they sit above it, left of an expanded
   floating queue. At 520px or less that queue hides the arrows. When the
