@@ -264,6 +264,16 @@ const emptyFloating=await evaluate(`(()=>{
  return {height,drop}
 })()`)
 check('empty floating queue uses a shorter drop target',emptyFloating.drop===80&&emptyFloating.height<250,JSON.stringify(emptyFloating))
+const singleEntry=await evaluate(`(()=>{
+ const list=document.querySelector('#list')
+ const entries=[...list.children]
+ list.replaceChildren(entries[0])
+ const entry=list.children[0].getBoundingClientRect().height
+ const height=list.getBoundingClientRect().height
+ list.replaceChildren(...entries)
+ return {entry:Math.round(entry*10)/10,list:Math.round(height*10)/10,slack:Math.round((height-entry)*10)/10}
+})()`)
+check('a single queue entry leaves no spare list space',singleEntry.slack<8,JSON.stringify(singleEntry))
 const floatingBanner=await evaluate(`(async()=>{
  const input=document.querySelector('#compact-queue'),banner=document.querySelector('.banner')
  const measure=()=>({height:banner.offsetHeight,paragraph:getComputedStyle(banner.querySelector('p')).display})
