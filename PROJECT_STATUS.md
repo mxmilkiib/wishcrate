@@ -657,3 +657,21 @@ all four assets are immutable and the wishlist API answered from the
 edge cache. Live endpoints returned 718 releases, 100 on the next page
 and seven tags with a USD 13 price. Local checks: 101 built browser and
 19 parser tests passed.
+
+2026-12-21 (twenty-sixth deployment) - made the width preferences expand
+the layout only as far as the measured content needs rather than to the
+viewport edges unconditionally, gave the pulsing View button a
+persistent glowing outline (the help ripple dissipates too quickly to
+read around a wide rectangle), unified the menu section headings at the
+Appearance size, shrank the compact floating Buy next title to 19px and
+slimmed the folded strip to 6px inner vertical padding under tighter
+section spacing. Checked the candidate HTML byte for byte against the
+local build, matched all four hashed assets and verified wishlist,
+pagination and release-detail API responses before promoting
+`dpl_FVhvZ6jXxqWywgYwpkRasZgkCpYn` to
+https://bandcamp-wishlist-list.vercel.app/. Build `37c23be4f2` passed
+all 36 production browser checks. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 718 releases, 100 on the next page and seven tags
+with a USD 13 price. Local checks: 104 built browser and 19 parser
+tests passed.
