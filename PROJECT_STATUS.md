@@ -169,6 +169,13 @@ replacing plans. The file never goes to the server.
   titles balance their line lengths where the browser supports it. Price fits
   the widest visible formatted amount plus 4px, with a 44px minimum and a
   110px maximum. The genre tags column absorbs the remaining width.
+- Wrapped genre tags balance their lines by exact partitioning. Firefox's
+  `text-wrap:balance` is a no-op for atomic inline-boxes, so the column
+  fitting pass measures chip widths on canvas, binary-searches the narrowest
+  width still wrapping to the minimum line count and forces the split with
+  explicit break elements. Only rows whose computed split changes are
+  rewritten, and trimmed tags never enter the DOM so the measured inventory
+  always matches what renders.
 - Try not to wrap genre tags and Try not to wrap release names expand the
   desktop wishlist into 12px outer margins once at least 701px of layout width
   remains after interface zoom. They use a 330px sidebar when Buy next sits

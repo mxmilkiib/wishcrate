@@ -665,32 +665,37 @@ check('tight mode slims the header and drops the tagline',tightHeader.tight.bar=
 check('default spacing closes in on the search row',tightHeader.full.gapAboveSource===10&&tightHeader.full.layoutMargin==='10px'&&
  tightHeader.full.toolsMargin==='8px',JSON.stringify(tightHeader.full))
 
-const tagBalance=await evaluate(`(()=>{
+const tagBalance=await evaluate(`(async()=>{
  const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
  const box=[...document.querySelectorAll('tbody .tags')].sort((a,b)=>b.children.length-a.children.length)[0]
- const originals=[...box.children]
+ const originals=[...box.querySelectorAll('.tag,.more')]
  for (let round=0;round<3;round++) for (const chip of originals) box.appendChild(chip.cloneNode(true))
  box.style.width='300px'
+ fitColumns()
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(resolve,120))))
  const measure=()=>{
   const left=box.getBoundingClientRect().left,lines=new Map()
-  for (const chip of [...box.children]) {
+  for (const chip of [...box.querySelectorAll('.tag,.more')]) {
    const key=Math.round(chip.getBoundingClientRect().top/zoom)
    lines.set(key,Math.max(lines.get(key)||0,(chip.getBoundingClientRect().right-left)/zoom))
   }
   return [...lines.values()]
  }
  const balanced=measure()
+ const breaks=box.querySelectorAll('br.tag-break').length
+ for (const br of box.querySelectorAll('br.tag-break')) br.remove()
  box.style.textWrap='wrap'
  const greedy=measure()
  box.style.textWrap=''
  box.style.width=''
- ;[...box.children].slice(originals.length).forEach(chip=>chip.remove())
+ ;[...box.querySelectorAll('.tag,.more')].slice(originals.length).forEach(chip=>chip.remove())
+ fitColumns()
  const ratio=widths=>Math.min(...widths)/Math.max(...widths)
  return {balanced:balanced.map(Math.round),greedy:greedy.map(Math.round),balancedRatio:ratio(balanced),greedyRatio:ratio(greedy),
-  display:getComputedStyle(box).display,wrap:getComputedStyle(box).textWrap,lines:balanced.length}
+  display:getComputedStyle(box).display,wrap:getComputedStyle(box).textWrap,lines:balanced.length,breaks}
 })()`)
 check('wrapped genre tags balance their lines',tagBalance.display==='block'&&tagBalance.wrap==='balance'&&tagBalance.lines>1&&
- tagBalance.balancedRatio>0.75&&tagBalance.balancedRatio>tagBalance.greedyRatio+0.1,JSON.stringify(tagBalance))
+ tagBalance.breaks===tagBalance.lines-1&&tagBalance.balancedRatio>0.75&&tagBalance.balancedRatio>tagBalance.greedyRatio+0.1,JSON.stringify(tagBalance))
 
 const themeRing=await evaluate(`(()=>{
  const ember=document.querySelector('#theme input[value=""]'),ocean=document.querySelector('#theme input[value="ocean"]')

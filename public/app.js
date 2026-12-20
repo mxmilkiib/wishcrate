@@ -934,7 +934,10 @@ function fitColumns() {
   fitting=true
   requestAnimationFrame(()=>{
     fitting=false
-    preserveScroll(fitTableColumns)
+    preserveScroll(()=>{
+      fitTableColumns()
+      balanceTagLines()
+    })
   })
 }
 function measureReleases(rows) {
@@ -996,12 +999,90 @@ function measureTagWidths(rows) {
   const style=getComputedStyle(firstTags)
   const padding=parseFloat(style.paddingRight)||0
   return rows.map(row=>{
-    const chips=[...row.querySelector('.tags').children]
+    const chips=[...row.querySelector('.tags').querySelectorAll('.tag,.more')]
     if (!chips.length) return 0
     const spacing=parseFloat(chipStyle(chips[0]).marginRight)||0
     const width=chips.reduce((width,chip)=>width+measureChip(chip,chipStyle(chip)),padding+spacing*(chips.length-1))
     return Math.ceil(width)
   })
+}
+// Chromium balances wrapped chips itself, but Firefox leaves atomic inline
+// boxes greedy, so work out the evenest split here and force it with breaks.
+function balanceTagLines() {
+  const rows=[...$('tbody').rows]
+  if (!rows.length) return
+  const chipStyles=new Map()
+  const chipStyle=chip=>{
+    const kind=chip.classList.contains('more')?'more':'tag'
+    if (!chipStyles.has(kind)) chipStyles.set(kind,getComputedStyle(chip))
+    return chipStyles.get(kind)
+  }
+  const firstBox=rows.map(row=>row.querySelector('.tags')).find(box=>box?.querySelector('.tag,.more'))
+  if (!firstBox) return
+  const boxStyle=getComputedStyle(firstBox)
+  const inset=(parseFloat(boxStyle.paddingLeft)||0)+(parseFloat(boxStyle.paddingRight)||0)
+  const margin=parseFloat(chipStyle(firstBox.querySelector('.tag,.more')).marginRight)||0
+  // Measurements do not depend on any current breaks, so measure every row
+  // first and only rewrite the rows whose split actually changes.
+  const updates=[]
+  for (const row of rows) {
+    const box=row.querySelector('.tags')
+    if (!box) continue
+    const chips=[...box.querySelectorAll('.tag,.more')]
+    const current=[]
+    let seen=-1
+    for (const node of box.childNodes) {
+      if (node.nodeType===1&&node.matches('.tag,.more')) seen++
+      else if (node.nodeName==='BR'&&node.classList.contains('tag-break')) current.push(seen+1)
+    }
+    const desired=[]
+    if (chips.length>=2) {
+      const widths=chips.map(chip=>measureChip(chip,chipStyle(chip)))
+      // Line widths include inter-chip margins but not the trailing one.
+      const lineWidth=(from,to)=>{
+        let width=0
+        for (let index=from;index<to;index++) width+=widths[index]+(index>from?margin:0)
+        return width
+      }
+      const available=box.clientWidth-inset-1
+      if (available>=40&&lineWidth(0,widths.length)>available) {
+        const linesFor=width=>{
+          let lines=1,used=0
+          for (const chipWidth of widths) {
+            const need=used?used+margin+chipWidth:chipWidth
+            if (used&&need>width) { lines++;used=chipWidth }
+            else used=need
+          }
+          return lines
+        }
+        const lines=linesFor(available)
+        if (lines>=2) {
+          // The narrowest width still wrapping to this few lines gives the evenest split.
+          let low=0,high=available
+          for (let step=0;step<24;step++) {
+            const mid=(low+high)/2
+            if (linesFor(mid)<=lines) high=mid
+            else low=mid
+          }
+          let used=0
+          widths.forEach((chipWidth,index)=>{
+            const need=used?used+margin+chipWidth:chipWidth
+            if (used&&need>high) { desired.push(index);used=chipWidth }
+            else used=need
+          })
+        }
+      }
+    }
+    if (desired.join()!==current.join()) updates.push({box,chips,desired})
+  }
+  for (const {box,chips,desired} of updates) {
+    for (const br of box.querySelectorAll('br.tag-break')) br.remove()
+    for (const index of desired) {
+      const br=document.createElement('br')
+      br.className='tag-break'
+      chips[index].before(br)
+    }
+  }
 }
 function wrapCost(widths,available) {
   let cost=0,count=0
