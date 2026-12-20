@@ -276,7 +276,8 @@ const singleEntry=await evaluate(`(()=>{
 check('a single queue entry leaves no spare list space',singleEntry.slack<8,JSON.stringify(singleEntry))
 const floatingBanner=await evaluate(`(async()=>{
  const input=document.querySelector('#compact-queue'),banner=document.querySelector('.banner')
- const measure=()=>({height:banner.offsetHeight,paragraph:getComputedStyle(banner.querySelector('p')).display})
+ const measure=()=>({height:banner.offsetHeight,paragraph:getComputedStyle(banner.querySelector('p')).display,
+  titleFont:parseFloat(getComputedStyle(banner.querySelector('h2')).fontSize)})
  const compact=measure()
  input.click()
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
@@ -286,7 +287,8 @@ const floatingBanner=await evaluate(`(async()=>{
  return {compact,full,restored:input.checked}
 })()`)
 check('compact floating Buy next shortens its header',floatingBanner.compact.height===40&&floatingBanner.compact.paragraph==='none'&&
- floatingBanner.full.height>floatingBanner.compact.height+30&&floatingBanner.full.paragraph==='block'&&floatingBanner.restored,JSON.stringify(floatingBanner))
+ Math.abs(floatingBanner.compact.titleFont-19)<0.1&&floatingBanner.full.height>floatingBanner.compact.height+30&&
+ floatingBanner.full.paragraph==='block'&&floatingBanner.full.titleFont>floatingBanner.compact.titleFont+5&&floatingBanner.restored,JSON.stringify(floatingBanner))
 const crateClearance=await evaluate(`(()=>{
  const crate=document.querySelector('.crate').getBoundingClientRect(),move=document.querySelector('#queue-move').getBoundingClientRect()
  return {crateRight:Math.round(crate.right),moveLeft:Math.round(move.left),gap:Math.round((move.left-crate.right)*10)/10,moveVisible:move.width>0}
@@ -708,6 +710,18 @@ check('tight mode slims the header and drops the tagline',tightHeader.tight.bar=
  tightHeader.tight.logo<tightHeader.full.logo,JSON.stringify(tightHeader))
 check('default spacing closes in on the search row',tightHeader.full.gapAboveSource===10&&tightHeader.full.layoutMargin==='10px'&&
  tightHeader.full.toolsMargin==='8px',JSON.stringify(tightHeader.full))
+const foldedBar=await evaluate(`(()=>{
+ const html=document.documentElement,fold=document.querySelector('#fold')
+ const measure=()=>parseFloat(getComputedStyle(fold).paddingTop)
+ const plain=measure()
+ html.classList.add('folded')
+ const foldedOnly=measure()
+ html.classList.add('tight')
+ const foldedTight=measure()
+ html.classList.remove('folded','tight')
+ return {plain,foldedOnly,foldedTight}
+})()`)
+check('tight folded Buy next bar slims its inner vertical edges',foldedBar.foldedOnly===10&&foldedBar.foldedTight===6,JSON.stringify(foldedBar))
 
 const tagBalance=await evaluate(`(async()=>{
  const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1

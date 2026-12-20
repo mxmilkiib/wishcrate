@@ -478,6 +478,7 @@ html:not(.folded) [data-placement="floating"] #queue {
 }
 html:not(.folded) [data-placement="floating"] .banner {height:auto;padding:14px 18px}
 html.compact-queue:not(.folded) [data-placement="floating"] .banner {height:40px;padding:5px 14px}
+html.compact-queue:not(.folded) [data-placement="floating"] .banner h2 {font-size:19px;letter-spacing:-.7px}
 html.compact-queue:not(.folded) [data-placement="floating"] .banner p {display:none}
 html.compact-queue:not(.folded) [data-placement="top"] .banner {padding:10px 18px}
 html:not(.folded) [data-placement="floating"] #list:empty+.drop {height:80px}
@@ -501,6 +502,7 @@ html:where(:not(.folded)[data-placement="floating"]) #scroll-controls:not([hidde
 .folded .banner {height:auto;padding:0;border:0}
 .folded .crate {display:none}
 .folded #fold {width:100%;justify-content:flex-start;padding:10px 16px;font-size:18px;letter-spacing:-.4px}
+.tight.folded #fold {padding-top:6px;padding-bottom:6px}
 .folded #fold span {margin-left:auto;transform:rotate(180deg)}
 
 :root.dark {
