@@ -141,8 +141,8 @@ await reload()
 check('help exposes a build or local-development marker',await evaluate(`/^(Local development|Build [0-9a-f]{10})$/.test(document.querySelector('#build').textContent)`))
 check('footer reports local publication state',await evaluate(`/^(Local development build|Build [0-9a-f]{10} - not published)$/.test(document.querySelector('#published').textContent)`))
 check('footer publication age handles fresh and elapsed builds',await evaluate(`publicationAge(999)==='just now' && publicationAge(120e3)==='2 minutes ago'`))
-check('view menu groups interface, wishlist and Buy next options in order',await evaluate(`(()=>{
- const expected=['theme','dark','ui-size','tight','compact-table','hide','tag-count','nowrap','wide','convert','hover-actions','queue-position','compact-queue','backups','reset-view']
+check('view menu groups appearance, wishlist and plan options in order',await evaluate(`(()=>{
+ const expected=['theme','dark','ui-size','tight','queue-position','compact-queue','compact-table','hide','tag-count','nowrap','wide','convert','hover-actions','backups','reset-view']
  const actual=[...document.querySelector('#appearance').children].map(element=>element.id||(element.classList.contains('switch')&&element.querySelector('input')?.id)||element.classList[0]).filter(Boolean)
  return expected.join('|')===actual.join('|')
 })()`))
