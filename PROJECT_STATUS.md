@@ -706,3 +706,24 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 855 releases, 100 on the next page and live details with tags and prices.
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
+
+2026-12-21 (twenty-eighth deployment) - swapped four demo albums for
+tag-rich tracks from @mxmilkiib's wishlist: EXTENDED - DJ Sliink (Football
+Anthem), Ahuacatl, Charlie B - Little Man 160 Rework and the POLO LILLI
+Re-Rewind edit replace the CoLD SToRAGE, Hi5ghost / Yuseemi, Calanhi and
+Signum entries. Demo paths are now type-qualified so tracks build /track/
+urls, and ids are stored as full strings since tracks carry t prefixes.
+The title-balance test no longer names a specific release; it measures
+whichever title wraps to two lines at runtime, so future demo changes
+cannot break it. Browser waits that time out now report the stuck page
+state (rows, dialog, currency, readyState) instead of a bare message,
+laying a trap for the intermittent restore-wait flake seen in built-mode
+runs. Checked the candidate HTML byte for byte against the local build,
+matched all four hashed assets and verified wishlist, pagination and
+release-detail responses before promoting `dpl_9fBQSqgA6ccVsVLDkNUwinYDLHN2`
+to https://bandcamp-wishlist-list.vercel.app/. Build `234eff856d` passed
+all 25 production checks. HTML revalidates, all four assets are immutable
+and the wishlist API answered from the edge cache. Live endpoints returned
+855 releases, 100 on the next page and live details with tags and prices.
+Local checks: 103 development browser, 104 built browser and 19 parser
+tests passed.
