@@ -585,13 +585,16 @@ const themeRing=await evaluate(`(()=>{
  const ember=document.querySelector('#theme input[value=""]'),ocean=document.querySelector('#theme input[value="ocean"]')
  ocean.click()
  const label=ocean.closest('label'),dot=getComputedStyle(label,'::before')
- const match=dot.boxShadow.match(/rgba?\\(0, 0, 0(?:, ([0-9.]+))?\\) 0px 0px 0px ([0-9.]+)px/)
- const result={shadow:dot.boxShadow,spread:Number(match?.[2]),alpha:Number(match?.[1]??1),
+ const width=parseFloat(dot.width),border=parseFloat(dot.borderLeftWidth)
+ const result={width,height:parseFloat(dot.height),borderWidths:[dot.borderTopWidth,dot.borderRightWidth,dot.borderBottomWidth,dot.borderLeftWidth].join(','),
+  inner:width-2*border,shadow:dot.boxShadow,clip:dot.backgroundClip,alpha:parseFloat(dot.borderLeftColor.split(',')[3]||'1'),
   sameColour:getComputedStyle(label).backgroundColor===dot.backgroundColor}
  ember.click()
  return result
 })()`)
-check('selected theme swatch keeps a wide separating ring',themeRing.sameColour&&themeRing.spread>=2&&themeRing.alpha>=0.5,JSON.stringify(themeRing))
+check('selected theme swatch centres its separating ring',themeRing.sameColour&&themeRing.width===12&&themeRing.height===12&&
+ themeRing.borderWidths==='2px,2px,2px,2px'&&themeRing.inner===8&&themeRing.shadow==='none'&&
+ themeRing.clip==='padding-box'&&themeRing.alpha>=0.5,JSON.stringify(themeRing))
 
 // Check rendered colours rather than the custom property's CSS expression.
 const dark=await evaluate(`(()=>{
