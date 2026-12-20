@@ -575,7 +575,8 @@ check('no horizontal overflow at 650px',mobile.overflow===0,`overflow ${mobile.o
 // actions use the same container breakpoint rather than the physical viewport.
 await emulate(1440)
 await evaluate(`document.querySelector('#hover-actions').click()`)
-await evaluate('new Promise(resolve=>setTimeout(resolve,150))')
+// The opacity fade runs 120ms; give it ample room before measuring the resting state.
+await evaluate('new Promise(resolve=>setTimeout(resolve,400))')
 const hoverDesktop=await evaluate(`(()=>{
  const actions=document.querySelector('.actions'),style=getComputedStyle(actions)
  return {position:style.position,opacity:style.opacity,
