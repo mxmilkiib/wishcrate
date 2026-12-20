@@ -158,17 +158,22 @@ replacing plans. The file never goes to the server.
   restore the selection for each entry.
 - The table uses fixed layout. Natural release widths are measured in one
   batched max-content pass per release and cached until the list, font, compact
-  table setting or interface size changes. By default Release uses the 85th percentile of
-  those widths, capped at 500px and 45% of the table, so long compilation
-  titles can wrap without narrowing the tags on every row. Wrapped titles
-  balance their line lengths where the browser supports it. Price fits the
-  widest visible formatted amount plus 4px, with a 44px minimum and a
+  table setting or interface size changes. By default Release uses the 85th
+  percentile of those widths, capped at 500px and 45% of the table, so long
+  compilation titles can wrap without narrowing the tags on every row. Wrapped
+  titles balance their line lengths where the browser supports it. Price fits
+  the widest visible formatted amount plus 4px, with a 44px minimum and a
   110px maximum. The genre tags column absorbs the remaining width.
-- At viewports of 1200px or wider, Never wrap genre tags expands the wishlist
-  into the outer margins and keeps individual chips on one line. With Wider
-  enabled too, Release can grow only into space left after reserving the
-  longest tag row that fits at the default Release width. Longer rows wrap
-  between chips rather than scrolling under the sticky prices and actions.
+- Try not to wrap genre tags and Try not to wrap release names expand the
+  desktop wishlist into 12px outer margins once at least 701px of layout width
+  remains after interface zoom. They use a 330px sidebar when Buy next sits
+  alongside the wishlist. Natural tag-chip widths are measured with canvas
+  text metrics. The allocator compares candidate Release widths against the
+  flexible space, using the average estimated number of extra wrapped lines in
+  each column. Tags-only never spends the extra width on Release, release-only
+  never narrows Release below the default, and enabling both weights the two
+  kinds of wrapping equally. Outliers can still wrap; the table stays inside
+  its panel rather than scrolling under sticky prices and actions.
 - Details are prefetched 600px beyond the viewport. Arriving details are
   batched, and wheel or touch scrolling defers row mutations until shortly
   after scrolling stops. When applied, row updates and column fitting preserve
@@ -187,14 +192,13 @@ replacing plans. The file never goes to the server.
   player reserves the bottom row for playback and navigation. An empty
   floating queue uses an 80px rather than 115px drop target. Folding always
   turns the queue into a compact strip above the list.
-- Wider wishlist table uses 12px side margins on desktop and sizes Release
-  for the longest title or artist, up to 45% of the table. Both width options
-  use a 330px Buy next sidebar when the queue sits alongside the wishlist.
+- The width preferences use 12px side margins on desktop and a 330px Buy next
+  sidebar when the queue sits alongside the wishlist.
 - The player uses 4px of vertical inner padding. Tighter section spacing
   reduces the search-row controls to 38px high and reduces the horizontal
-  padding inside the search field to 10px. At viewports of 700px or narrower
-  the player drops its title link and tightens its gaps so the embedded
-  controls keep most of the width.
+  padding inside the search field to 10px. At 700px or less of post-zoom
+  layout width the player drops its title link and tightens its gaps so the
+  embedded controls keep most of the width.
 - With at least 940px of layout width after zoom, the scroll arrows sit
   beside the open player. Otherwise they sit above it, left of an expanded
   floating queue. At 520px or less that queue hides the arrows.
@@ -225,7 +229,10 @@ replacing plans. The file never goes to the server.
   ends. The floating scroll controls hide only the arrow for the edge the
   page is already at, keeping the opposite direction available.
 - Interface size scales the whole interface with CSS zoom in five steps:
-  1, 1.15, 1.35, 1.6 and 1.9, defaulting to Medium (1.35). The former
+  1, 1.15, 1.35, 1.6 and 1.9, defaulting to Medium (1.35). Primary
+  width-responsive layout breakpoints use body container queries, so the
+  remaining post-zoom width decides whether desktop table columns or mobile
+  rows apply. The former
   0.85 setting falls back to XS (1).
 - Dark mode follows the browser's preferred colour scheme until the user
   toggles it explicitly, after which the saved choice wins. The theme picker

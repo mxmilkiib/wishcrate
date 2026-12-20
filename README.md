@@ -73,10 +73,11 @@ the vertical-arrow control in its header to move it up or down the right edge;
 the position is stored in the browser. Tighter section spacing also compacts
 the search controls.
 
-Wider wishlist table gives long titles and artists more room. On screens at
-least 1200px wide, Never wrap genre tags uses the available screen width to
-keep tags together. With both options on, tag rows that fit stay on one line
-and Release can use the remaining space. Longer rows wrap between tags.
+Try not to wrap genre tags and Try not to wrap release names both use the
+available desktop width. The first biases space toward complete tag rows; the
+second biases it toward complete release names. With both enabled, Wishcrate
+measures the rows and balances the two columns. Extremely long rows can still
+wrap, but the table never scrolls under the sticky prices and actions.
 
 Tabbing from the top of the page reveals shortcuts to the wishlist search,
 Buy next and the player. In the wishlist, Up and Down move the same kind of

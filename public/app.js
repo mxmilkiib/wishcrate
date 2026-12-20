@@ -865,9 +865,20 @@ function fitColumns() {
 function measureReleases(rows) {
   const missing=[]
   for (const row of rows) if (!measuredReleases.has(row.dataset.id)) missing.push(row.querySelector('.release'))
-  for (const release of missing) release.style.width='max-content'
-  for (const release of missing) measuredReleases.set(release.closest('tr').dataset.id,release.offsetWidth)
-  for (const release of missing) release.style.width=''
+  for (const release of missing) {
+    release.style.width='max-content'
+    release.querySelector('.meta').style.width='max-content'
+  }
+  for (const release of missing) {
+    measuredReleases.set(release.closest('tr').dataset.id,{
+      width:release.offsetWidth,
+      text:release.querySelector('.meta').offsetWidth
+    })
+  }
+  for (const release of missing) {
+    release.style.width=''
+    release.querySelector('.meta').style.width=''
+  }
   return rows.map(row=>measuredReleases.get(row.dataset.id))
 }
 const measuredPrices=new Map()
@@ -885,25 +896,82 @@ function measurePrice(text) {
   }
   return measuredPrices.get(text)
 }
-function fittingTagWidth(rows,available) {
-  // Reserve the longest row that can fit. A longer outlier must wrap anyway.
-  const style=getComputedStyle(rows[0].querySelector('.tags'))
-  const gap=parseFloat(style.columnGap)
-  const padding=parseFloat(style.paddingRight)
-  let widest=0
-  for (const row of rows) {
-    const chips=row.querySelector('.tags').children
-    if (!chips.length) continue
-    let width=padding+gap*(chips.length-1)
-    for (const chip of chips) width+=chip.getBoundingClientRect().width/interfaceZoom
-    if (width<=available) widest=Math.max(widest,Math.ceil(width))
+const measuredTags=new Map()
+let textMeasure
+function measureChip(chip,style) {
+  const font=style.font
+  const padding=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)
+  const key=`${font}|${padding}|${chip.textContent}`
+  if (!measuredTags.has(key)) {
+    textMeasure??=document.createElement('canvas').getContext('2d')
+    textMeasure.font=font
+    measuredTags.set(key,Math.ceil(textMeasure.measureText(chip.textContent).width+padding))
   }
-  return widest
+  return measuredTags.get(key)
+}
+function measureTagWidths(rows) {
+  const chipStyles=new Map()
+  const chipStyle=chip=>{
+    const kind=chip.classList.contains('more')?'more':'tag'
+    if (!chipStyles.has(kind)) chipStyles.set(kind,getComputedStyle(chip))
+    return chipStyles.get(kind)
+  }
+  const firstTags=rows.map(row=>row.querySelector('.tags')).find(tags=>tags?.children.length)
+  if (!firstTags) return rows.map(()=>0)
+  const style=getComputedStyle(firstTags)
+  const gap=parseFloat(style.columnGap)||0
+  const padding=parseFloat(style.paddingRight)||0
+  return rows.map(row=>{
+    const chips=[...row.querySelector('.tags').children]
+    if (!chips.length) return 0
+    const width=chips.reduce((width,chip)=>width+measureChip(chip,chipStyle(chip)),padding+gap*(chips.length-1))
+    return Math.ceil(width)
+  })
+}
+function wrapCost(widths,available) {
+  let cost=0,count=0
+  available=Math.max(1,available)
+  for (const natural of widths) {
+    if (!natural) continue
+    count++
+    if (natural>available) cost+=Math.ceil(natural/available)-1
+  }
+  return count?cost/count:0
+}
+function balancedReleaseWidth(releaseWidths,releaseTextWidths,tagWidths,flexible,defaultWidth,releaseOverhead) {
+  const preferReleases=$('#wide').checked,preferTags=$('#nowrap').checked
+  if (!preferReleases&&!preferTags) return defaultWidth
+  let minimum=Math.min(defaultWidth,Math.max(190,Math.round(flexible*.22)))
+  let maximum=Math.max(minimum,Math.min(
+    releaseWidths.at(-1)+2,
+    Math.round(flexible*.62),
+    flexible-140
+  ))
+  // A single preference never spends the space it creates on the other column.
+  if (preferTags&&!preferReleases) maximum=Math.min(maximum,defaultWidth)
+  if (preferReleases&&!preferTags) minimum=Math.min(maximum,defaultWidth)
+  const candidates=new Set([minimum,maximum,Math.min(defaultWidth,maximum)])
+  const clamp=width=>Math.max(minimum,Math.min(maximum,Math.ceil(width)))
+  for (const width of releaseWidths) candidates.add(clamp(width+2))
+  for (const width of tagWidths) if (width) candidates.add(clamp(flexible-width))
+  const releaseWeight=preferReleases?(preferTags?1:3):1
+  const tagWeight=preferTags?(preferReleases?1:3):1
+  let best=Math.min(defaultWidth,maximum),bestCost=Infinity,bestShift=Infinity
+  for (const candidate of candidates) {
+    const cost=releaseWeight*wrapCost(releaseTextWidths,candidate-releaseOverhead)+tagWeight*wrapCost(tagWidths,flexible-candidate)
+    const shift=Math.abs(candidate-defaultWidth)
+    if (cost<bestCost-.0001 || (Math.abs(cost-bestCost)<=.0001 && shift<bestShift)) {
+      best=candidate
+      bestCost=cost
+      bestShift=shift
+    }
+  }
+  return best
 }
 function fitTableColumns() {
   const table=$('table')
   const head=table.tHead.rows[0].cells
-  if (!matchMedia('(min-width:701px)').matches) {
+  if (document.body.clientWidth<701) {
     table.style.width=''
     head[0].style.width=''
     head[2].style.width=''
@@ -911,7 +979,10 @@ function fitTableColumns() {
   }
   const rows=[...table.tBodies[0].rows]
   if (!rows.length) return
-  const releaseWidths=measureReleases(rows)
+  const releaseMeasurements=measureReleases(rows)
+  const releaseWidths=releaseMeasurements.map(measurement=>measurement.width)
+  const releaseTextWidths=releaseMeasurements.map(measurement=>measurement.text)
+  const releaseOverhead=releaseMeasurements.reduce((overhead,measurement)=>Math.max(overhead,measurement.width-measurement.text),0)
   let widestPrice=0
   for (const row of rows) {
     const priceText=row.querySelector('td.price')?.textContent.trim()
@@ -919,21 +990,15 @@ function fitTableColumns() {
   }
   // Leave room for the cell padding and rounding at fractional interface sizes.
   head[2].style.width=Math.min(Math.max(44,widestPrice+4),110)+'px'
+  const tagWidths=measureTagWidths(rows)
   releaseWidths.sort((a,b)=>a-b)
   const typicalRelease=releaseWidths[Math.ceil(releaseWidths.length*.85)-1]
-  // Normally let outlier titles wrap. Wider makes room for the longest release.
+  // Normally let outlier titles wrap. The width preferences measure both
+  // columns and share the flexible space to minimise estimated wrapped lines.
   const width=table.parentElement.clientWidth
-  const limit=Math.round(width*0.45)
-  let releaseWidth=Math.min(typicalRelease+2,500,limit)
-  if ($('#wide').checked) {
-    let target=Math.min(releaseWidths.at(-1)+2,limit)
-    if (target>releaseWidth && $('#nowrap').checked && matchMedia('(min-width:1200px)').matches) {
-      const flexible=width-head[2].offsetWidth-head[3].offsetWidth
-      const reserved=fittingTagWidth(rows,flexible-releaseWidth)
-      target=Math.min(target,flexible-reserved)
-    }
-    releaseWidth=Math.max(releaseWidth,target)
-  }
+  const defaultWidth=Math.min(typicalRelease+2,500,Math.round(width*0.45))
+  const flexible=width-head[2].offsetWidth-head[3].offsetWidth
+  const releaseWidth=balancedReleaseWidth(releaseWidths,releaseTextWidths,tagWidths,flexible,defaultWidth,releaseOverhead)
   head[0].style.width=releaseWidth+'px'
   table.style.width=''
 }
@@ -942,6 +1007,7 @@ document.fonts?.ready.then(()=>{
   if (!$('tbody').rows.length) return
   measuredReleases.clear()
   measuredPrices.clear()
+  measuredTags.clear()
   fitColumns()
 })
 function render() {

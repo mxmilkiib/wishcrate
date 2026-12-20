@@ -294,7 +294,7 @@ const collision=await evaluate(`(()=>{
 })()`)
 check('scroll controls do not overlap floating queue',collision===0,`overlap ${collision}px²`)
 
-// Wide toggle changes width in floating placement
+// Release-name preference changes width in floating placement
 const widths=await evaluate(`(()=>{
  const main=document.querySelector('main.wrap')
  document.documentElement.classList.add('wide')
@@ -303,7 +303,7 @@ const widths=await evaluate(`(()=>{
  const narrow=main.offsetWidth
  return {wide,narrow}
 })()`)
-check('Wider wishlist table changes width while floating',widths.wide>widths.narrow,JSON.stringify(widths))
+check('release-name preference changes width while floating',widths.wide>widths.narrow,JSON.stringify(widths))
 
 // Placements
 await setAppearance({placement:'side',folded:false})
@@ -332,18 +332,21 @@ async function tableLayout(toggle) {
  return evaluate(`(()=>{
   const table=document.querySelector('table')
   const chips=table.tBodies[0].rows[0].querySelectorAll('.tag')
+  const title=table.tBodies[0].rows[2].querySelector('.meta a')
+  const range=document.createRange()
+  range.selectNodeContents(title)
   return {width:table.offsetWidth,release:table.tHead.rows[0].cells[0].offsetWidth,
-   lines:new Set([...chips].map(chip=>chip.offsetTop)).size}
+   lines:new Set([...chips].map(chip=>chip.offsetTop)).size,titleLines:range.getClientRects().length}
  })()`)
 }
 const normalLayout=await tableLayout()
 const tagsLayout=await tableLayout('nowrap')
 const bothLayout=await tableLayout('wide')
 const layouts=JSON.stringify({normalLayout,tagsLayout,bothLayout})
-check('Never wrap uses spare screen width to fit a tag row',
- tagsLayout.width>normalLayout.width&&normalLayout.lines>1&&tagsLayout.lines===1,layouts)
-check('Wider expands Release without wrapping a fitting tag row',
- bothLayout.release>tagsLayout.release&&bothLayout.lines===1,layouts)
+check('tag preference uses spare screen width to reduce wrapping',
+ tagsLayout.width>normalLayout.width&&normalLayout.lines>1&&tagsLayout.lines===1&&tagsLayout.release<=normalLayout.release+1,layouts)
+check('balanced width preferences expand Release and reduce title wrapping',
+ bothLayout.release>tagsLayout.release&&bothLayout.titleLines<normalLayout.titleLines,layouts)
 const nowrapLayout=await evaluate(`(()=>{
  const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
  const panel=document.querySelector('section>.panel')
@@ -354,10 +357,10 @@ const nowrapLayout=await evaluate(`(()=>{
  return {overflow:panel.scrollWidth-panel.clientWidth,minGap:Math.min(...gaps),
   active:getComputedStyle(document.querySelector('.tag')).whiteSpace==='nowrap'}
 })()`)
-check('Never wrap tags stays inside the wishlist panel',nowrapLayout.active&&nowrapLayout.overflow<=1,JSON.stringify(nowrapLayout))
-check('Never wrap tags keeps clear of prices',nowrapLayout.minGap>=7,JSON.stringify(nowrapLayout))
+check('tag-preference rows stay inside the wishlist panel',nowrapLayout.active&&nowrapLayout.overflow<=1,JSON.stringify(nowrapLayout))
+check('tag-preference rows keep clear of prices',nowrapLayout.minGap>=7,JSON.stringify(nowrapLayout))
 const wideLayout=await tableLayout('nowrap')
-check('Wider alone gives Release the space reserved for tags',wideLayout.release>bothLayout.release,JSON.stringify(wideLayout))
+check('release preference expands further than balanced mode',wideLayout.release>bothLayout.release,JSON.stringify({wideLayout,bothLayout}))
 
 await setAppearance({placement:'end',folded:false})
 const end=await evaluate(`(()=>{
@@ -400,6 +403,17 @@ check('floating queue stays fixed on mobile',mobile.queueFixed)
 check('scroll controls available at 650px',mobile.controls==='flex',mobile.controls)
 check('player title hidden and iframe usable on mobile',mobile.titleHidden&&mobile.iframeWidth>400,JSON.stringify(mobile))
 check('no horizontal overflow at 650px',mobile.overflow===0,`overflow ${mobile.overflow}`)
+
+// Width breakpoints use the space left after interface zoom.
+await evaluate(`document.querySelector('input[name=uiSize][value="1.9"]').click()`)
+await emulate(701)
+const zoomedMobile=await evaluate(`(()=>{
+ return {rows:getComputedStyle(document.querySelector('tbody tr')).display,
+  overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)}
+})()`)
+check('XL interface uses mobile rows at 701px',zoomedMobile.rows==='grid',JSON.stringify(zoomedMobile))
+check('XL interface avoids horizontal overflow at 701px',zoomedMobile.overflow===0,`overflow ${zoomedMobile.overflow}`)
+await evaluate(`document.querySelector('input[name=uiSize][value="1"]').click()`)
 
 await emulate(390)
 const narrow=await evaluate(`(()=>{
