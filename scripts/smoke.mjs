@@ -139,6 +139,11 @@ await reload()
 check('help exposes a build or local-development marker',await evaluate(`/^(Local development|Build [0-9a-f]{10})$/.test(document.querySelector('#build').textContent)`))
 check('footer reports local publication state',await evaluate(`/^(Local development build|Build [0-9a-f]{10} - not published)$/.test(document.querySelector('#published').textContent)`))
 check('footer publication age handles fresh and elapsed builds',await evaluate(`publicationAge(999)==='just now' && publicationAge(120e3)==='2 minutes ago'`))
+check('view menu groups interface, wishlist and Buy next options in order',await evaluate(`(()=>{
+ const expected=['ui-size','theme','dark','tight','convert','compact-table','tag-count','nowrap','wide','hover-actions','hide','queue-position','compact-queue','backups']
+ const actual=[...document.querySelector('#appearance').children].map(element=>element.id||(element.classList.contains('switch')&&element.querySelector('input')?.id)||element.classList[0]).filter(Boolean)
+ return expected.join('|')===actual.join('|')
+})()`))
 if (built) {
   check('deployed asset names match their contents',await evaluate(`(async()=>{
     const assets=[...document.querySelectorAll('script[src],link[rel=stylesheet],.crate use')]
