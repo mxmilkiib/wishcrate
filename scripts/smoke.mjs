@@ -585,15 +585,18 @@ const themeRing=await evaluate(`(()=>{
  const ember=document.querySelector('#theme input[value=""]'),ocean=document.querySelector('#theme input[value="ocean"]')
  ocean.click()
  const label=ocean.closest('label'),dot=getComputedStyle(label,'::before')
- const width=parseFloat(dot.width),border=parseFloat(dot.borderLeftWidth)
- const result={width,height:parseFloat(dot.height),borderWidths:[dot.borderTopWidth,dot.borderRightWidth,dot.borderBottomWidth,dot.borderLeftWidth].join(','),
+ // Chromium resolves border widths divided by interface zoom; multiply them back.
+ const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
+ const width=parseFloat(dot.width),border=parseFloat(dot.borderLeftWidth)*zoom
+ const borders=[dot.borderTopWidth,dot.borderRightWidth,dot.borderBottomWidth,dot.borderLeftWidth].map(value=>parseFloat(value)*zoom)
+ const result={zoom,width,height:parseFloat(dot.height),border,uniform:borders.every(value=>Math.abs(value-borders[0])<0.01),
   inner:width-2*border,shadow:dot.boxShadow,clip:dot.backgroundClip,alpha:parseFloat(dot.borderLeftColor.split(',')[3]||'1'),
   sameColour:getComputedStyle(label).backgroundColor===dot.backgroundColor}
  ember.click()
  return result
 })()`)
 check('selected theme swatch centres its separating ring',themeRing.sameColour&&themeRing.width===12&&themeRing.height===12&&
- themeRing.borderWidths==='2px,2px,2px,2px'&&themeRing.inner===8&&themeRing.shadow==='none'&&
+ themeRing.uniform&&Math.abs(themeRing.border-2)<0.01&&Math.abs(themeRing.inner-8)<0.02&&themeRing.shadow==='none'&&
  themeRing.clip==='padding-box'&&themeRing.alpha>=0.5,JSON.stringify(themeRing))
 
 // Check rendered colours rather than the custom property's CSS expression.
