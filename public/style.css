@@ -475,7 +475,7 @@ html:where(:not(.folded)[data-placement="floating"]) #scroll-controls:not([hidde
 .short-viewport [data-placement]:not([data-placement="side"]) .drop {display:none}
 .folded .layout,.layout:not([data-placement="side"]) {grid-template-columns:minmax(0,1fr);row-gap:12px}
 .folded #queue {grid-row:1;position:sticky;top:0;z-index:1}
-.folded #queue.pinned {justify-self:end;width:max-content;border-radius:0 0 0 5px;box-shadow:0 3px 14px #0002}
+.folded #queue.pinned {justify-self:end;width:max-content;border-radius:0 0 5px 5px;box-shadow:0 3px 14px #0002}
 .folded #queue.drag {outline:2px dashed var(--accent)}
 .folded #queue>:not(.banner),.folded .banner p,.folded .jump {display:none}
 .folded .banner {height:auto;padding:0;border:0}

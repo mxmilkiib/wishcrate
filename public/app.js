@@ -110,7 +110,13 @@ placement.onchange=event=>{
   updateScrollControls()
 }
 function updateScrollControls() {
-  $('#queue').classList.toggle('pinned',!!appearance.folded&&$('.layout').getBoundingClientRect().top<=0)
+  const queuePanel=$('#queue'),layout=$('.layout')
+  const pinned=!!appearance.folded&&layout.getBoundingClientRect().top<=0
+  queuePanel.classList.toggle('pinned',pinned)
+  if (pinned) {
+    const targetRight=document.documentElement.clientWidth-12*interfaceZoom
+    queuePanel.style.marginRight=`${(layout.getBoundingClientRect().right-targetRight)/interfaceZoom}px`
+  } else queuePanel.style.marginRight=''
   const atTop=scrollY<=1,atBottom=scrollY+innerHeight>=document.documentElement.scrollHeight-1
   $('#to-top').hidden=atTop
   $('#to-bottom').hidden=atBottom
@@ -310,6 +316,7 @@ function applySize() {
   interfaceZoom=Number(uiSize.querySelector(':checked').value)
   document.documentElement.style.setProperty('--ui-size',interfaceZoom)
   updateViewportHeightClass()
+  updateScrollControls()
   applyFloatBottom()
 }
 applySize()

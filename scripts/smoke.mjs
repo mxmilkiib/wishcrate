@@ -461,13 +461,42 @@ check('folded strip hides handle and clears floating position',folded.handleHidd
 const pinned=await evaluate(`(async()=>{
  scrollTo(0,500)
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
- const q=document.querySelector('#queue'),layout=document.querySelector('.layout')
- const overhang=q.getBoundingClientRect().right-layout.getBoundingClientRect().right
- const result={pinned:q.classList.contains('pinned'),overhang,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)}
+ const q=document.querySelector('#queue')
+ const measure=()=>{
+  updateScrollControls()
+  const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
+  return {pinned:q.classList.contains('pinned'),edgeGap:document.documentElement.clientWidth-q.getBoundingClientRect().right,
+   expectedGap:12*zoom,margin:q.style.marginRight,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)}
+ }
+ const normal=measure()
+ document.querySelector('input[name=uiSize][value="1.9"]').click()
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+ const zoomed=measure()
+ document.querySelector('input[name=uiSize][value="1"]').click()
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  scrollTo(0,0)
- return result
+ return {normal,zoomed}
 })()`)
-check('pinned folded strip stays inside the wishlist width',pinned.pinned&&pinned.overhang<=1&&pinned.overflow===0,JSON.stringify(pinned))
+check('pinned folded strip matches expanded edge spacing',Object.values(pinned).every(state=>
+ state.pinned&&Math.abs(state.edgeGap-state.expectedGap)<1.5&&state.overflow===0),JSON.stringify(pinned))
+const pinnedWidths=[]
+for (const width of [390,1024,1920]) {
+ await emulate(width)
+ pinnedWidths.push(await evaluate(`(async()=>{
+  scrollTo(0,500)
+  updateScrollControls()
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+  const q=document.querySelector('#queue')
+  const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
+  const result={width:innerWidth,pinned:q.classList.contains('pinned'),edgeGap:document.documentElement.clientWidth-q.getBoundingClientRect().right,
+   expectedGap:12*zoom,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)}
+  scrollTo(0,0)
+  return result
+ })()`))
+}
+await emulate(1440)
+check('pinned folded edge spacing adapts across viewport widths',pinnedWidths.every(state=>
+ state.pinned&&Math.abs(state.edgeGap-state.expectedGap)<1.5&&state.overflow===0),JSON.stringify(pinnedWidths))
 
 // Responsive behaviour
 await setAppearance({placement:'floating',folded:false,floatBottom:64})
