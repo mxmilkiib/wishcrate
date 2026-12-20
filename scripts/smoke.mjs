@@ -268,9 +268,8 @@ check('compact floating Buy next shortens its header',floatingBanner.compact.hei
  floatingBanner.full.height>floatingBanner.compact.height+30&&floatingBanner.full.paragraph==='block'&&floatingBanner.restored,JSON.stringify(floatingBanner))
 const compactEdges=await evaluate(`(async()=>{
  const input=document.querySelector('#compact-queue'),totals=document.querySelector('.totals'),banner=document.querySelector('.banner')
- const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
- const measure=()=>({bannerPadding:parseFloat(getComputedStyle(banner).paddingTop)*zoom,totalsPadding:parseFloat(getComputedStyle(totals).paddingTop)*zoom,
-  totalsHeight:totals.offsetHeight,strongFont:parseFloat(getComputedStyle(totals.querySelector('strong')).fontSize)*zoom})
+ const measure=()=>({bannerPadding:parseFloat(getComputedStyle(banner).paddingTop),totalsPadding:parseFloat(getComputedStyle(totals).paddingTop),
+  totalsHeight:totals.offsetHeight,strongFont:parseFloat(getComputedStyle(totals.querySelector('strong')).fontSize)})
  const compact=measure()
  input.click()
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
