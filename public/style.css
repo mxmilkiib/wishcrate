@@ -89,7 +89,7 @@ form .field,form .primary {height:38px}
 .primary:hover {background:color-mix(in srgb,var(--accent) 85%,var(--hover-tone));color:var(--on-accent)}
 .primary svg {stroke-width:2.3}
 #help {color:var(--muted);border-radius:50%}
-#help.pulse {color:var(--accent);animation:help-pulse 1.8s ease-out infinite}
+#help.pulse,#view.pulse {color:var(--accent);animation:help-pulse 1.8s ease-out infinite}
 @keyframes help-pulse {
   0% {box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent)}
   50% {color:#fff;background-color:color-mix(in srgb,var(--accent) 70%,black)}
@@ -213,7 +213,7 @@ img {width:54px;height:54px;flex:none;border-radius:2px;background:#efede7;objec
   50% {transform:scale(1.18)}
 }
 @media(prefers-reduced-motion:reduce) {
-  #help.pulse,.now-playing .preview svg {animation:none}
+  #help.pulse,#view.pulse,.now-playing .preview svg {animation:none}
   .preview,.switch input:before {transition:none}
 }
 #player {

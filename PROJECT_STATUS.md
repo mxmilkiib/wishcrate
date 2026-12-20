@@ -133,7 +133,8 @@ in memory for this tab; export a backup before leaving if a warning appears.
   compact rows and queue, spacing, conversion, row-action visibility, tag
   wrapping and Buy next placement, folding and floating vertical position.
   `currency` stores the display choice, including Original. `help-seen`
-  stops the help icon's ripple and white pulse after the first opening.
+  stops the help icon's ripple and white pulse after the first opening, and
+  `view-seen` does the same for the View button.
 
 ### Portable backups
 

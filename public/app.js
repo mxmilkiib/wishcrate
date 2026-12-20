@@ -1289,6 +1289,11 @@ $('#help').onclick=()=>{
   save('help-seen',true)
   $('dialog').showModal()
 }
+if (!read('view-seen')) $('#view').classList.add('pulse')
+$('#view').addEventListener('click',()=>{
+  $('#view').classList.remove('pulse')
+  save('view-seen',true)
+})
 $('#close').onclick=()=>$('dialog').close()
 $('#demo').onclick=()=>{$('dialog').close();load('')}
 fetchRates()

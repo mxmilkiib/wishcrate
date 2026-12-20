@@ -155,6 +155,17 @@ const resetStyle=await evaluate(`(()=>{
 })()`)
 check('reset link is right aligned below a divider',resetStyle.display==='flex'&&['flex-end','flow-end'].includes(resetStyle.justifyContent)&&
  parseFloat(resetStyle.borderTopWidth)>0&&resetStyle.borderTopStyle==='solid'&&resetStyle.paddingTop==='16px',JSON.stringify(resetStyle))
+const viewPulse=await evaluate(`(()=>{
+ const view=document.querySelector('#view'),menu=document.querySelector('#appearance')
+ const before={pulse:view.classList.contains('pulse'),animated:getComputedStyle(view).animationName!=='none'}
+ view.click()
+ const open=menu.matches(':popover-open')
+ const after={pulse:view.classList.contains('pulse'),seen:localStorage.getItem('wishcrate:view-seen')==='true'}
+ if (open) menu.hidePopover()
+ return {before,open,after}
+})()`)
+check('view button pulses until first use',viewPulse.before.pulse&&viewPulse.before.animated&&viewPulse.open&&
+ !viewPulse.after.pulse&&viewPulse.after.seen,JSON.stringify(viewPulse))
 if (built) {
   check('deployed asset names match their contents',await evaluate(`(async()=>{
     const assets=[...document.querySelectorAll('script[src],link[rel=stylesheet],.crate use')]
@@ -179,7 +190,7 @@ await evaluate(`document.querySelector('[data-focus="#player iframe"]').focus()`
 await press('Enter',13)
 check('shortcut buttons reach Buy next and the player',foldFocused&&await evaluate(`document.activeElement.matches('#player iframe')`))
 await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
-check('reduced motion suppresses both pulse animations',await evaluate(`['#help','.now-playing .preview svg'].every(selector=>getComputedStyle(document.querySelector(selector)).animationName==='none')`))
+check('reduced motion suppresses both pulse animations',await evaluate(`['#help','#view','.now-playing .preview svg'].every(selector=>getComputedStyle(document.querySelector(selector)).animationName==='none')`))
 await emulate(1440)
 // Check the actual defaults before calibrating the pixel measurements.
 const initial=await evaluate(`(()=>{
