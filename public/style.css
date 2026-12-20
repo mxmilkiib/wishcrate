@@ -96,6 +96,14 @@ form .field,form .primary {height:38px}
   70% {box-shadow:0 0 0 11px transparent}
   100% {box-shadow:0 0 0 0 transparent;color:var(--accent)}
 }
+/* The ripple reads poorly around a wide rectangle, so the View button keeps
+   a tight glowing outline instead of reproducing the help icon's ring. */
+#view.pulse {border-radius:5px;animation-name:view-pulse}
+@keyframes view-pulse {
+  0% {box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 75%,transparent);color:var(--accent)}
+  50% {color:#fff;background-color:color-mix(in srgb,var(--accent) 70%,black);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 40%,transparent)}
+  100% {box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 75%,transparent);color:var(--accent)}
+}
 #view {font-size:14px;font-weight:600}
 #view:has(+#appearance:popover-open) {color:var(--accent-deep);background:var(--soft);border-radius:4px}
 #appearance {
