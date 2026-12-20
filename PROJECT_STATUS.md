@@ -493,3 +493,18 @@ all four assets are immutable and the wishlist API answered from the edge
 cache. Live endpoints returned 718 releases, 100 on the next page and seven
 tags with a USD 13 price. Local checks: 88 built browser and 19 parser tests
 passed.
+
+2026-12-20 (eighteenth deployment) - moved Buy next placement and density
+controls into the View menu's Appearance section, kept genre-tag wrapping
+before release-name wrapping, and right-aligned Reset view options below a
+divider. Checked the candidate HTML byte for byte against the local build,
+matched all four hashed assets and verified wishlist, pagination and
+release-detail API responses before promoting
+`dpl_B498Xz5KTkZpQbGj5YSvjQe9ubsE` to
+https://bandcamp-wishlist-list.vercel.app/. Build `59d778a407` passed all 27
+production browser checks, including menu ordering, reset alignment and
+divider styling, mobile and desktop reset visibility, all 718 live rows and
+queue persistence. HTML revalidates, all four assets are immutable and the
+wishlist API answered from the edge cache. Live endpoints returned 718
+releases, 100 on the next page and seven tags with a USD 13 price. Local
+checks: 89 built browser and 19 parser tests passed.
