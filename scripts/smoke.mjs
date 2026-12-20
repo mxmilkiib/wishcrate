@@ -624,7 +624,13 @@ await emulate(1440)
 
 const tightHeader=await evaluate(`(()=>{
  const top=document.querySelector('.top'),field=document.querySelector('form .field'),tagline=document.querySelector('.brand-text small'),brand=document.querySelector('.brand svg')
- const measure=()=>({bar:top.offsetHeight,field:field.offsetHeight,tagline:getComputedStyle(tagline).display,logo:brand.getBoundingClientRect().height})
+ const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
+ const measure=()=>{
+  const header=document.querySelector('header').getBoundingClientRect(),source=document.querySelector('#source').getBoundingClientRect()
+  return {bar:top.offsetHeight,field:field.offsetHeight,tagline:getComputedStyle(tagline).display,logo:brand.getBoundingClientRect().height,
+   gapAboveSource:Math.round((source.top-header.bottom)/zoom*10)/10,
+   layoutMargin:getComputedStyle(document.querySelector('.layout')).marginTop,toolsMargin:getComputedStyle(document.querySelector('.tools')).marginTop}
+ }
  const full=measure()
  document.documentElement.classList.add('tight')
  const tight=measure()
@@ -632,8 +638,10 @@ const tightHeader=await evaluate(`(()=>{
  return {full,tight}
 })()`)
 check('tight mode slims the header and drops the tagline',tightHeader.tight.bar===38&&tightHeader.tight.field===32&&
- tightHeader.tight.tagline==='none'&&tightHeader.full.bar===66&&tightHeader.full.tagline!=='none'&&
+ tightHeader.tight.tagline==='none'&&tightHeader.full.bar===60&&tightHeader.full.tagline!=='none'&&
  tightHeader.tight.logo<tightHeader.full.logo,JSON.stringify(tightHeader))
+check('default spacing closes in on the search row',tightHeader.full.gapAboveSource===10&&tightHeader.full.layoutMargin==='10px'&&
+ tightHeader.full.toolsMargin==='8px',JSON.stringify(tightHeader.full))
 
 const tagBalance=await evaluate(`(()=>{
  const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1

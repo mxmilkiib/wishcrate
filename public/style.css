@@ -62,7 +62,7 @@ svg {width:19px;height:19px;flex:none}
 [data-icon] {display:grid;place-items:center}
 .wrap {width:min(92%,1336px);margin:auto}
 header {background:#fffefa;border-bottom:1px solid var(--line)}
-.top {height:66px;gap:20px}
+.top {height:60px;gap:20px}
 .brand {font-size:30px;letter-spacing:-1.8px;font-weight:900;gap:9px}
 .brand svg {width:51px;height:48px}
 .brand .disc-label {fill:var(--accent)}
@@ -99,7 +99,7 @@ form .field,form .primary {height:38px}
 #view {font-size:14px;font-weight:600}
 #view:has(+#appearance:popover-open) {color:var(--accent-deep);background:var(--soft);border-radius:4px}
 #appearance {
-  position:fixed;inset:64px max(4%,(100% - 1336px)/2) auto auto;margin:0;
+  position:fixed;inset:58px max(4%,(100% - 1336px)/2) auto auto;margin:0;
   background:white;color:inherit;border:1px solid var(--line);box-shadow:0 10px 32px #17150f24;
   border-radius:6px;padding:18px 20px;width:min(296px,92%);max-height:calc(var(--viewport-height) - 88px);overflow-y:auto
 }
@@ -134,7 +134,7 @@ form .field,form .primary {height:38px}
 #appearance fieldset label:has(:checked) {background:var(--accent);color:var(--on-accent)}
 #appearance fieldset label:has(:focus-visible) {outline:2px solid var(--ink)}
 #help svg {width:23px;height:23px}
-.layout {display:grid;grid-template-columns:minmax(0,1fr) var(--sidebar,clamp(330px,28vw,397px));gap:clamp(20px,2.2vw,36px);margin:22px 0 64px}
+.layout {display:grid;grid-template-columns:minmax(0,1fr) var(--sidebar,clamp(330px,28vw,397px));gap:clamp(20px,2.2vw,36px);margin:10px 0 64px}
 .count {display:inline-grid;place-items:center;background:var(--badge);color:var(--ink);font-size:15px;height:29px;min-width:29px;padding:0 9px;border-radius:20px}
 #count {flex:none}
 #count:empty {display:none}
@@ -151,7 +151,7 @@ form .field,form .primary {height:38px}
 .switch input:before {display:block;content:"";background:white;width:14px;height:14px;border-radius:50%;box-shadow:0 1px 3px #0002;transition:transform .15s}
 .switch input:checked {background:var(--accent)}
 .switch input:checked:before {transform:translateX(14px)}
-.tools {gap:10px;margin:12px 8px 14px}
+.tools {gap:10px;margin:8px 8px 14px}
 @container (min-width:1001px) {
   .tools {margin-inline:clamp(8px,2.5%,32px)}
 }
