@@ -630,3 +630,25 @@ zero single-entry list slack, all 718 live rows and queue persistence. HTML reva
 wishlist API answered from the edge cache. Live endpoints returned 718
 releases, 100 on the next page and seven tags with a USD 13 price. Local
 checks: 101 built browser and 19 parser tests passed.
+
+2026-12-20 (twenty-fifth deployment) - fixed balanced tag wrapping in
+Firefox, where `text-wrap:balance` is a complete no-op for atomic
+inline-boxes (proven with a controlled replica: byte-identical output
+balanced or not, while plain text in the same page balanced correctly).
+No engine can be trusted with the chips, so the fitting pass now
+partitions them exactly itself: canvas-measured widths, a binary search
+for the narrowest width still wrapping to the minimum line count, and
+explicit break elements forcing the split. Only rows whose computed
+split changes are rewritten. Both engines now produce identical
+partitions, verified end to end in headless Firefox through a
+hand-written Marionette client and in Chromium. Checked the candidate
+HTML byte for byte against the local build, matched all four hashed
+assets and verified wishlist, pagination and release-detail API
+responses before promoting `dpl_DpvASgue4S4HYmwsKqBuFqvPjR3k` to
+https://bandcamp-wishlist-list.vercel.app/. Build `efdb1f1820` passed
+all 36 production browser checks, including a new assertion that every
+multi-line live tag row carries its forced breaks. HTML revalidates,
+all four assets are immutable and the wishlist API answered from the
+edge cache. Live endpoints returned 718 releases, 100 on the next page
+and seven tags with a USD 13 price. Local checks: 101 built browser and
+19 parser tests passed.
