@@ -260,7 +260,7 @@ tbody tr.skipped {background:#efefec}
 .skipped td:not(:last-child),.skipped .buy {opacity:.5;filter:grayscale(1)}
 .foot,.totals {justify-content:space-between}
 .foot,#empty {padding:18px 4px;font-size:14px;color:var(--muted)}
-.foot {padding:0 2px 14px;gap:10px;font-size:13px}
+.foot {padding:0 2px 14px;gap:10px;font-size:13px;flex-wrap:wrap}
 #details,#retry-failed {color:var(--accent-deep);font-weight:600;text-align:right}
 #retry-failed {margin-left:auto}
 .jump {display:none}

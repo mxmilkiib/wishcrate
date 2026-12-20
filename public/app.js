@@ -615,7 +615,7 @@ function updateFilters() {
   const failed=items.filter(i=>i.url&&i.failed).length
   $('#details').hidden=!missing
   $('#retry-failed').hidden=!failed
-  $('#retry-failed').textContent=`Retry ${failed} failed`
+  $('#retry-failed').textContent=`Retry loading prices and tags for ${failed} release${failed===1?'':'s'}`
   $('.foot').hidden=!missing&&!failed&&$('tbody').rows.length===items.length
   $('#details').disabled=loadingAll
   $('#details').textContent=`${loadingAll?'Loading':'Load all'} details (${missing} left)`
@@ -770,7 +770,7 @@ function currencySymbol(code,narrow=false) {
   return formatters.get(key).formatToParts(1).find(p=>p.type==='currency')?.value||'¤'
 }
 function price(i) {
-  if (i.failed) return '<span title="Details failed to load">!</span>'
+  if (i.failed) return '<span title="Price and tags failed to load">!</span>'
   if (!i.tags && i.url) return '...'
   if (i.price==null) return '-'
   if (!i.price) return i.plus?'<span title="Name your price">NYP</span>':'Free'

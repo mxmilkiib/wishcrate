@@ -55,9 +55,9 @@ expected ID without editing it.
    in the remainder for filtering and price sorting. A missing price is not zero.
    A rate-limit answer pauses all detail loading with exponential backoff
    (5 to 30 seconds) and retries each release up to twice after the initial
-   attempt. Releases that still fail show `!` in the price column. Retry above
-   the table reloads those failures. Other errors fail immediately
-   rather than retrying.
+   attempt. Releases that still fail show `!` in the price column. The retry
+   button above the table reloads prices and tags for those releases. Other
+   errors fail immediately rather than retrying.
 5. The browser loads artwork and profile photos from Bandcamp's image CDN.
    A username initial stands in for an unavailable photo. Frankfurter rates
    are cached for 24 hours, and its currency metadata filters the menu to

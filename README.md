@@ -109,8 +109,9 @@ use only.
 Wishlist imports follow Bandcamp's pagination. Digital prices and tags need
 one additional request per release, so they load on demand. Load all details
 before filtering an entire list by genre or sorting by price. Rate-limited
-detail requests pause and retry automatically. A `!` price means loading failed;
-use Retry above the table. The currency
+detail requests pause and retry automatically. A `!` in the price column means
+that release's price and tags could not be loaded; use the retry button above
+the table. The currency
 selector defaults to GBP. Prices, sorting and totals use Frankfurter rates
 cached for a day. Original mode and currencies without rates retain their
 listed amounts, with separate totals per currency. A dash means no price was available. Buy opens the

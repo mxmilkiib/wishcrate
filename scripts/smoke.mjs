@@ -613,6 +613,8 @@ await evaluate(`(()=>{
  document.querySelector('form').requestSubmit()
 })()`)
 await waitFor(`!document.querySelector('#retry-failed').hidden`)
+check('detail failure text explains prices and tags plainly',await evaluate(`document.querySelector('#retry-failed').textContent==='Retry loading prices and tags for 1 release' &&
+ document.querySelector('tbody .price span')?.title==='Price and tags failed to load'`))
 check('selecting a wishlist keeps the address clean and exposes a share link',await evaluate(`(()=>{
  const link=document.querySelector('#permalink')
  return !location.search && !link.hidden && link.search==='?user=offline' &&
