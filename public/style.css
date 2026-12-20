@@ -114,6 +114,7 @@ form .field,form .primary {height:38px}
 #appearance fieldset label {font-size:12.5px}
 #appearance .switch {justify-content:space-between;padding-top:16px}
 #appearance .switch+strong,.backups {display:block;margin-top:16px;border-top:1px solid var(--line);padding-top:16px;font-size:14px}
+#appearance .switch+strong,#appearance .backups strong {font-size:15px}
 .backups p {color:var(--muted);font-size:13px;margin:6px 0 12px}
 .backup-actions {display:flex;flex-wrap:wrap;gap:8px}
 .backup-actions button {flex:1;min-width:max-content;font-size:13px;font-weight:700;padding:10px;border-radius:4px}
