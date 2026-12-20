@@ -418,16 +418,18 @@ dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underli
 .compact-queue .totals {padding:10px 14px}
 .compact-queue .moves {gap:2px}
 
-@media(min-width:701px) and (hover:hover) {
-  .hover-actions th:nth-child(3),.hover-actions td.price {right:0}
-  .hover-actions th:last-child {width:0;padding-right:0;font-size:0}
-  .hover-actions td:last-child .actions {
-    position:absolute;top:50%;right:7px;transform:translateY(-50%);
-    opacity:0;pointer-events:none;transition:opacity .12s;
-    background:inherit;border-radius:5px;padding:3px;
-    box-shadow:0 2px 10px #0003,0 0 0 1px var(--line)
+@media(hover:hover) {
+  @container (min-width:701px) {
+    .hover-actions th:nth-child(3),.hover-actions td.price {right:0}
+    .hover-actions th:last-child {width:0;padding-right:0;font-size:0}
+    .hover-actions td:last-child .actions {
+      position:absolute;top:50%;right:7px;transform:translateY(-50%);
+      opacity:0;pointer-events:none;transition:opacity .12s;
+      background:inherit;border-radius:5px;padding:3px;
+      box-shadow:0 2px 10px #0003,0 0 0 1px var(--line)
+    }
+    .hover-actions tbody tr:hover .actions,.hover-actions tbody tr:focus-within .actions {opacity:1;pointer-events:auto}
   }
-  .hover-actions tbody tr:hover .actions,.hover-actions tbody tr:focus-within .actions {opacity:1;pointer-events:auto}
 }
 .compact-queue .moves button {padding:1px}
 .tight .top {height:50px;gap:12px}
@@ -468,21 +470,17 @@ html:where(:not(.folded)[data-placement="floating"]) #scroll-controls:not([hidde
 @container (max-width:520px) {
   html:not(.folded)[data-placement="floating"] #scroll-controls {display:none}
 }
-@media(max-height:600px) {
-  [data-placement]:not([data-placement="side"]) .banner p,
-  [data-placement]:not([data-placement="side"]) .drop {display:none}
-}
-.folded main.wrap {width:calc(100% - 24px)}
+.short-viewport [data-placement]:not([data-placement="side"]) .banner p,
+.short-viewport [data-placement]:not([data-placement="side"]) .drop {display:none}
 .folded .layout,.layout:not([data-placement="side"]) {grid-template-columns:minmax(0,1fr);row-gap:12px}
 .folded #queue {grid-row:1;position:sticky;top:0;z-index:1}
-.folded #queue.pinned {justify-self:end;width:max-content;margin-right:-12px;border-radius:0 0 0 5px;box-shadow:0 3px 14px #0002}
+.folded #queue.pinned {justify-self:end;width:max-content;border-radius:0 0 0 5px;box-shadow:0 3px 14px #0002}
 .folded #queue.drag {outline:2px dashed var(--accent)}
 .folded #queue>:not(.banner),.folded .banner p,.folded .jump {display:none}
 .folded .banner {height:auto;padding:0;border:0}
 .folded .crate {display:none}
 .folded #fold {width:100%;justify-content:flex-start;padding:10px 16px;font-size:18px;letter-spacing:-.4px}
 .folded #fold span {margin-left:auto;transform:rotate(180deg)}
-.folded:not(.wide,.nowrap) th:nth-child(2) {width:45%}
 
 :root.dark {
   color-scheme:dark;

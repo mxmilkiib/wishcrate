@@ -31,6 +31,9 @@ once left three deploys behind; do not let it drift again.
   shell itself. Find exact pids and kill those.
 - CSP violations surface through the CDP Log domain, not the console API;
   browser test scripts must listen there or they are blind to violations.
+- Headless Chromium reports `hover: none` on this machine, and CDP media
+  emulation does not override hover or pointer. Launch browser tests with the
+  blink settings used in `scripts/smoke.mjs` when hover behaviour matters.
 - Newer Chromium requires PUT rather than GET for `/json/new` tab creation
   in CDP scripts.
 - Vercel preview deployments sit behind Vercel Authentication; use

@@ -107,9 +107,10 @@ placement.onchange=event=>{
   save('appearance',appearance)
   fitColumns()
   applyFloatBottom()
+  updateScrollControls()
 }
 function updateScrollControls() {
-  if (appearance.folded) $('#queue').classList.toggle('pinned',$('.layout').getBoundingClientRect().top<=0)
+  $('#queue').classList.toggle('pinned',!!appearance.folded&&$('.layout').getBoundingClientRect().top<=0)
   const atTop=scrollY<=1,atBottom=scrollY+innerHeight>=document.documentElement.scrollHeight-1
   $('#to-top').hidden=atTop
   $('#to-bottom').hidden=atBottom
@@ -204,6 +205,7 @@ window.addEventListener('scroll',()=>{
   updateScrollControls()
 },{passive:true})
 window.addEventListener('resize',()=>{
+  updateViewportHeightClass()
   updateScrollControls()
   applyFloatBottom()
 })
@@ -292,9 +294,13 @@ const uiSize=$('#ui-size')
 const savedSize=[...uiSize.elements].find(input=>input.value===String(appearance.uiSize))
 if (savedSize) savedSize.checked=true
 else if (appearance.uiSize!=null) uiSize.elements[0].checked=true
+function updateViewportHeightClass() {
+  document.documentElement.classList.toggle('short-viewport',innerHeight/interfaceZoom<600)
+}
 function applySize() {
   interfaceZoom=Number(uiSize.querySelector(':checked').value)
   document.documentElement.style.setProperty('--ui-size',interfaceZoom)
+  updateViewportHeightClass()
   applyFloatBottom()
 }
 applySize()

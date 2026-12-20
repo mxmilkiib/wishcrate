@@ -1,6 +1,6 @@
 # Wishcrate project status
 
-Last updated: 2026-12-19
+Last updated: 2026-12-20
 
 Source mirror: [github.com/mxmilkiib/wishcrate](https://github.com/mxmilkiib/wishcrate)
 
@@ -191,7 +191,10 @@ replacing plans. The file never goes to the server.
   clamped in layout pixels after accounting for interface zoom. An open
   player reserves the bottom row for playback and navigation. An empty
   floating queue uses an 80px rather than 115px drop target. Folding always
-  turns the queue into a compact strip above the list.
+  turns the queue into a compact strip above the list. Folding does not itself
+  select the expanded width preferences; the floating layout keeps the same
+  outer width and Release column, while a folded Side queue naturally leaves
+  the sidebar column free for the table.
 - The width preferences use 12px side margins on desktop and a 330px Buy next
   sidebar when the queue sits alongside the wishlist.
 - The player uses 4px of vertical inner padding. Tighter section spacing
@@ -201,16 +204,20 @@ replacing plans. The file never goes to the server.
   embedded controls keep most of the width.
 - With at least 940px of layout width after zoom, the scroll arrows sit
   beside the open player. Otherwise they sit above it, left of an expanded
-  floating queue. At 520px or less that queue hides the arrows.
+  floating queue. At 520px or less that queue hides the arrows. When the
+  viewport is shorter than 600px after interface zoom, non-side Buy next
+  layouts hide their explanatory text and drop target so entries retain the
+  limited height.
 - Row actions (queue, buy, skip) are always visible in a 128px right-aligned
   sticky column by default. Purchase actions remain links for valid release
   URLs; once details load, a release without a digital purchase option shows a
   struck-through currency symbol rather than replacing the action with text.
   The price column is sticky beside it, keeping both available if the table
   ever scrolls horizontally within its panel. Show
-  row actions on hover only removes the action column's width at viewports of
-  701px or wider on hover-capable devices; the buttons appear over the price
-  on row hover or focus, hiding it. Devices without hover keep the actions
+  row actions on hover only removes the action column's width when at least
+  701px of post-zoom layout width remains on hover-capable devices; the
+  buttons appear over the price on row hover or focus, hiding it. Devices
+  without hover, and zoomed layouts using mobile rows, keep the actions
   visible.
 - Keyboard-only operation starts with visually hidden shortcut buttons for
   search, Buy next and the player. Up and Down in the wishlist move the same

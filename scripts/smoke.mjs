@@ -53,7 +53,9 @@ if (!await probe()) {
 
 browser=spawn(CHROME,[
   '--headless=new','--no-first-run','--disable-session-crashed-bubble',
-  '--hide-crash-restore-bubble','--disable-gpu',`--remote-debugging-port=${port}`,
+  '--hide-crash-restore-bubble','--disable-gpu',
+  '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
+  `--remote-debugging-port=${port}`,
   `--user-data-dir=${profile}`,'about:blank'
 ],{stdio:'ignore'})
 {
@@ -400,7 +402,19 @@ const top=await evaluate(`(()=>{
 check('top placement precedes the wishlist',top.beforeSection&&top.position==='static',JSON.stringify(top))
 
 // Folding
-await setAppearance({placement:'floating',folded:true,floatBottom:64})
+await setAppearance({placement:'floating',folded:false,floatBottom:64,'compact-table':false})
+const foldWidths=await evaluate(`(async()=>{
+ const measure=()=>({main:document.querySelector('main.wrap').offsetWidth,
+  table:document.querySelector('table').offsetWidth,
+  release:document.querySelector('thead th').offsetWidth})
+ const before=measure()
+ document.querySelector('#fold').click()
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+ return {before,after:measure()}
+})()`)
+check('folding keeps floating wishlist width and columns stable',await evaluate(`document.documentElement.classList.contains('folded')`)&&
+ foldWidths.before.main===foldWidths.after.main&&foldWidths.before.table===foldWidths.after.table&&
+ foldWidths.before.release===foldWidths.after.release,JSON.stringify(foldWidths))
 const folded=await evaluate(`(()=>{
  const q=document.querySelector('#queue')
  return {handleHidden:getComputedStyle(document.querySelector('#queue-move')).display==='none',
@@ -408,6 +422,16 @@ const folded=await evaluate(`(()=>{
   inlineCleared:q.style.bottom===''}
 })()`)
 check('folded strip hides handle and clears floating position',folded.handleHidden&&folded.inlineCleared,JSON.stringify(folded))
+const pinned=await evaluate(`(async()=>{
+ scrollTo(0,500)
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+ const q=document.querySelector('#queue'),layout=document.querySelector('.layout')
+ const overhang=q.getBoundingClientRect().right-layout.getBoundingClientRect().right
+ const result={pinned:q.classList.contains('pinned'),overhang,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)}
+ scrollTo(0,0)
+ return result
+})()`)
+check('pinned folded strip stays inside the wishlist width',pinned.pinned&&pinned.overhang<=1&&pinned.overflow===0,JSON.stringify(pinned))
 
 // Responsive behaviour
 await setAppearance({placement:'floating',folded:false,floatBottom:64})
@@ -426,16 +450,33 @@ check('scroll controls available at 650px',mobile.controls==='flex',mobile.contr
 check('player title hidden and iframe usable on mobile',mobile.titleHidden&&mobile.iframeWidth>400,JSON.stringify(mobile))
 check('no horizontal overflow at 650px',mobile.overflow===0,`overflow ${mobile.overflow}`)
 
-// Width breakpoints use the space left after interface zoom.
+// Width breakpoints use the space left after interface zoom. Hover-only
+// actions use the same container breakpoint rather than the physical viewport.
+await emulate(1440)
+await evaluate(`document.querySelector('#hover-actions').click()`)
+await evaluate('new Promise(resolve=>setTimeout(resolve,150))')
+const hoverDesktop=await evaluate(`(()=>{
+ const actions=document.querySelector('.actions'),style=getComputedStyle(actions)
+ return {position:style.position,opacity:style.opacity,
+  priceRight:getComputedStyle(document.querySelector('td.price')).right}
+})()`)
+check('hover-only actions overlay prices on desktop',hoverDesktop.position==='absolute'&&hoverDesktop.opacity==='0'&&hoverDesktop.priceRight==='0px',JSON.stringify(hoverDesktop))
 await evaluate(`document.querySelector('input[name=uiSize][value="1.9"]').click()`)
 await emulate(701)
 const zoomedMobile=await evaluate(`(()=>{
+ const style=getComputedStyle(document.querySelector('.actions'))
  return {rows:getComputedStyle(document.querySelector('tbody tr')).display,
+  actionsPosition:style.position,actionsOpacity:style.opacity,
+  short:document.documentElement.classList.contains('short-viewport'),
+  dropHidden:getComputedStyle(document.querySelector('.drop')).display==='none',
   overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)}
 })()`)
 check('XL interface uses mobile rows at 701px',zoomedMobile.rows==='grid',JSON.stringify(zoomedMobile))
+check('zoomed mobile rows keep actions visible',zoomedMobile.actionsPosition==='static'&&zoomedMobile.actionsOpacity==='1',JSON.stringify(zoomedMobile))
+check('XL interface applies the short viewport layout',zoomedMobile.short&&zoomedMobile.dropHidden,JSON.stringify(zoomedMobile))
 check('XL interface avoids horizontal overflow at 701px',zoomedMobile.overflow===0,`overflow ${zoomedMobile.overflow}`)
 await evaluate(`document.querySelector('input[name=uiSize][value="1"]').click()`)
+await evaluate(`document.querySelector('#hover-actions').click()`)
 
 await emulate(390)
 const narrow=await evaluate(`(()=>{
