@@ -514,3 +514,19 @@ queue persistence. HTML revalidates, all four assets are immutable and the
 wishlist API answered from the edge cache. Live endpoints returned 718
 releases, 100 on the next page and seven tags with a USD 13 price. Local
 checks: 89 built browser and 19 parser tests passed.
+
+2026-12-20 (nineteenth deployment) - moved hover-only row actions beside
+Compact wishlist, widened the selected theme swatch ring, reduced the compact
+floating Buy next header to 54px by omitting its explanatory paragraph, and
+aligned the pinned folded strip with the expanded floating panel's viewport
+edge spacing across interface sizes. Checked the candidate HTML byte for byte
+against the local build, matched all four hashed assets and verified wishlist,
+pagination and release-detail API responses before promoting
+`dpl_8RvJhdygQ2nyckdy84d2h171o2Jf` to
+https://bandcamp-wishlist-list.vercel.app/. Build `e75745e2c6` passed all 29
+production browser checks, including the reordered menu, swatch ring, compact
+floating header, folded edge spacing, reset state preservation, folding width
+stability, all 718 live rows and queue persistence. HTML revalidates, all four
+assets are immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 718 releases, 100 on the next page and seven tags with a
+USD 13 price. Local checks: 92 built browser and 19 parser tests passed.
