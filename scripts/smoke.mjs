@@ -198,10 +198,14 @@ const initial=await evaluate(`(()=>{
  document.querySelector('#queue-move').dispatchEvent(new KeyboardEvent('keydown',{key:'End'}))
  const nav=document.querySelector('#scroll-controls').getBoundingClientRect()
  const player=document.querySelector('#player').getBoundingClientRect()
- const title=[...document.querySelectorAll('.release .meta a')].find(a=>a.textContent.startsWith('wipE'))
- const range=document.createRange()
- range.selectNodeContents(title)
- const lines=[...range.getClientRects()].map(rect=>rect.width)
+ const anchors=[...document.querySelectorAll('.release .meta a')]
+ const measure=a=>{
+  const range=document.createRange()
+  range.selectNodeContents(a)
+  return [...range.getClientRects()].map(rect=>rect.width)
+ }
+ const title=anchors.find(a=>measure(a).length===2)||anchors[0]
+ const lines=measure(title)
  return {top:q.getBoundingClientRect().top,compact:document.querySelector('#compact-table').checked,
   compactQueue:document.querySelector('#compact-queue').checked&&document.documentElement.classList.contains('compact-queue'),
   tagsAll:document.querySelector('#tag-count input:checked').value==='0',

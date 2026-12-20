@@ -29,20 +29,20 @@ for (const shortcut of document.querySelectorAll('.shortcut')) {
 }
 
 const samples = [
-  ['Head First','Akuratyde',1044798647,'modernconveniences/head-first','170,electronic,idm,atmospheric drum & bass,autonomic,dnb,drum & bass,electronica,experimental,glitch,jungle,California',12],
-  ['Dead Jungle','Papa Gee, T-Kay, Veak',3207765701,'thefoundation007/dead-jungle','electronic,the foundation,uk jungle,breakbeat,dark jungle,dnb,drum and bass,dub,jungle,reggae,San Diego',7.99],
-  ['Plasticman Remastered (Deluxe Edition)','Plastician',3588195683,'plastician/plasticman-remastered-deluxe-edition','beats,electronic,experimental,grime,wave,bass music,classic grime,plastician,plasticman,rap,remastered,remasters,retro,vintage,vinyl,Croydon',12,'GBP'],
-  ['wipE\'out\'\' - The Zero Gravity Soundtrack Vol. 2','CoLD SToRAGE',1173387373,'coldstorage/wipeout-the-zero-gravity-soundtrack-vol-2','drum & bass,electro,electronic,electronica,games,idm,pop,wipeout,braindance,breakbeat,jungle,trance,videogame music,Switzerland',14.5,'EUR'],
-  ['Fiber\u200b-\u200bOptic Fur & 3D\u200b-\u200bPrinted Bones','Sophiaaaahjkl;8901',3434650098,'suite309/fiber-optic-fur-3d-printed-bones','electronic,experimental,idm,breakcore,edm,experimental electronic,footwork,glitch,juke,lgbt,noise,plunderphonics,transgender,vaporwave,Cleveland',7.99],
-  ['Nook Shot / Commodo Remix','Hi5ghost / Yuseemi',2639316665,'hi5ghost/nook-shot-commodo-remix','electronic,trap,bandulu records,black acre,commodo,dancehall,deep medi,dubstep,grime,hi5ghost,nook shot,reggae,Bristol',3.5,'GBP'],
-  ['Signum','P·A·L',1589447667,'aufnahmeundwiedergabe/signum','cold wave,industrial,minimal synth,post punk,power electronics,punk,ant-zen,p·a·l,rhythm & noise,rhythmic noise,wumpscut,Berlin',12,'EUR'],
-  ['The Fall Of Math (deluxe edition)','65daysofstatic',3880701155,'birdsrobe/the-fall-of-math-deluxe-edition','65daysofstatic,alternative,math rock,post metal,post rock,progressive,electronica,retreat retreat,the fall of math,Sydney',15,'AUD'],
-  ['Eyes Of Madness','Lostsoundbytes',606032228,'lifeformsrec/eyes-of-madness','electronic,experimental,techno,acid,ambient,dub,dubstep,electro,Glasgow',8,'GBP'],
-  ['In and Out EP','Impérieux',1545126229,'macrorec/in-and-out-ep','acoustic,bass,bulgaria,electronic,experimental,house,techno,bass music,Berlin',8,'EUR'],
-  ['Calanhi','/DL/MS/',4257600502,'dlms/calanhi','electronic,bass music,electric sweat music,electro,electronica,hi-tech funk,techno,techno bass,Vienna',10,'EUR']
+  ['Head First','Akuratyde',1044798647,'modernconveniences/album/head-first','170,electronic,idm,atmospheric drum & bass,autonomic,dnb,drum & bass,electronica,experimental,glitch,jungle,California',12],
+  ['Dead Jungle','Papa Gee, T-Kay, Veak',3207765701,'thefoundation007/album/dead-jungle','electronic,the foundation,uk jungle,breakbeat,dark jungle,dnb,drum and bass,dub,jungle,reggae,San Diego',7.99],
+  ['Plasticman Remastered (Deluxe Edition)','Plastician',3588195683,'plastician/album/plasticman-remastered-deluxe-edition','beats,electronic,experimental,grime,wave,bass music,classic grime,plastician,plasticman,rap,remastered,remasters,retro,vintage,vinyl,Croydon',12,'GBP'],
+  ['EXTENDED - DJ Sliink (Football Anthem)','DJ Sliink',3245189683,'djsliink/track/extended-dj-sliink-football-anthem','dj sliink,electronic,extended mix,jersey club,anthem,football,jersey club music,r&b hip hop soul,remix,sports,sports music,Newark',4],
+  ['Fiber\u200b-\u200bOptic Fur & 3D\u200b-\u200bPrinted Bones','Sophiaaaahjkl;8901',3434650098,'suite309/album/fiber-optic-fur-3d-printed-bones','electronic,experimental,idm,breakcore,edm,experimental electronic,footwork,glitch,juke,lgbt,noise,plunderphonics,transgender,vaporwave,Cleveland',7.99],
+  ['Ahuacatl','Electrocado',4139701068,'electrocado/track/ahuacatl','electronic,electronica,glitch hop,idm,psytrance,australia,breaks,dubstep,electro,electrocado,glitch,mr. bill,ryanosaurus rex,sydney,Sydney',0],
+  ['Artful Dodger (feat. Craig David) - Re-Rewind (POLO LILLI Edit)','POLO LILLI',2689174183,'polo-lilli/track/artful-dodger-feat-craig-david-re-rewind-polo-lilli-edit','160,electronic,ukg,bass,bmore club,breaks,dnb,footwork,juke,jungle,Bristol',0,'GBP'],
+  ['The Fall Of Math (deluxe edition)','65daysofstatic',3880701155,'birdsrobe/album/the-fall-of-math-deluxe-edition','65daysofstatic,alternative,math rock,post metal,post rock,progressive,electronica,retreat retreat,the fall of math,Sydney',15,'AUD'],
+  ['Eyes Of Madness','Lostsoundbytes',606032228,'lifeformsrec/album/eyes-of-madness','electronic,experimental,techno,acid,ambient,dub,dubstep,electro,Glasgow',8,'GBP'],
+  ['In and Out EP','Impérieux',1545126229,'macrorec/album/in-and-out-ep','acoustic,bass,bulgaria,electronic,experimental,house,techno,bass music,Berlin',8,'EUR'],
+  ['Charlie B - Little Man 160 Rework','Charlie B',453896070,'charliebsounds/track/charlie-b-little-man-160-rework','160,drum & bass,electronic,footwork jungle,breaks,dnb,drum and bass,dubstep ukg garage,footwork,halftime,jungle,rave,Manchester',0,'GBP']
 ].map(([title,artist,art,path,tags,price,currency='USD'],i) => ({
-  id:'a'+[533431769,4211770620,312948975,651558291,249042931,2271324898,112659653,1161923255,1902707586,3442332609,4276020837][i],
-  title,artist,art,url:`https://${path.replace('/','.bandcamp.com/album/')}`,
+  id:['a533431769','a4211770620','a312948975','t438181214','a249042931','t1020888406','t1126213446','a1161923255','a1902707586','a3442332609','t2391810483'][i],
+  title,artist,art,url:`https://${path.replace('/','.bandcamp.com/')}`,
   tags:tags.split(','),price,currency
 }))
 
@@ -562,7 +562,7 @@ async function load(name, refresh=false, navigating=false) {
     return {...item,...(fresh?detail:null)}
   })
   byId=new Map(items.map(item=>[item.id,item]))
-  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['a4211770620','a312948975','a2271324898'],skipped:['a651558291']})
+  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['a4211770620','a312948975','t1020888406'],skipped:['t438181214']})
   queue=plan.queue.filter(id=>byId.has(id))
   skipped=new Set(plan.skipped)
   $('#hide').checked=!!plan.hide
