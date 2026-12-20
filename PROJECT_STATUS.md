@@ -437,3 +437,17 @@ the 80px empty drop target, balanced width allocation, price clearance, all
 immutable and the wishlist API answered from the edge cache. Live endpoints
 returned 718 releases, 100 on the next page and seven tags with a USD 13
 price. Local checks: 79 built browser and 19 parser tests passed.
+
+2026-12-20 (fifteenth deployment) - kept row purchase actions as links,
+using a struck-through currency symbol only when a digital purchase is
+unavailable, and rewrote detail failure recovery copy to name prices and
+tags plainly. Checked the candidate HTML byte for byte against the local
+build, matched all four hashed assets and verified wishlist, pagination and
+release-detail API responses before promoting `dpl_J1s5VnGCEkScy8SkxKejQa2jxnmj`
+to https://bandcamp-wishlist-list.vercel.app/. Build `bfd6a32528` passed all
+17 production browser checks, including purchase links, explicit retry text,
+footer age, width allocation, all 718 live rows and queue persistence. HTML
+revalidates, all four assets are immutable and the wishlist API answered
+from the edge cache. Live endpoints returned 718 releases, 100 on the next
+page and seven tags with a USD 13 price. Local checks: 81 built browser and
+19 parser tests passed.
