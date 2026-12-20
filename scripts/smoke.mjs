@@ -142,7 +142,7 @@ check('help exposes a build or local-development marker',await evaluate(`/^(Loca
 check('footer reports local publication state',await evaluate(`/^(Local development build|Build [0-9a-f]{10} - not published)$/.test(document.querySelector('#published').textContent)`))
 check('footer publication age handles fresh and elapsed builds',await evaluate(`publicationAge(999)==='just now' && publicationAge(120e3)==='2 minutes ago'`))
 check('view menu groups interface, wishlist and Buy next options in order',await evaluate(`(()=>{
- const expected=['ui-size','theme','dark','tight','convert','compact-table','tag-count','nowrap','wide','hover-actions','hide','queue-position','compact-queue','backups']
+ const expected=['ui-size','theme','dark','tight','convert','compact-table','tag-count','nowrap','wide','hover-actions','hide','queue-position','compact-queue','backups','reset-view']
  const actual=[...document.querySelector('#appearance').children].map(element=>element.id||(element.classList.contains('switch')&&element.querySelector('input')?.id)||element.classList[0]).filter(Boolean)
  return expected.join('|')===actual.join('|')
 })()`))
@@ -261,6 +261,35 @@ check('purchase actions stay links as availability becomes known',Object.values(
  purchaseActions.unavailable.unavailable&&purchaseActions.unavailable.title.includes('unavailable')&&
  !purchaseActions.free.unavailable&&purchaseActions.free.text==='€'&&
  !purchaseActions.unknown.unavailable&&purchaseActions.unknown.text==='¤',JSON.stringify(purchaseActions))
+
+// Reset returns every View menu control and queue presentation preference to
+// its markup default without erasing queued or skipped releases.
+await setAppearance({uiSize:1.9,theme:'ocean',dark:true,tight:true,convert:false,'compact-table':false,tagsShown:2,
+ nowrap:true,wide:true,'hover-actions':true,placement:'side','compact-queue':false,folded:true,floatBottom:200})
+const reset=await evaluate(`(async()=>{
+ document.querySelector('#hide').click()
+ document.querySelector('#appearance').showPopover()
+ document.querySelector('#reset-view').click()
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+ const appearance=JSON.parse(localStorage.getItem('wishcrate:appearance')||'{}')
+ const plan=JSON.parse(localStorage.getItem('wishcrate:plan:')||'{}')
+ const q=document.querySelector('#queue')
+ return {keys:Object.keys(appearance).length,hash:location.hash,
+  zoom:getComputedStyle(document.documentElement).getPropertyValue('--ui-size').trim(),
+  theme:document.documentElement.dataset.theme,dark:document.documentElement.classList.contains('dark'),
+  convert:document.querySelector('#convert').checked,compactTable:document.documentElement.classList.contains('compact-table'),
+  tagsAll:document.querySelector('#tag-count input[value="0"]').checked,
+  widthOptions:!document.querySelector('#nowrap').checked&&!document.querySelector('#wide').checked&&!document.querySelector('#hover-actions').checked,
+  hide:document.querySelector('#hide').checked,placement:document.documentElement.dataset.placement,
+  compactQueue:document.documentElement.classList.contains('compact-queue'),folded:document.documentElement.classList.contains('folded'),
+  queuePosition:getComputedStyle(q).position,bottom:parseFloat(getComputedStyle(q).bottom),
+  rows:document.querySelectorAll('tbody tr').length,queued:queue.length,skipped:skipped.size,storedSkipped:plan.skipped?.length}
+})()`)
+check('reset link restores default view state without erasing plan',reset.keys===0&&reset.hash===''&&reset.zoom==='1.35'&&
+ reset.theme===''&&!reset.dark&&reset.convert&&reset.compactTable&&reset.tagsAll&&reset.widthOptions&&!reset.hide&&
+ reset.placement==='floating'&&reset.compactQueue&&!reset.folded&&reset.queuePosition==='fixed'&&reset.bottom===64&&
+ reset.rows===11&&reset.queued===3&&reset.skipped===1&&reset.storedSkipped===1,JSON.stringify(reset))
+await setAppearance({})
 
 // Keyboard movement and persistence, measured with the player closed so the
 // viewport edge is the only clamp

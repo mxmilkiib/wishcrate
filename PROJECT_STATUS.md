@@ -151,6 +151,10 @@ replacing plans. The file never goes to the server.
 - The header holds the loaded release count beside the user identity and the
   display-currency selector. Hide skipped remains a per-user filter but is
   exposed in the View menu rather than stored as an appearance preference.
+  Reset view options restores the menu defaults, expands Buy next and returns
+  it to the default floating position, clears the explicit dark-mode choice so
+  the browser setting applies, and turns Hide skipped off without deleting
+  queue or skipped-release data.
 - Selecting a wishlist stores the username in browser history state rather
   than the address bar. The link beside Refresh includes `?user=` for sharing.
   Opening that link takes precedence over the saved username. Switching lists

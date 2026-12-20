@@ -257,16 +257,21 @@ $('#fold').onclick=()=>{
   fitColumns()
   if (!appearance.folded && !floatingActive()) $('#queue').scrollIntoView({block:'nearest'})
 }
-for (const input of document.querySelectorAll('#appearance input[type=checkbox]:not(#hide)')) {
-  input.checked=appearance[input.id]??input.defaultChecked
-  document.documentElement.classList.toggle(input.id,input.checked)
+const viewSwitches=[...document.querySelectorAll('#appearance input[type=checkbox]:not(#hide):not(#dark)')]
+function applyViewSwitch(input,value,sideEffects=true) {
+  input.checked=value
+  document.documentElement.classList.toggle(input.id,value)
+  if (!sideEffects) return
+  if (input.id==='compact-table') measuredReleases.clear()
+  if (['hover-actions','wide','nowrap','tight','compact-table'].includes(input.id)) fitColumns()
+  if (input.id==='convert') render()
+}
+for (const input of viewSwitches) {
+  applyViewSwitch(input,appearance[input.id]??input.defaultChecked,false)
   input.onchange=()=>{
-    document.documentElement.classList.toggle(input.id,input.checked)
     appearance[input.id]=input.checked
     save('appearance',appearance)
-    if (input.id==='compact-table') measuredReleases.clear()
-    if (['hover-actions','wide','nowrap','tight','compact-table'].includes(input.id)) fitColumns()
-    if (input.id==='convert') render()
+    applyViewSwitch(input,input.checked)
   }
 }
 // Follow the browser's dark mode until the user picks a side explicitly.
@@ -278,7 +283,11 @@ function applyDark() {
 }
 applyDark()
 systemDark.onchange=()=>{ if (appearance.dark==null) applyDark() }
-$('#dark').addEventListener('change',()=>{ appearance.dark=$('#dark').checked })
+$('#dark').addEventListener('change',()=>{
+  appearance.dark=$('#dark').checked
+  save('appearance',appearance)
+  applyDark()
+})
 const tagCount=$('#tag-count')
 const savedChoice=[...tagCount.elements].find(input=>input.value===String(appearance.tagsShown))
 if (savedChoice) savedChoice.checked=true
@@ -319,6 +328,50 @@ document.documentElement.dataset.theme=themePicker.querySelector(':checked').val
 themePicker.onchange=event=>{
   document.documentElement.dataset.theme=appearance.theme=event.target.value
   save('appearance',appearance)
+}
+function defaultOption(group) {
+  return [...group.elements].find(input=>input.defaultChecked)
+}
+function resetViewOptions() {
+  for (const input of viewSwitches) {
+    delete appearance[input.id]
+    applyViewSwitch(input,input.defaultChecked,false)
+  }
+  delete appearance.dark
+  applyDark()
+  const placementOption=defaultOption(placement)
+  delete appearance.placement
+  placementOption.checked=true
+  $('.layout').dataset.placement=document.documentElement.dataset.placement=placementOption.value
+  delete appearance.folded
+  delete appearance.floatBottom
+  setFolded(false)
+  applyFloatBottom()
+  updateScrollControls()
+  const tagOption=defaultOption(tagCount)
+  delete appearance.tagsShown
+  tagOption.checked=true
+  tagLimit=Number(tagOption.value)
+  const sizeOption=defaultOption(uiSize)
+  delete appearance.uiSize
+  sizeOption.checked=true
+  applySize()
+  measuredReleases.clear()
+  measuredPrices.clear()
+  const themeOption=defaultOption(themePicker)
+  delete appearance.theme
+  themeOption.checked=true
+  document.documentElement.dataset.theme=themeOption.value
+  const hideSkipped=$('#hide').checked
+  $('#hide').checked=false
+  if (items && hideSkipped) persist()
+  save('appearance',appearance)
+  render()
+  fitColumns()
+}
+$('#reset-view').onclick=event=>{
+  event.preventDefault()
+  resetViewOptions()
 }
 const queuedItems = () => queue.map(id => byId.get(id))
 function persist() {
@@ -752,7 +805,7 @@ currencySelect.onchange=()=>{
   render()
 }
 function converted(i) {
-  if (appearance.convert===false) return i
+  if (!$('#convert').checked) return i
   if (!i.price || !rates[currency] || !rates[i.currency] || currency===i.currency) return i
   return {price:i.price*rates[currency]/rates[i.currency],currency}
 }

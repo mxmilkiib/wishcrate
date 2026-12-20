@@ -71,7 +71,10 @@ and show every tag for each release. Saved choices take precedence. Queued rows
 use the theme colour and show their position. When Buy next is floating, drag
 the vertical-arrow control in its header to move it up or down the right edge;
 the position is stored in the browser. Tighter section spacing also compacts
-the search controls.
+the search controls. **Reset view options** at the bottom of the View menu
+restores the interface defaults, including Buy next placement, folding and
+floating position. Dark mode returns to the browser setting. Queues and
+skipped-release choices are kept, though hidden skipped rows become visible.
 
 Try not to wrap genre tags and Try not to wrap release names both use the
 available desktop width. The first biases space toward complete tag rows; the
