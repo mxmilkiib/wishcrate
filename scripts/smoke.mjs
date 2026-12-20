@@ -107,7 +107,13 @@ async function waitFor(expression,timeout=15000) {
     if (await evaluate(expression)) return
     await new Promise(r=>setTimeout(r,150))
   }
-  throw new Error('Timed out waiting for '+expression)
+  let state=''
+  try {
+    state=JSON.stringify(await evaluate(`(()=>({ready:document.readyState,dialog:!!document.querySelector('#restore')?.open,
+     rows:document.querySelectorAll('tbody tr').length,currency:document.querySelector('#currency')?.value,
+     err:document.querySelector('#restore-error')?.textContent||'',url:location.href}))()`))
+  } catch (e) { state='probe failed: '+e.message }
+  throw new Error('Timed out waiting for '+expression+' state '+state)
 }
 async function emulate(width,height=850) {
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<701})
