@@ -681,3 +681,28 @@ immutable and the wishlist API answered from the edge cache. Live
 endpoints returned 718 releases, 100 on the next page and seven tags
 with a USD 13 price. Local checks: 104 built browser and 19 parser
 tests passed.
+
+2026-12-21 (twenty-seventh deployment) - recruited the demo list from
+@mxmilkiib's real wishlist: eleven albums carrying nine to sixteen tags
+each instead of the old two-to-three-tag curation, with authentic
+artwork, mixed currencies and Bandcamp's own title messiness (zero-width
+spaces included, written as visible escapes in the source). The seeded
+first-use queue moved to the corresponding new releases. The width-preference
+tests needed recalibration rather than plain updates: rows under measurement
+are now neutralised except the crafted ones, crafted tag lists sit centrally
+in their viable width windows with slack for cross-environment font metrics,
+and the tag-balance test builds deterministic chips instead of cloning the
+richest row. The production harness turned out never to have been committed
+and was lost with the uncommitted tree, so `scripts/production.mjs` is now
+reconstructed and tracked: leaner than its predecessor but covering the live
+API, edge caching, immutable assets, first-use geometry, the demo render,
+queue persistence and live-row tag balancing. Checked the candidate HTML
+byte for byte against the local build, matched all four hashed assets and
+verified wishlist, pagination and release-detail responses before promoting
+`dpl_31RCfNMAzRA4wFnDmENeEHR6G8K8` to
+https://bandcamp-wishlist-list.vercel.app/. Build `405ab07a47` passed
+all 25 production checks. HTML revalidates, all four assets are immutable
+and the wishlist API answered from the edge cache. Live endpoints returned
+855 releases, 100 on the next page and live details with tags and prices.
+Local checks: 103 development browser, 104 built browser and 19 parser
+tests passed.
