@@ -563,3 +563,21 @@ queue persistence. HTML revalidates, all four assets are immutable and the
 wishlist API answered from the edge cache. Live endpoints returned 718
 releases, 100 on the next page and seven tags with a USD 13 price. Local
 checks: 92 built browser and 19 parser tests passed.
+
+2026-12-20 (twenty-second deployment) - inset the search row ends
+proportionally (2.5% up to 32px) beyond 1000px of post-zoom page width
+unless tighter spacing is active, tightened the compact Buy next banner to
+50px with 8px vertical padding when floating, reduced compact totals
+padding to 6px and the compact estimated-total figure to 17px. Checked the
+candidate HTML byte for byte against the local build, matched all four
+hashed assets and verified wishlist, pagination and release-detail API
+responses before promoting `dpl_M1UdkDiqpiT7MXqCrB6CivdBKFt8` to
+https://bandcamp-wishlist-list.vercel.app/. Build `5fb3bcbd9e` passed all
+31 production browser checks, including the wide search-row inset, the
+compact inner-edge measurements, all 718 live rows and queue persistence.
+HTML revalidates, all four assets are immutable and the wishlist API
+answered from the edge cache. Live endpoints returned 718 releases, 100 on
+the next page and seven tags with a USD 13 price. Resolved padding and
+font-size values are not zoom-adjusted in Chromium the way border widths
+are, so the harnesses measure them uncorrected. Local checks: 95 built
+browser and 19 parser tests passed.
