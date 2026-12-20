@@ -299,6 +299,12 @@ Before deploying, run `node scripts/smoke.mjs` for the layout regression
 checks and `python3 -m unittest discover -s tests` for the parser tests.
 The smoke script starts the Python server if needed, drives headless
 Chromium against the deterministic demo list and exits non-zero on failure.
+The demo rows carry real tag-rich releases from @mxmilkiib, so width tests
+first neutralise every row's tags and titles, then craft the rows they
+measure. `setAppearance` reloads the page and wipes in-page sample mutations,
+so overrides belong after the final reload, and crafted tag lists need slack
+against the column widths they exercise because fonts measure differently
+across environments.
 The parser tests run offline against trimmed real-world fixtures in
 `tests/fixtures/`, regenerated with `python3 scripts/harvest_fixtures.py`; running it with `--check`
 checks that both live pages and committed fixtures still parse without

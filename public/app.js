@@ -29,19 +29,19 @@ for (const shortcut of document.querySelectorAll('.shortcut')) {
 }
 
 const samples = [
-  ['Awake','Tycho',3370493783,'tycho/awake','Ambient,Electronic',10],
-  ['Cascade','Floating Points',3720949005,'floatingpoints/cascade','Electronic,House,Jazz',9],
-  ['Mordechai','Khruangbin',911513519,'khruangbin/mordechai','Funk,Psychedelic',10],
-  ['There Is Love In You','Four Tet',3028234383,'fourtet/there-is-love-in-you','Electronic,Ambient,IDM',5,'GBP'],
-  ['Black Focus','Yussef Kamaal',2077159990,'yussefkamaal/black-focus','Jazz,Broken Beat',9,'GBP'],
-  ['Fragments','Bonobo',1926443246,'bonobomusic/fragments','Downtempo,Electronic',10],
-  ['Inner Song','Kelly Lee Owens',1503838412,'kellyleeowens/inner-song','Dream Pop,Techno',13],
-  ['Persona','Rival Consoles',3859105941,'rivalconsoles/persona','Electronic,Ambient',9,'GBP'],
-  ['MAHAL','Toro y Moi',140446860,'toroymoi/mahal','Psychedelic,Pop',10],
-  ['Immunity','Jon Hopkins',36221028,'jonhopkins/immunity','Electronic,Ambient',9.99,'GBP'],
-  ['3FOR82','Machinedrum',2165546291,'machinedrum/3for82','Bass,Drum & Bass',10]
+  ['Head First','Akuratyde',1044798647,'modernconveniences/head-first','170,electronic,idm,atmospheric drum & bass,autonomic,dnb,drum & bass,electronica,experimental,glitch,jungle,California',12],
+  ['Dead Jungle','Papa Gee, T-Kay, Veak',3207765701,'thefoundation007/dead-jungle','electronic,the foundation,uk jungle,breakbeat,dark jungle,dnb,drum and bass,dub,jungle,reggae,San Diego',7.99],
+  ['Plasticman Remastered (Deluxe Edition)','Plastician',3588195683,'plastician/plasticman-remastered-deluxe-edition','beats,electronic,experimental,grime,wave,bass music,classic grime,plastician,plasticman,rap,remastered,remasters,retro,vintage,vinyl,Croydon',12,'GBP'],
+  ['wipE\'out\'\' - The Zero Gravity Soundtrack Vol. 2','CoLD SToRAGE',1173387373,'coldstorage/wipeout-the-zero-gravity-soundtrack-vol-2','drum & bass,electro,electronic,electronica,games,idm,pop,wipeout,braindance,breakbeat,jungle,trance,videogame music,Switzerland',14.5,'EUR'],
+  ['Fiber\u200b-\u200bOptic Fur & 3D\u200b-\u200bPrinted Bones','Sophiaaaahjkl;8901',3434650098,'suite309/fiber-optic-fur-3d-printed-bones','electronic,experimental,idm,breakcore,edm,experimental electronic,footwork,glitch,juke,lgbt,noise,plunderphonics,transgender,vaporwave,Cleveland',7.99],
+  ['Nook Shot / Commodo Remix','Hi5ghost / Yuseemi',2639316665,'hi5ghost/nook-shot-commodo-remix','electronic,trap,bandulu records,black acre,commodo,dancehall,deep medi,dubstep,grime,hi5ghost,nook shot,reggae,Bristol',3.5,'GBP'],
+  ['Signum','P·A·L',1589447667,'aufnahmeundwiedergabe/signum','cold wave,industrial,minimal synth,post punk,power electronics,punk,ant-zen,p·a·l,rhythm & noise,rhythmic noise,wumpscut,Berlin',12,'EUR'],
+  ['The Fall Of Math (deluxe edition)','65daysofstatic',3880701155,'birdsrobe/the-fall-of-math-deluxe-edition','65daysofstatic,alternative,math rock,post metal,post rock,progressive,electronica,retreat retreat,the fall of math,Sydney',15,'AUD'],
+  ['Eyes Of Madness','Lostsoundbytes',606032228,'lifeformsrec/eyes-of-madness','electronic,experimental,techno,acid,ambient,dub,dubstep,electro,Glasgow',8,'GBP'],
+  ['In and Out EP','Impérieux',1545126229,'macrorec/in-and-out-ep','acoustic,bass,bulgaria,electronic,experimental,house,techno,bass music,Berlin',8,'EUR'],
+  ['Calanhi','/DL/MS/',4257600502,'dlms/calanhi','electronic,bass music,electric sweat music,electro,electronica,hi-tech funk,techno,techno bass,Vienna',10,'EUR']
 ].map(([title,artist,art,path,tags,price,currency='USD'],i) => ({
-  id:'a'+[2414419453,1204527868,2357320501,2384954380,1841959426,397431580,4180907877,3340619266,2855467910,414184384,861575204][i],
+  id:'a'+[533431769,4211770620,312948975,651558291,249042931,2271324898,112659653,1161923255,1902707586,3442332609,4276020837][i],
   title,artist,art,url:`https://${path.replace('/','.bandcamp.com/album/')}`,
   tags:tags.split(','),price,currency
 }))
@@ -562,7 +562,7 @@ async function load(name, refresh=false, navigating=false) {
     return {...item,...(fresh?detail:null)}
   })
   byId=new Map(items.map(item=>[item.id,item]))
-  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['a1204527868','a2357320501','a397431580'],skipped:['a1841959426']})
+  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['a4211770620','a312948975','a2271324898'],skipped:['a651558291']})
   queue=plan.queue.filter(id=>byId.has(id))
   skipped=new Set(plan.skipped)
   $('#hide').checked=!!plan.hide

@@ -198,7 +198,7 @@ const initial=await evaluate(`(()=>{
  document.querySelector('#queue-move').dispatchEvent(new KeyboardEvent('keydown',{key:'End'}))
  const nav=document.querySelector('#scroll-controls').getBoundingClientRect()
  const player=document.querySelector('#player').getBoundingClientRect()
- const title=[...document.querySelectorAll('.release .meta a')].find(a=>a.textContent==='There Is Love In You')
+ const title=[...document.querySelectorAll('.release .meta a')].find(a=>a.textContent.startsWith('wipE'))
  const range=document.createRange()
  range.selectNodeContents(title)
  const lines=[...range.getClientRects()].map(rect=>rect.width)
@@ -423,6 +423,18 @@ const widths=await evaluate(`(()=>{
 })()`)
 check('release-name preference changes width while floating',widths.wide>widths.narrow,JSON.stringify(widths))
 
+// Neutralise every row so width preferences can only expand for controlled content.
+await evaluate(`(()=>{
+ for (const sample of samples) {
+  sample.tags=['electronic','ambient']
+  if (samples.indexOf(sample)>2) {
+   sample.title='EP'
+   sample.artist='A'
+  }
+ }
+ return load('')
+})()`)
+
 // Tags that already fit must not widen the layout at all.
 const fitting=await evaluate(`(async()=>{
  const width=()=>document.querySelector('main.wrap').offsetWidth
@@ -453,8 +465,15 @@ check('move handle hidden and inline bottom cleared outside floating',side.handl
 await emulate(1920,900)
 await setAppearance({placement:'side',folded:false,uiSize:1.35})
 await evaluate(`(()=>{
- samples[0].tags=['experimental','ambient','avant','experimental electronic','new age','synth','Chicago','electronic']
- samples[1].tags=['jazz','ambient','ambient jazz','bassoon','electronic jazz','experimental','experimental ambient','free jazz','spiritual jazz','Brooklyn']
+ for (const sample of samples) {
+  sample.tags=['electronic','ambient']
+  if (samples.indexOf(sample)>2) {
+   sample.title='EP'
+   sample.artist='A'
+  }
+ }
+ samples[0].tags=['experimental','ambient','avant','experimental electronic','new age','synth','electronic']
+ samples[1].tags=['jazz','ambient','ambient jazz','bassoon','electronic jazz','experimental','Brooklyn']
  samples[2].title='A longer title that can use the extra space in the Release column'
  return load('')
 })()`)
@@ -498,8 +517,8 @@ check('release preference expands further than balanced mode',wideLayout.release
 const proportion=await evaluate(`(async()=>{
  const settle=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))
  const keep=[samples[0].tags,samples[1].tags]
- samples[0].tags=['experimental','ambient','avant garde','new age','synth']
- samples[1].tags=['jazz','ambient','bassoon','free jazz','spiritual jazz']
+ samples[0].tags=['experimental','ambient','avant garde','new age','synth','Chicago','electronic']
+ samples[1].tags=['jazz','ambient','ambient jazz','bassoon','free jazz','Brooklyn']
  for (const id of ['nowrap','wide']) if (document.querySelector('#'+id).checked) document.querySelector('#'+id).click()
  load('')
  await settle()
@@ -725,7 +744,8 @@ check('tight folded Buy next bar slims its inner vertical edges',foldedBar.folde
 
 const tagBalance=await evaluate(`(async()=>{
  const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
- const box=[...document.querySelectorAll('tbody .tags')].sort((a,b)=>b.children.length-a.children.length)[0]
+ const box=document.querySelector('tbody .tags')
+ box.innerHTML=['Electronic','House','Jazz'].map(text=>'<span class="tag">'+text+'</span>').join('')
  const originals=[...box.querySelectorAll('.tag,.more')]
  for (let round=0;round<3;round++) for (const chip of originals) box.appendChild(chip.cloneNode(true))
  box.style.width='300px'
@@ -747,6 +767,7 @@ const tagBalance=await evaluate(`(async()=>{
  box.style.textWrap=''
  box.style.width=''
  ;[...box.querySelectorAll('.tag,.more')].slice(originals.length).forEach(chip=>chip.remove())
+ box.innerHTML=tagList(items[0].tags)
  fitColumns()
  const ratio=widths=>Math.min(...widths)/Math.max(...widths)
  return {balanced:balanced.map(Math.round),greedy:greedy.map(Math.round),balancedRatio:ratio(balanced),greedyRatio:ratio(greedy),
@@ -804,7 +825,7 @@ const reuse=await evaluate(`(()=>{
  sort.value='old'
  sort.dispatchEvent(new Event('change'))
  const sorted=body.rows[0]===last
- search.value='Awake'
+ search.value='Head First'
  search.dispatchEvent(new Event('input'))
  const filtered=body.rows[0]===first && !last.isConnected
  search.value=''
@@ -820,30 +841,30 @@ check('sorting and filtering reuse release rows and artwork',reuse.sorted&&reuse
 await evaluate(`document.querySelector('tbody [data-action=toggle]').focus()`)
 await press('ArrowDown',40)
 check('Down focuses the same action on the next release',await evaluate(`document.activeElement.matches('[data-action=toggle]') &&
- document.activeElement.closest('tr').sectionRowIndex===1 && document.activeElement.getAttribute('aria-label').includes('Cascade')`))
+ document.activeElement.closest('tr').sectionRowIndex===1 && document.activeElement.getAttribute('aria-label').includes('Dead Jungle')`))
 await press('ArrowUp',38)
 await press('Enter',13)
 check('keyboard queue edits announce the release and preserve focus',await evaluate(`document.activeElement.closest('tr')?.classList.contains('queued') &&
- document.querySelector('#plan-status').textContent.includes('Awake')`))
+ document.querySelector('#plan-status').textContent.includes('Head First')`))
 await evaluate(`document.querySelector('#list .entry:last-child').focus()`)
 await press('ArrowUp',38)
 check('keyboard reordering follows the moved release',await evaluate(`document.activeElement===document.querySelector('#list').children[2] &&
- document.activeElement.getAttribute('aria-label').includes('Awake')`))
-check('queue entries and controls expose release names',await evaluate(`document.activeElement.getAttribute('aria-label').includes('Awake by Tycho') &&
- document.activeElement.querySelector('[data-action=toggle]').getAttribute('aria-label').includes('Remove Awake')`))
+ document.activeElement.getAttribute('aria-label').includes('Head First')`))
+check('queue entries and controls expose release names',await evaluate(`document.activeElement.getAttribute('aria-label').includes('Head First by Akuratyde') &&
+ document.activeElement.querySelector('[data-action=toggle]').getAttribute('aria-label').includes('Remove Head First')`))
 await evaluate(`document.activeElement.querySelector('[data-action=toggle]').focus()`)
 await press('Enter',13)
 check('removing a queue item leaves focus on its neighbour',await evaluate(`document.activeElement===document.querySelector('#list .entry:last-child [data-action=toggle]')`))
 await evaluate(`document.querySelector('#hide').click();document.querySelector('tbody [data-action=skip]').focus()`)
 await press('Enter',13)
 check('hiding a skipped row keeps the next skip button focused',await evaluate(`document.activeElement===document.querySelector('tbody [data-action=skip]') &&
- document.activeElement.getAttribute('aria-label').includes('Cascade')`))
+ document.activeElement.getAttribute('aria-label').includes('Dead Jungle')`))
 await evaluate(`document.querySelector('#hide').click();localStorage.removeItem('wishcrate:plan:')`)
 await reload()
 
 const filtered=await evaluate(`(()=>{
  const search=document.querySelector('#search')
- search.value='Awake'
+ search.value='Head First'
  search.dispatchEvent(new Event('input'))
  return document.querySelectorAll('tbody tr').length===1 && document.querySelector('#player-next').disabled
 })()`)
