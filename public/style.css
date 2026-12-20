@@ -413,13 +413,14 @@ dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underli
 .compact-table .meta span,.compact-queue .entry .meta span {font-size:12px;margin-top:0}
 .compact-table .tag {padding:3px 6px}
 .compact-queue .entry {min-height:48px;gap:7px;padding:3px 10px}
-.compact-queue .banner {height:76px;padding:12px 18px}
+.compact-queue .banner {height:72px;padding:10px 18px}
 .compact-queue .crate,[data-placement="top"] .crate,[data-placement="floating"] .crate {height:100%}
 .compact-queue h2 {font-size:21px}
 .compact-queue .banner p {font-size:12px;margin-top:2px}
 .compact-queue .banner br {display:none}
 .compact-queue .drop {height:38px;margin:6px 12px 10px}
-.compact-queue .totals {padding:10px 14px}
+.compact-queue .totals {padding:6px 14px}
+.compact-queue .totals strong {font-size:17px}
 .compact-queue .moves {gap:2px}
 
 @media(hover:hover) {
@@ -451,7 +452,7 @@ dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underli
 @container (max-width:400px) {
   .brand-text small {display:none}
   .compact-queue .banner p {display:none}
-  .compact-queue .banner {height:54px}
+  .compact-queue .banner {height:50px}
 }
 
 html:not(.folded) [data-placement="top"] #queue {position:static;grid-row:1;max-height:calc(var(--viewport-height) * .7)}
@@ -464,8 +465,9 @@ html:not(.folded) [data-placement="floating"] #queue {
   box-shadow:0 8px 36px #0003
 }
 html:not(.folded) [data-placement="floating"] .banner {height:auto;padding:14px 18px}
-html.compact-queue:not(.folded) [data-placement="floating"] .banner {height:54px;padding:10px 14px}
+html.compact-queue:not(.folded) [data-placement="floating"] .banner {height:50px;padding:8px 14px}
 html.compact-queue:not(.folded) [data-placement="floating"] .banner p {display:none}
+html.compact-queue:not(.folded) [data-placement="top"] .banner {padding:10px 18px}
 html:not(.folded) [data-placement="floating"] #list:empty+.drop {height:80px}
 html:not(.folded) [data-placement="floating"] #queue-move {display:grid;cursor:grab;touch-action:none}
 html:not(.folded) [data-placement="floating"] #queue-move:active {cursor:grabbing}
