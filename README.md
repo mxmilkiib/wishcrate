@@ -28,7 +28,9 @@ and pull requests. The workflow uses the Ubuntu runner's preinstalled Chrome
 and needs no secrets or project-specific services. It stamps the page just
 like Vercel does. The short build ID appears at the bottom of Help on
 deployed pages, so a long-lived tab can be compared with the current
-deployment. To compare a local checkout without changing it, run
+deployment. The page footer uses the HTML response's Last-Modified time to
+say how long ago that build was published; local pages say they are not
+published. To compare a local checkout without changing it, run
 `node scripts/stamp.mjs`.
 
 `node scripts/stamp.mjs --write` builds `dist/` without changing `public/`.

@@ -67,6 +67,34 @@ function save(key, data) {
     notice('Browser storage unavailable. Export a backup in View before leaving.')
   }
 }
+const relativeTime=new Intl.RelativeTimeFormat('en')
+function publicationAge(elapsed) {
+  const [unit,size]=[['day',864e5],['hour',36e5],['minute',6e4],['second',1e3]].find(([,size])=>elapsed>=size)||['second',1e3]
+  const amount=Math.floor(elapsed/size)
+  return amount?relativeTime.format(-amount,unit):'just now'
+}
+function updatePublished() {
+  const element=$('#published')
+  const build=$('#build').textContent
+  element.removeAttribute('datetime')
+  if (['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)) {
+    element.textContent=build==='Local development'?'Local development build':build+' - not published'
+    element.title='This page is being served locally.'
+    return
+  }
+  const published=Date.parse(document.lastModified)
+  if (!Number.isFinite(published)) {
+    element.textContent=build+' - publish time unavailable'
+    return
+  }
+  const elapsed=Math.max(0,Date.now()-published)
+  const stamp=new Date(published)
+  element.textContent=`${build} published ${publicationAge(elapsed)}`
+  element.dateTime=stamp.toISOString()
+  element.title=`Published ${stamp.toUTCString()}`
+}
+updatePublished()
+setInterval(updatePublished,15000)
 let user, items, queue, skipped, byId, dragging, loadingAll, listController, switching
 const appearance=read('appearance')||{}
 let interfaceZoom=1

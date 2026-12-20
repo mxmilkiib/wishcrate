@@ -96,6 +96,11 @@ inherits the theme accent through `currentColor`. Vercel serves `/assets/`
 with `max-age=31536000, immutable`; the HTML revalidates so a reload picks up
 changed URLs. Fonts, favicon and social image also cache for a year and need
 new URLs when replaced. Local development uses the original files in `public/`.
+The page footer displays the build identifier and derives its age from
+the HTML response's Last-Modified timestamp, refreshing the relative text
+every 15 seconds and exposing the exact UTC time in machine-readable form and
+as a tooltip. Locally served pages state that they are not published rather
+than treating the browser's fallback modification time as a deployment.
 
 ## Browser state
 

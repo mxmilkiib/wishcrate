@@ -137,6 +137,8 @@ await send('Network.setBlockedURLs',{urls:['https://*']})
 await emulate(1440)
 await reload()
 check('help exposes a build or local-development marker',await evaluate(`/^(Local development|Build [0-9a-f]{10})$/.test(document.querySelector('#build').textContent)`))
+check('footer reports local publication state',await evaluate(`/^(Local development build|Build [0-9a-f]{10} - not published)$/.test(document.querySelector('#published').textContent)`))
+check('footer publication age handles fresh and elapsed builds',await evaluate(`publicationAge(999)==='just now' && publicationAge(120e3)==='2 minutes ago'`))
 if (built) {
   check('deployed asset names match their contents',await evaluate(`(async()=>{
     const assets=[...document.querySelectorAll('script[src],link[rel=stylesheet],.crate use')]
