@@ -420,3 +420,17 @@ to https://bandcamp-wishlist-list.vercel.app/. Build `f6630940ae` passed all
 wrapping, price clearance and queue persistence. HTML revalidates, assets are
 immutable and the wishlist API answered from the edge cache. Local checks: 74
 built browser and 19 parser tests passed.
+
+2026-12-20 (fourteenth deployment) - balanced the tag and release width
+preferences, made width breakpoints follow the post-zoom layout width, added
+the publication-age footer and shortened the empty floating queue. Checked the
+candidate HTML byte for byte against the local build, matched all four hashed
+assets and verified wishlist, pagination and release-detail API responses
+before promoting `dpl_5gJrtUybXSajyUYcfTXvHCbzV25D` to
+https://bandcamp-wishlist-list.vercel.app/. Build `1ec0b7572f` passed all 15
+production browser checks, including footer age and exact publication time,
+the 80px empty drop target, balanced width allocation, price clearance, all
+718 live rows and queue persistence. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live endpoints
+returned 718 releases, 100 on the next page and seven tags with a USD 13
+price. Local checks: 79 built browser and 19 parser tests passed.
