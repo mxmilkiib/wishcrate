@@ -194,11 +194,15 @@ replacing plans. The file never goes to the server.
   arrow keys. Its distance from the bottom of the viewport is remembered and
   clamped in layout pixels after accounting for interface zoom. An open
   player reserves the bottom row for playback and navigation. An empty
-  floating queue uses an 80px rather than 115px drop target. Folding always
-  turns the queue into a compact strip above the list. Folding does not itself
-  select the expanded width preferences; the floating layout keeps the same
-  outer width and Release column, while a folded Side queue naturally leaves
-  the sidebar column free for the table.
+  floating queue uses an 80px rather than 115px drop target. Compact Buy next
+  reduces an expanded floating header to 54px and omits its explanatory
+  paragraph. Folding always turns the queue into a compact strip above the
+  list. Folding does not itself select the expanded width preferences; the
+  floating layout keeps the same outer width and Release column, while a
+  folded Side queue naturally leaves the sidebar column free for the table.
+  Once pinned, the strip keeps the expanded floating panel's zoom-adjusted
+  12px clearance from the viewport edge, even when that carries it beyond
+  the wishlist column.
 - The width preferences use 12px side margins on desktop and a 330px Buy next
   sidebar when the queue sits alongside the wishlist.
 - The player uses 4px of vertical inner padding. Tighter section spacing

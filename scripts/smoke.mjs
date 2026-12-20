@@ -251,6 +251,19 @@ const emptyFloating=await evaluate(`(()=>{
  return {height,drop}
 })()`)
 check('empty floating queue uses a shorter drop target',emptyFloating.drop===80&&emptyFloating.height<250,JSON.stringify(emptyFloating))
+const floatingBanner=await evaluate(`(async()=>{
+ const input=document.querySelector('#compact-queue'),banner=document.querySelector('.banner')
+ const measure=()=>({height:banner.offsetHeight,paragraph:getComputedStyle(banner.querySelector('p')).display})
+ const compact=measure()
+ input.click()
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+ const full=measure()
+ input.click()
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+ return {compact,full,restored:input.checked}
+})()`)
+check('compact floating Buy next shortens its header',floatingBanner.compact.height===54&&floatingBanner.compact.paragraph==='none'&&
+ floatingBanner.full.height>floatingBanner.compact.height+30&&floatingBanner.full.paragraph==='block'&&floatingBanner.restored,JSON.stringify(floatingBanner))
 const purchaseActions=await evaluate(`(()=>{
  const source=items[0]
  const state=item=>{
