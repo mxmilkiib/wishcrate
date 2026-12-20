@@ -1124,13 +1124,49 @@ function balancedReleaseWidth(releaseWidths,releaseTextWidths,tagWidths,flexible
   }
   return best
 }
+// The width preferences unlock the expanded layout as a ceiling, then clamp
+// it back down to what the measured content actually needs: nothing wraps at
+// the natural widths, and shorter content keeps the default layout width.
+function fitLayoutWidth(wraps,releaseWidths,tagWidths,defaultWidth) {
+  const preferReleases=$('#wide').checked,preferTags=$('#nowrap').checked
+  if (!preferReleases&&!preferTags) {
+    for (const wrap of wraps) wrap.style.width=''
+    return
+  }
+  const table=$('table')
+  const head=table.tHead.rows[0].cells
+  const html=document.documentElement
+  for (const wrap of wraps) wrap.style.width=''
+  const expanded=wraps.map(wrap=>wrap.offsetWidth)
+  const expandedTable=table.offsetWidth
+  html.classList.remove('wide','nowrap')
+  const fallback=wraps.map(wrap=>wrap.offsetWidth)
+  const defaultTable=table.offsetWidth
+  html.classList.toggle('wide',preferReleases)
+  html.classList.toggle('nowrap',preferTags)
+  if (!expandedTable||expandedTable<=defaultTable) return
+  const fixed=head[2].offsetWidth+head[3].offsetWidth
+  const tagsShare=Math.max(0,defaultTable-fixed-defaultWidth)
+  const extraRelease=preferReleases?Math.max(0,Math.min(releaseWidths.at(-1)+2,500)-defaultWidth):0
+  const extraTags=preferTags?Math.max(0,Math.max(...tagWidths)+4-tagsShare):0
+  const needed=defaultTable+extraRelease+extraTags
+  const surplus=Math.round(expandedTable-Math.min(needed,expandedTable))
+  if (surplus<=1) return
+  const span=expandedTable-defaultTable
+  wraps.forEach((wrap,index)=>{
+    const share=(expanded[index]-fallback[index])/span
+    wrap.style.width=Math.max(fallback[index],Math.round(expanded[index]-surplus*share))+'px'
+  })
+}
 function fitTableColumns() {
   const table=$('table')
   const head=table.tHead.rows[0].cells
+  const wraps=[...document.querySelectorAll('.wrap')]
   if (document.body.clientWidth<701) {
     table.style.width=''
     head[0].style.width=''
     head[2].style.width=''
+    for (const wrap of wraps) wrap.style.width=''
     return
   }
   const rows=[...table.tBodies[0].rows]
@@ -1151,7 +1187,9 @@ function fitTableColumns() {
   const typicalRelease=releaseWidths[Math.ceil(releaseWidths.length*.85)-1]
   // Normally let outlier titles wrap. The width preferences measure both
   // columns and share the flexible space to minimise estimated wrapped lines.
-  const width=table.parentElement.clientWidth
+  let width=table.parentElement.clientWidth
+  fitLayoutWidth(wraps,releaseWidths,tagWidths,Math.min(typicalRelease+2,500,Math.round(width*0.45)))
+  width=table.parentElement.clientWidth
   const defaultWidth=Math.min(typicalRelease+2,500,Math.round(width*0.45))
   const flexible=width-head[2].offsetWidth-head[3].offsetWidth
   const releaseWidth=balancedReleaseWidth(releaseWidths,releaseTextWidths,tagWidths,flexible,defaultWidth,releaseOverhead)

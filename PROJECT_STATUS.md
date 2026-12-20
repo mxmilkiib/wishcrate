@@ -178,9 +178,13 @@ replacing plans. The file never goes to the server.
   always matches what renders.
 - Try not to wrap genre tags and Try not to wrap release names expand the
   desktop wishlist into 12px outer margins once at least 701px of layout width
-  remains after interface zoom. They use a 330px sidebar when Buy next sits
-  alongside the wishlist. Natural tag-chip widths are measured with canvas
-  text metrics. The allocator compares candidate Release widths against the
+  remains after interface zoom, but only as far as the content needs. The
+  fitting pass measures the natural no-wrap widths, adds what the default
+  layout lacks and clamps the expanded width back down to exactly that -
+  content that already fits changes nothing. They use a 330px sidebar when
+  Buy next sits alongside the wishlist. Natural tag-chip widths are measured
+  with canvas text metrics. The allocator compares candidate Release widths
+  against the
   flexible space, using the average estimated number of extra wrapped lines in
   each column. Tags-only never spends the extra width on Release, release-only
   never narrows Release below the default, and enabling both weights the two

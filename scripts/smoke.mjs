@@ -421,6 +421,20 @@ const widths=await evaluate(`(()=>{
 })()`)
 check('release-name preference changes width while floating',widths.wide>widths.narrow,JSON.stringify(widths))
 
+// Tags that already fit must not widen the layout at all.
+const fitting=await evaluate(`(async()=>{
+ const width=()=>document.querySelector('main.wrap').offsetWidth
+ const settle=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+ const before=width()
+ document.querySelector('#nowrap').click()
+ await settle()
+ const on=width()
+ document.querySelector('#nowrap').click()
+ await settle()
+ return {before,on,off:width()}
+})()`)
+check('fitting tags do not widen the layout',Math.abs(fitting.on-fitting.before)<3&&fitting.off===fitting.before,JSON.stringify(fitting))
+
 // Placements
 await setAppearance({placement:'side',folded:false})
 const side=await evaluate(`(()=>{
@@ -477,6 +491,36 @@ check('tag-preference rows stay inside the wishlist panel',nowrapLayout.active&&
 check('tag-preference rows keep clear of prices',nowrapLayout.minGap>=7,JSON.stringify(nowrapLayout))
 const wideLayout=await tableLayout('nowrap')
 check('release preference expands further than balanced mode',wideLayout.release>bothLayout.release,JSON.stringify({wideLayout,bothLayout}))
+
+// Moderately long content expands only as much as it needs, not to the cap.
+const proportion=await evaluate(`(async()=>{
+ const settle=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+ const keep=[samples[0].tags,samples[1].tags]
+ samples[0].tags=['experimental','ambient','avant garde','new age','synth']
+ samples[1].tags=['jazz','ambient','bassoon','free jazz','spiritual jazz']
+ for (const id of ['nowrap','wide']) if (document.querySelector('#'+id).checked) document.querySelector('#'+id).click()
+ load('')
+ await settle()
+ const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
+ const tableWidth=()=>document.querySelector('table').getBoundingClientRect().width/zoom
+ const before=tableWidth()
+ document.querySelector('#nowrap').click()
+ await settle()
+ const on=tableWidth()
+ const wraps=[...document.querySelectorAll('.wrap')]
+ const saved=wraps.map(w=>w.style.width)
+ wraps.forEach(w=>w.style.width='')
+ const ceiling=tableWidth()
+ wraps.forEach((w,i)=>w.style.width=saved[i])
+ const lines=new Set([...document.querySelectorAll('tbody tr')[0].querySelectorAll('.tag')].map(c=>c.getBoundingClientRect().top)).size
+ document.querySelector('#nowrap').click()
+ samples[0].tags=keep[0]
+ samples[1].tags=keep[1]
+ load('')
+ await settle()
+ return {before:Math.round(before),on:Math.round(on),ceiling:Math.round(ceiling),lines}
+})()`)
+check('moderate tag lengths expand only as much as needed',proportion.on>proportion.before+20&&proportion.on<proportion.ceiling-20&&proportion.lines===1,JSON.stringify(proportion))
 
 await setAppearance({placement:'end',folded:false})
 const end=await evaluate(`(()=>{
