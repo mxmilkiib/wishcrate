@@ -603,3 +603,23 @@ HTML revalidates, all four assets are immutable and the wishlist API
 answered from the edge cache. Live endpoints returned 718 releases, 100 on
 the next page and seven tags with a USD 13 price. Local checks: 97 built
 browser and 19 parser tests passed.
+
+2026-12-20 (twenty-fourth deployment) - balanced wrapped genre-tag lines by
+moving the chips from flex wrapping to balanced inline layout (flex lines
+cannot be balanced; the column allocator now reads chip margins instead of
+the vanished flex gap), closed the default-spacing header toward the search
+row (layout margin 22 to 10px, search row 12 to 8px) and slimmed the
+default header bar to 60px with the View menu inset to match. The View
+button now pulses like the help icon until first use, the compact floating
+banner dropped to 40px, and the queue list no longer reserves 80px of
+height it does not need, so a lone entry sits flush above the drop target.
+Checked the candidate HTML byte for byte against the local build, matched
+all four hashed assets and verified wishlist, pagination and
+release-detail API responses before promoting
+`dpl_232ca1NNUz7p3TKEYr7eHcCPY33B` to
+https://bandcamp-wishlist-list.vercel.app/. Build `7622a234a5` passed all
+35 production browser checks, including the first-use pulse, banner height,
+zero single-entry list slack, all 718 live rows and queue persistence. HTML revalidates, all four assets are immutable and the
+wishlist API answered from the edge cache. Live endpoints returned 718
+releases, 100 on the next page and seven tags with a USD 13 price. Local
+checks: 101 built browser and 19 parser tests passed.
