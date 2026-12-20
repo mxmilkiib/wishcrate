@@ -146,6 +146,13 @@ check('view menu groups appearance, wishlist and plan options in order',await ev
  const actual=[...document.querySelector('#appearance').children].map(element=>element.id||(element.classList.contains('switch')&&element.querySelector('input')?.id)||element.classList[0]).filter(Boolean)
  return expected.join('|')===actual.join('|')
 })()`))
+const resetStyle=await evaluate(`(()=>{
+ const style=getComputedStyle(document.querySelector('#reset-view'))
+ return {display:style.display,justifyContent:style.justifyContent,borderTopWidth:style.borderTopWidth,
+  borderTopStyle:style.borderTopStyle,paddingTop:style.paddingTop}
+})()`)
+check('reset link is right aligned below a divider',resetStyle.display==='flex'&&['flex-end','flow-end'].includes(resetStyle.justifyContent)&&
+ parseFloat(resetStyle.borderTopWidth)>0&&resetStyle.borderTopStyle==='solid'&&resetStyle.paddingTop==='16px',JSON.stringify(resetStyle))
 if (built) {
   check('deployed asset names match their contents',await evaluate(`(async()=>{
     const assets=[...document.querySelectorAll('script[src],link[rel=stylesheet],.crate use')]

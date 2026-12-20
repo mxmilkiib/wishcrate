@@ -110,7 +110,7 @@ form .field,form .primary {height:38px}
 .backup-actions {display:flex;flex-wrap:wrap;gap:8px}
 .backup-actions button {flex:1;min-width:max-content;font-size:13px;font-weight:700;padding:10px;border-radius:4px}
 .backup-actions button:not(.primary) {background:var(--soft);color:var(--accent-deep)}
-#reset-view {justify-content:flex-start;margin-top:16px;color:var(--accent-deep);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+#reset-view {display:flex;justify-content:flex-end;margin-top:16px;border-top:1px solid var(--line);padding-top:16px;color:var(--accent-deep);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 #restore-list {max-height:calc(var(--viewport-height) * .24);overflow:auto;padding-left:20px;overflow-wrap:anywhere}
 #restore .switch {justify-content:space-between;white-space:normal;gap:12px}
 #restore .switch input {flex:none}
