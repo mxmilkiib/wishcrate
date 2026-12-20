@@ -478,3 +478,18 @@ HTML revalidates, all four assets are immutable and the wishlist API answered
 from the edge cache. Live endpoints returned 718 releases, 100 on the next
 page and seven tags with a USD 13 price. Local checks: 88 built browser and
 19 parser tests passed.
+
+2026-12-20 (seventeenth deployment) - regrouped the View menu into
+logical Appearance, Wishlist and Buy next sections, with plan backups and
+Reset view options at the bottom. Checked the candidate HTML byte for byte
+against the local build, matched all four hashed assets and verified
+wishlist, pagination and release-detail API responses before promoting
+`dpl_BZPmgdH1j3PEXRdZ3yExX483tVL7` to
+https://bandcamp-wishlist-list.vercel.app/. Build `bbea49768f` passed all
+26 production browser checks, including menu section ordering and reset
+visibility at mobile and desktop widths, reset state preservation, folding
+width stability, all 718 live rows and queue persistence. HTML revalidates,
+all four assets are immutable and the wishlist API answered from the edge
+cache. Live endpoints returned 718 releases, 100 on the next page and seven
+tags with a USD 13 price. Local checks: 88 built browser and 19 parser tests
+passed.
