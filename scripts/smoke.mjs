@@ -635,6 +635,33 @@ check('tight mode slims the header and drops the tagline',tightHeader.tight.bar=
  tightHeader.tight.tagline==='none'&&tightHeader.full.bar===66&&tightHeader.full.tagline!=='none'&&
  tightHeader.tight.logo<tightHeader.full.logo,JSON.stringify(tightHeader))
 
+const tagBalance=await evaluate(`(()=>{
+ const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
+ const box=[...document.querySelectorAll('tbody .tags')].sort((a,b)=>b.children.length-a.children.length)[0]
+ const originals=[...box.children]
+ for (let round=0;round<3;round++) for (const chip of originals) box.appendChild(chip.cloneNode(true))
+ box.style.width='300px'
+ const measure=()=>{
+  const left=box.getBoundingClientRect().left,lines=new Map()
+  for (const chip of [...box.children]) {
+   const key=Math.round(chip.getBoundingClientRect().top/zoom)
+   lines.set(key,Math.max(lines.get(key)||0,(chip.getBoundingClientRect().right-left)/zoom))
+  }
+  return [...lines.values()]
+ }
+ const balanced=measure()
+ box.style.textWrap='wrap'
+ const greedy=measure()
+ box.style.textWrap=''
+ box.style.width=''
+ ;[...box.children].slice(originals.length).forEach(chip=>chip.remove())
+ const ratio=widths=>Math.min(...widths)/Math.max(...widths)
+ return {balanced:balanced.map(Math.round),greedy:greedy.map(Math.round),balancedRatio:ratio(balanced),greedyRatio:ratio(greedy),
+  display:getComputedStyle(box).display,wrap:getComputedStyle(box).textWrap,lines:balanced.length}
+})()`)
+check('wrapped genre tags balance their lines',tagBalance.display==='block'&&tagBalance.wrap==='balance'&&tagBalance.lines>1&&
+ tagBalance.balancedRatio>0.75&&tagBalance.balancedRatio>tagBalance.greedyRatio+0.1,JSON.stringify(tagBalance))
+
 const themeRing=await evaluate(`(()=>{
  const ember=document.querySelector('#theme input[value=""]'),ocean=document.querySelector('#theme input[value="ocean"]')
  ocean.click()

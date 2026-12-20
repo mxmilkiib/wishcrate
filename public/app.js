@@ -994,12 +994,12 @@ function measureTagWidths(rows) {
   const firstTags=rows.map(row=>row.querySelector('.tags')).find(tags=>tags?.children.length)
   if (!firstTags) return rows.map(()=>0)
   const style=getComputedStyle(firstTags)
-  const gap=parseFloat(style.columnGap)||0
   const padding=parseFloat(style.paddingRight)||0
   return rows.map(row=>{
     const chips=[...row.querySelector('.tags').children]
     if (!chips.length) return 0
-    const width=chips.reduce((width,chip)=>width+measureChip(chip,chipStyle(chip)),padding+gap*(chips.length-1))
+    const spacing=parseFloat(chipStyle(chips[0]).marginRight)||0
+    const width=chips.reduce((width,chip)=>width+measureChip(chip,chipStyle(chip)),padding+spacing*(chips.length-1))
     return Math.ceil(width)
   })
 }
