@@ -52,7 +52,7 @@ def harvest_fan():
     cache = profile["item_cache"]["wishlist"]
     keep = wish["sequence"][:2]
     used = {"item_type", "item_id", "item_title", "band_name", "item_art_id",
-            "url_hints", "item_url", "is_purchasable", "album_id", "band_id"}
+            "url_hints", "item_url", "album_id", "band_id"}
     slim = {
         "wishlist_data": {kk: wish[kk] for kk in ("sequence", "item_count", "last_token", "hidden") if kk in wish},
         "item_cache": {"wishlist": {k: {kk: v[kk] for kk in used if kk in v}

@@ -237,6 +237,23 @@ const emptyFloating=await evaluate(`(()=>{
  return {height,drop}
 })()`)
 check('empty floating queue uses a shorter drop target',emptyFloating.drop===80&&emptyFloating.height<250,JSON.stringify(emptyFloating))
+const purchaseActions=await evaluate(`(()=>{
+ const source=items[0]
+ const state=item=>{
+  const row=syncRow(item),buy=row.querySelector('.buy')
+  return {link:buy?.tagName==='A',small:!!row.querySelector('small'),
+   unavailable:buy?.classList.contains('unavailable'),text:buy?.textContent||'',title:buy?.title||''}
+ }
+ return {
+  unavailable:state({...source,buy:false,tags:[],price:null,currency:'USD'}),
+  free:state({...source,buy:false,tags:[],price:0,currency:'EUR'}),
+  unknown:state({...source,buy:false,tags:undefined,price:undefined,currency:undefined})
+ }
+})()`)
+check('purchase actions stay links as availability becomes known',Object.values(purchaseActions).every(action=>action.link&&!action.small)&&
+ purchaseActions.unavailable.unavailable&&purchaseActions.unavailable.title.includes('unavailable')&&
+ !purchaseActions.free.unavailable&&purchaseActions.free.text==='€'&&
+ !purchaseActions.unknown.unavailable&&purchaseActions.unknown.text==='¤',JSON.stringify(purchaseActions))
 
 // Keyboard movement and persistence, measured with the player closed so the
 // viewport edge is the only clamp

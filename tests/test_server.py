@@ -24,14 +24,12 @@ class ReleaseTests(unittest.TestCase):
         item = {
             "item_type": "album", "item_id": 2281809291, "item_title": "From Daddy With Love",
             "band_name": "Mitch Frohman Latin Jazz Quartet", "item_art_id": 1234,
-            "is_purchasable": True,
             "url_hints": {"subdomain": "trrstore", "slug": "from-daddy-with-love"},
         }
         result = server.release(item)
         self.assertEqual(result["id"], "a2281809291")
         self.assertEqual(result["url"], "https://trrstore.bandcamp.com/album/from-daddy-with-love")
         self.assertEqual(result["art"], 1234)
-        self.assertTrue(result["buy"])
 
     def test_track_ids_use_track_prefix(self):
         item = {"item_type": "track", "item_id": 42, "item_title": "t", "band_name": "b",

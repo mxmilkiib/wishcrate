@@ -43,7 +43,7 @@ const samples = [
 ].map(([title,artist,art,path,tags,price,currency='USD'],i) => ({
   id:'a'+[2414419453,1204527868,2357320501,2384954380,1841959426,397431580,4180907877,3340619266,2855467910,414184384,861575204][i],
   title,artist,art,url:`https://${path.replace('/','.bandcamp.com/album/')}`,
-  tags:tags.split(','),price,currency,buy:true
+  tags:tags.split(','),price,currency
 }))
 
 const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -792,6 +792,9 @@ function tagList(tags=[]) {
 // Keep filtered rows available, but let the whole view go when its list is replaced.
 const rowViews=new WeakMap()
 let positions=new Map()
+function purchaseUnavailable(item) {
+  return !!item.tags && item.price==null
+}
 function syncPlan(view,id) {
   const position=positions.get(id)||0
   if (position!==view.position) {
@@ -822,9 +825,9 @@ function syncRow(item,genre=$('#genre').value) {
     row.innerHTML=`<td><div class="release">${icon('grip')}${release(item)}</div></td>
       <td><div class="tags"></div></td><td class="price"></td>
       <td><div class="actions"><button data-action="toggle"></button>
-      ${item.buy&&item.url?`<a class="buy" href="${esc(item.url)}" target="_blank" rel="noopener" title="Buy on Bandcamp" aria-label="Buy ${esc(item.title)} on Bandcamp"></a>`:'<small>Unavailable</small>'}
+      ${item.url?`<a class="buy" href="${esc(item.url)}" target="_blank" rel="noopener" title="Buy on Bandcamp" aria-label="Buy ${esc(item.title)} on Bandcamp"></a>`:'<span class="buy unavailable" aria-hidden="true">-</span>'}
       <button data-action="skip"></button></div></td>`
-    view={row,buy:row.querySelector('.buy')}
+    view={row,buy:row.querySelector('a.buy')}
     rowViews.set(item,view)
   }
   syncPlan(view,item.id)
@@ -836,7 +839,13 @@ function syncRow(item,genre=$('#genre').value) {
   const shown=price(item)
   if (shown!==view.price) {
     view.row.cells[2].innerHTML=shown
-    if (view.buy) view.buy.textContent=currencySymbol(item.currency)
+    if (view.buy) {
+      const unavailable=purchaseUnavailable(item)
+      view.buy.textContent=currencySymbol(item.currency)
+      view.buy.classList.toggle('unavailable',unavailable)
+      view.buy.title=unavailable?'Digital purchase unavailable - open on Bandcamp':'Buy on Bandcamp'
+      view.buy.setAttribute('aria-label',`${unavailable?'Open':'Buy'} ${item.title} on Bandcamp${unavailable?', digital purchase unavailable':''}`)
+    }
     view.price=shown
   }
   return view.row

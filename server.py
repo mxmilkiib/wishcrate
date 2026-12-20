@@ -39,7 +39,7 @@ def release(item):
         url = f"https://{hints['subdomain']}.bandcamp.com/{item['item_type']}/{hints['slug']}"
     return dict(id=f"{item['item_type'][0]}{item['item_id']}", title=item["item_title"],
                 artist=item["band_name"], art=item.get("item_art_id"),
-                url=url if RELEASE.fullmatch(url) else "", buy=item.get("is_purchasable", True))
+                url=url if RELEASE.fullmatch(url) else "")
 
 
 def wishlist(name):

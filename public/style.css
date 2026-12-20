@@ -252,6 +252,7 @@ body.playing #scroll-controls {bottom:72px}
 .actions button:hover,.buy:hover,.entry button:hover {color:var(--accent-deep);background:var(--soft)}
 .buy,.actions button[data-action=toggle] {border:1px solid #dcddd6;font-weight:700;color:var(--ink)}
 .buy {width:auto;min-width:33px;padding:0 5px;font-size:13px}
+.buy.unavailable {color:var(--muted);text-decoration:line-through}
 .actions .ordernum[data-action=toggle] {background:var(--soft);color:var(--accent-deep);border-color:var(--accent)}
 tbody tr.queued {background:var(--soft);box-shadow:inset 4px 0 var(--accent)}
 tbody tr.skipped {background:#efefec}

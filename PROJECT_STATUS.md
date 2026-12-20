@@ -203,8 +203,11 @@ replacing plans. The file never goes to the server.
   beside the open player. Otherwise they sit above it, left of an expanded
   floating queue. At 520px or less that queue hides the arrows.
 - Row actions (queue, buy, skip) are always visible in a 128px right-aligned
-  sticky column by default. The price column is sticky beside it, keeping both
-  available if the table ever scrolls horizontally within its panel. Show
+  sticky column by default. Purchase actions remain links for valid release
+  URLs; once details load, a release without a digital purchase option shows a
+  struck-through currency symbol rather than replacing the action with text.
+  The price column is sticky beside it, keeping both available if the table
+  ever scrolls horizontally within its panel. Show
   row actions on hover only removes the action column's width at viewports of
   701px or wider on hover-capable devices; the buttons appear over the price
   on row hover or focus, hiding it. Devices without hover keep the actions
