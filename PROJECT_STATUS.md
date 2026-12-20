@@ -196,7 +196,7 @@ replacing plans. The file never goes to the server.
   clamped in layout pixels after accounting for interface zoom. An open
   player reserves the bottom row for playback and navigation. An empty
   floating queue uses an 80px rather than 115px drop target. Compact Buy next
-  reduces an expanded floating header to 44px and omits its explanatory
+  reduces an expanded floating header to 40px and omits its explanatory
   paragraph, and tightens the header and totals vertical padding across
   placements. The crate illustration stands 40px clear of the right edge in
   the floating panel so it never crowds the repositioning handle. Folding

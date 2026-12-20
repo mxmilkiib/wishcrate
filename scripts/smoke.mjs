@@ -275,7 +275,7 @@ const floatingBanner=await evaluate(`(async()=>{
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  return {compact,full,restored:input.checked}
 })()`)
-check('compact floating Buy next shortens its header',floatingBanner.compact.height===44&&floatingBanner.compact.paragraph==='none'&&
+check('compact floating Buy next shortens its header',floatingBanner.compact.height===40&&floatingBanner.compact.paragraph==='none'&&
  floatingBanner.full.height>floatingBanner.compact.height+30&&floatingBanner.full.paragraph==='block'&&floatingBanner.restored,JSON.stringify(floatingBanner))
 const crateClearance=await evaluate(`(()=>{
  const crate=document.querySelector('.crate').getBoundingClientRect(),move=document.querySelector('#queue-move').getBoundingClientRect()
@@ -294,7 +294,7 @@ const compactEdges=await evaluate(`(async()=>{
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  return {compact,full,restored:input.checked}
 })()`)
-check('compact Buy next tightens its top and bottom inner edges',Math.abs(compactEdges.compact.bannerPadding-8)<0.1&&Math.abs(compactEdges.compact.totalsPadding-6)<0.1&&
+check('compact Buy next tightens its top and bottom inner edges',Math.abs(compactEdges.compact.bannerPadding-5)<0.1&&Math.abs(compactEdges.compact.totalsPadding-6)<0.1&&
  Math.abs(compactEdges.compact.strongFont-17)<0.1&&compactEdges.compact.totalsHeight<compactEdges.full.totalsHeight-10&&
  compactEdges.full.totalsPadding>compactEdges.compact.totalsPadding+8&&compactEdges.restored,JSON.stringify(compactEdges))
 const purchaseActions=await evaluate(`(()=>{
