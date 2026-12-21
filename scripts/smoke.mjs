@@ -708,7 +708,7 @@ const mobile=await evaluate(`(()=>{
   overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)}
 })()`)
 check('mobile rows use grid layout at 650px',mobile.rows==='grid',mobile.rows)
-check('floating queue stays fixed on mobile',mobile.queueFixed)
+check('floating queue falls back to in-flow layout on mobile',!mobile.queueFixed)
 check('scroll controls available at 650px',mobile.controls==='flex',mobile.controls)
 check('player title hidden and iframe usable on mobile',mobile.titleHidden&&mobile.iframeWidth>400,JSON.stringify(mobile))
 check('no horizontal overflow at 650px',mobile.overflow===0,`overflow ${mobile.overflow}`)
