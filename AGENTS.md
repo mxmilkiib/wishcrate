@@ -39,7 +39,13 @@ once left three deploys behind; do not let it drift again.
 - Port 8787 is used by an unrelated long-running process of the user's;
   do not kill it, and do not assume anything on it is this project.
 - `pgrep -f`/`pkill -f` with server command lines matches the invoking
-  shell itself. Find exact pids and kill those.
+  shell itself - never use them. `scripts/smoke.mjs` manages server
+  lifecycles by port lookup (`ss -tlnpH 'sport = :PORT'`), which cannot
+  self-match, and validates `/proc/<pid>/cmdline` before killing. If a
+  manual kill is ever needed, use the same lookup and kill the exact pid.
+- A command chain ending in `&` backgrounds the whole chain including any
+  leading `cd`, so subsequent commands run in the shell's original
+  directory. Run the cd separately or use absolute paths.
 - CSP violations surface through the CDP Log domain, not the console API;
   browser test scripts must listen there or they are blind to violations.
 - Headless Chromium reports `hover: none` on this machine, and CDP media

@@ -4,8 +4,8 @@
 // then exits non-zero if any check fails.
 // Usage: node scripts/smoke.mjs [--built]
 
-import {spawn} from 'node:child_process'
-import {mkdtempSync,rmSync} from 'node:fs'
+import {execSync,spawn} from 'node:child_process'
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
@@ -37,7 +37,34 @@ async function probe() {
   try { return (await fetch(ORIGIN,{signal:AbortSignal.timeout(2000)})).ok }
   catch { return false }
 }
-if (!await probe()) {
+// Find port occupants by socket lookup rather than pgrep: a process that
+// listens on the test port can never be the invoking shell, so there is no
+// self-match. Only ever kill processes whose cmdline is server.py.
+const serverPort=new URL(ORIGIN).port
+function listenerPids() {
+  try {
+    const out=execSync(`ss -tlnpH 'sport = :${serverPort}'`,{encoding:'utf8',stdio:['ignore','pipe','ignore']})
+    return [...out.matchAll(/pid=(\d+)/g)].map(match=>Number(match[1]))
+  } catch { return [] }
+}
+function isPythonServer(pid) {
+  try { return readFileSync(`/proc/${pid}/cmdline`,'utf8').includes('server.py') }
+  catch { return false }
+}
+async function freePort() {
+  const victims=listenerPids().filter(isPythonServer)
+  if (!victims.length) return
+  for (const pid of victims) { try { process.kill(pid,'SIGKILL') } catch {} }
+  const start=Date.now()
+  while (Date.now()-start<3000 && listenerPids().length) await new Promise(r=>setTimeout(r,100))
+}
+// The dev server reads public/ from disk per request, so reuse is always
+// fresh. The built server registers its hashed asset paths at startup, so a
+// reused one 404s the new assets after a rebuild; always replace it. A port
+// that answers nothing gets the same treatment, since the server may be hung.
+const reusable=!built && await probe()
+if (!reusable) {
+  await freePort()
   server=spawn('python3',built?['server.py','--built']:['server.py'],{cwd:new URL('..',import.meta.url).pathname,stdio:'ignore'})
   const start=Date.now()
   while (Date.now()-start<10000) {
