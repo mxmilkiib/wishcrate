@@ -709,6 +709,34 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-21 (thirtieth deployment) - added a price-before-tags column
+order option and finished the demo curation. The new appearance switch
+moves the price column ahead of the genre tags, unpinning it from the
+right edge while actions stay sticky, and the width fitter and live
+price updates now find cells by class rather than fixed index. Volume 1
+left the demo list, and Eyes of Madness, Charlie B and Green Boson joined
+the seeded first-use queue, which now holds five entries. The width
+preference tests were rewritten to measure the layout and iteratively
+craft their inputs at runtime instead of relying on fixed strings, after
+demo churn broke their calibration for the third time; a permanently
+demanding long title now creates the width competition inherently. The
+intermittent restore-backup timeout struck the built suite again and the
+new wait instrumentation captured a genuine null-incoming failure inside
+the restore dialog, so the browser suite now traces close and preview
+events through the sequence for the next occurrence. Checked the
+candidate HTML byte for byte against the local build, matched all four
+hashed assets and verified the wishlist API before promoting
+`dpl_6KXEnqf12xaJ9wwBzETvekFiZ9tE` to
+https://bandcamp-wishlist-list.vercel.app/. Build `334b08dd21` passed 24
+of 25 production checks: the live balance check caught one row (a
+Getstacked EP with ten chips) wrapping greedily without explicit breaks,
+traced to integer rounding in the chip measurements and fixed in the
+thirty-first deployment. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 855 releases, 100 on the next page and live details
+with tags and prices. Local checks: 104 development browser, 105 built
+browser and 19 parser tests passed.
+
 2026-12-21 (twenty-ninth deployment) - fixed the unbalanced tag wrapping
 reported from Firefox and refreshed the demo list again. Tag chip widths
 now come from layout rather than canvas, closing the gate escape that left
