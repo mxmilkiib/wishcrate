@@ -111,7 +111,8 @@ async function waitFor(expression,timeout=15000) {
   try {
     state=JSON.stringify(await evaluate(`(()=>({ready:document.readyState,dialog:!!document.querySelector('#restore')?.open,
      rows:document.querySelectorAll('tbody tr').length,currency:document.querySelector('#currency')?.value,
-     err:document.querySelector('#restore-error')?.textContent||'',url:location.href}))()`))
+     err:document.querySelector('#restore-error')?.textContent||'',url:location.href,
+     trace:(window.__restoreTrace||[]).join(' ')}))()`))
   } catch (e) { state='probe failed: '+e.message }
   throw new Error('Timed out waiting for '+expression+' state '+state)
 }
@@ -997,6 +998,10 @@ const backup=await evaluate(`(async()=>{
 check('export includes plans and preferences but no cache',backup.plans[0].hide &&
  backup.plans[0].skipped[0]==='t456' && backup.appearance.uiSize===1 &&
  !JSON.stringify(backup).includes('example.bandcamp.com'))
+await evaluate(`(()=>{
+ window.__restoreTrace=[]
+ document.querySelector('#restore').addEventListener('close',()=>window.__restoreTrace.push('close'))
+})()`)
 async function previewBackup(data) {
  await evaluate(`(async()=>{
   const files=new DataTransfer()
@@ -1004,7 +1009,9 @@ async function previewBackup(data) {
   const input=document.querySelector('#backup-file')
   document.querySelector('#appearance').showPopover()
   input.files=files.files
+  window.__restoreTrace?.push('preview-start')
   await input.onchange({target:input})
+  window.__restoreTrace?.push('preview-end incoming:'+(typeof incoming==='object'&&incoming?'set':'null'))
  })()`)
 }
 await previewBackup({...backup,plans:[{...backup.plans[0],queue:['bad-id']}]})
@@ -1033,7 +1040,8 @@ await evaluate(`localStorage.setItem('wishcrate:plan:offline','{"queue":[],"skip
  localStorage.setItem('wishcrate:plan:other','{"queue":["t99"],"skipped":[],"hide":false}')
  localStorage.setItem('wishcrate:currency','"EUR"')`)
 await previewBackup(backup)
-await evaluate(`document.querySelector('#apply-restore').click()`)
+await evaluate(`window.__restoreTrace?.push('apply incoming:'+(typeof incoming==='object'&&incoming?'set':'null'))
+document.querySelector('#apply-restore').click()`)
 await waitFor(`document.readyState==='complete' && !document.querySelector('#restore')?.open &&
  document.querySelectorAll('tbody tr').length===12 && document.querySelector('#currency').value===${JSON.stringify(backup.currency)}`)
 check('confirmed restore recovers plans and preferences without replacing unrelated plans',
