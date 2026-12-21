@@ -709,6 +709,24 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-21 (thirty-fourth deployment) - stopped the floating Buy next
+panel from burying the mobile header. Below the mobile container width
+the floating placement now falls back to the in-flow layout, since the
+bottom-anchored panel reached over the header on small viewports and
+hid the username form behind itself; floating on desktop is unchanged.
+The browser suite's mobile assertion inverted to match, and the mobile
+price cell pinning plus the price header width now select by class so
+the price-before-tags reorder cannot misplace them. Checked the
+candidate HTML byte for byte against the local build, matched all four
+hashed assets and verified the wishlist API before promoting
+`dpl_HhFACtRiJDtVLU5rkVy1zRLmC968` to
+https://bandcamp-wishlist-list.vercel.app/. Build `18775709e2` passed
+all 25 production checks. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 855 releases, 100 on the next page and live details
+with tags and prices. Local checks: 104 development browser, 105 built
+browser and 19 parser tests passed.
+
 2026-12-21 (thirty-third deployment) - trimmed the first-use queue
 and fixed the restore dialog race the browser suite traced last session.
 Eyes of Madness left the seeds and Ahuacatl moved to the skipped set,
