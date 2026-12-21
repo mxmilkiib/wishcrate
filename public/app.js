@@ -30,18 +30,20 @@ for (const shortcut of document.querySelectorAll('.shortcut')) {
 
 const samples = [
   ['Head First','Akuratyde',1044798647,'modernconveniences/album/head-first','170,electronic,idm,atmospheric drum & bass,autonomic,dnb,drum & bass,electronica,experimental,glitch,jungle,California',12],
-  ['Dead Jungle','Papa Gee, T-Kay, Veak',3207765701,'thefoundation007/album/dead-jungle','electronic,the foundation,uk jungle,breakbeat,dark jungle,dnb,drum and bass,dub,jungle,reggae,San Diego',7.99],
+  ['Volume 1','Dubplate Championz',1161232165,'dubplatechampionz/album/volume-1','United Kingdom',5,'GBP'],
   ['Plasticman Remastered (Deluxe Edition)','Plastician',3588195683,'plastician/album/plasticman-remastered-deluxe-edition','beats,electronic,experimental,grime,wave,bass music,classic grime,plastician,plasticman,rap,remastered,remasters,retro,vintage,vinyl,Croydon',12,'GBP'],
   ['EXTENDED - DJ Sliink (Football Anthem)','DJ Sliink',3245189683,'djsliink/track/extended-dj-sliink-football-anthem','dj sliink,electronic,extended mix,jersey club,anthem,football,jersey club music,r&b hip hop soul,remix,sports,sports music,Newark',4],
-  ['Fiber\u200b-\u200bOptic Fur & 3D\u200b-\u200bPrinted Bones','Sophiaaaahjkl;8901',3434650098,'suite309/album/fiber-optic-fur-3d-printed-bones','electronic,experimental,idm,breakcore,edm,experimental electronic,footwork,glitch,juke,lgbt,noise,plunderphonics,transgender,vaporwave,Cleveland',7.99],
+  ['Flaming June','BT',1319172505,'songsofbt/album/flaming-june','dance,experimental,edm,trance,Seattle',7,'EUR'],
   ['Ahuacatl','Electrocado',4139701068,'electrocado/track/ahuacatl','electronic,electronica,glitch hop,idm,psytrance,australia,breaks,dubstep,electro,electrocado,glitch,mr. bill,ryanosaurus rex,sydney,Sydney',0],
   ['Artful Dodger (feat. Craig David) - Re-Rewind (POLO LILLI Edit)','POLO LILLI',2689174183,'polo-lilli/track/artful-dodger-feat-craig-david-re-rewind-polo-lilli-edit','160,electronic,ukg,bass,bmore club,breaks,dnb,footwork,juke,jungle,Bristol',0,'GBP'],
   ['The Fall Of Math (deluxe edition)','65daysofstatic',3880701155,'birdsrobe/album/the-fall-of-math-deluxe-edition','65daysofstatic,alternative,math rock,post metal,post rock,progressive,electronica,retreat retreat,the fall of math,Sydney',15,'AUD'],
   ['Eyes Of Madness','Lostsoundbytes',606032228,'lifeformsrec/album/eyes-of-madness','electronic,experimental,techno,acid,ambient,dub,dubstep,electro,Glasgow',8,'GBP'],
   ['In and Out EP','Impérieux',1545126229,'macrorec/album/in-and-out-ep','acoustic,bass,bulgaria,electronic,experimental,house,techno,bass music,Berlin',8,'EUR'],
-  ['Charlie B - Little Man 160 Rework','Charlie B',453896070,'charliebsounds/track/charlie-b-little-man-160-rework','160,drum & bass,electronic,footwork jungle,breaks,dnb,drum and bass,dubstep ukg garage,footwork,halftime,jungle,rave,Manchester',0,'GBP']
+  ['Charlie B - Little Man 160 Rework','Charlie B',453896070,'charliebsounds/track/charlie-b-little-man-160-rework','160,drum & bass,electronic,footwork jungle,breaks,dnb,drum and bass,dubstep ukg garage,footwork,halftime,jungle,rave,Manchester',0,'GBP'],
+  ['the audient void','iszoloscope',4239679513,'ant-zen/album/the-audient-void','electronic,act189,ambient,ant-zen,breakcore,electronica,industrial,iszoloscope,rhythmic noise,techno,Lappersdorf',8.8,'EUR'],
+  ['Green Boson E.P.','Rapture 4D & Gloomy',2479317746,'rapture4dgloomy/album/green-boson-e-p','electronic,dubstep,experimental,grime,wave,witch house,United Kingdom',4,'GBP']
 ].map(([title,artist,art,path,tags,price,currency='USD'],i) => ({
-  id:['a533431769','a4211770620','a312948975','t438181214','a249042931','t1020888406','t1126213446','a1161923255','a1902707586','a3442332609','t2391810483'][i],
+  id:['a533431769','a3819105232','a312948975','t438181214','a985563484','t1020888406','t1126213446','a1161923255','a1902707586','a3442332609','t2391810483','a2645539585','a360243932'][i],
   title,artist,art,url:`https://${path.replace('/','.bandcamp.com/')}`,
   tags:tags.split(','),price,currency
 }))
@@ -562,7 +564,7 @@ async function load(name, refresh=false, navigating=false) {
     return {...item,...(fresh?detail:null)}
   })
   byId=new Map(items.map(item=>[item.id,item]))
-  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['a4211770620','a312948975','t1020888406'],skipped:['t438181214']})
+  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['a3819105232','a312948975','t1020888406'],skipped:['t438181214']})
   queue=plan.queue.filter(id=>byId.has(id))
   skipped=new Set(plan.skipped)
   $('#hide').checked=!!plan.hide

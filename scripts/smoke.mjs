@@ -128,7 +128,7 @@ async function press(key,code) {
 }
 async function reload() {
   await send('Page.navigate',{url:ORIGIN+'/'})
-  await waitFor('document.readyState==="complete" && document.querySelectorAll("tbody tr").length===11')
+  await waitFor('document.readyState==="complete" && document.querySelectorAll("tbody tr").length===13')
   await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
 }
 async function setAppearance(appearance) {
@@ -256,7 +256,7 @@ const base=await evaluate(`(()=>{
   lightDeep:getComputedStyle(document.documentElement).getPropertyValue('--accent-deep').trim(),
   playerPadding:getComputedStyle(document.querySelector('#player')).paddingTop
  }})()`)
-check('demo renders 11 rows',base.rows===11,`got ${base.rows}`)
+check('demo renders 13 rows',base.rows===13,`got ${base.rows}`)
 check('default placement is floating with fixed queue',base.placement==='floating'&&base.queuePosition==='fixed',JSON.stringify(base))
 check('floating move handle visible',base.handleVisible)
 check('queue starts 64px from bottom',base.bottom===64,`got ${base.bottom}`)
@@ -363,7 +363,7 @@ const reset=await evaluate(`(async()=>{
 check('reset link restores default view state without erasing plan',reset.keys===0&&reset.hash===''&&reset.zoom==='1.35'&&
  reset.theme===''&&!reset.dark&&reset.convert&&reset.compactTable&&reset.tagsAll&&reset.widthOptions&&!reset.hide&&
  reset.placement==='floating'&&reset.compactQueue&&!reset.folded&&reset.queuePosition==='fixed'&&reset.bottom===64&&
- reset.rows===11&&reset.queued===3&&reset.skipped===1&&reset.storedSkipped===1,JSON.stringify(reset))
+ reset.rows===13&&reset.queued===3&&reset.skipped===1&&reset.storedSkipped===1,JSON.stringify(reset))
 await setAppearance({})
 
 // Keyboard movement and persistence, measured with the player closed so the
@@ -820,7 +820,7 @@ check('dark queued rows and position numbers follow each theme',
  [0,1].every(i=>new Set(dark.map(pair=>pair[i])).size===dark.length),JSON.stringify(dark))
 
 const reuse=await evaluate(`(()=>{
- const body=document.querySelector('tbody'),first=body.rows[0],last=body.rows[10]
+ const body=document.querySelector('tbody'),first=body.rows[0],last=body.rows[body.rows.length-1]
  const toggle=first.querySelector('[data-action=toggle]'),cover=last.querySelector('img')
  const mutations=new MutationObserver(()=>{})
  mutations.observe(body,{childList:true})
@@ -843,7 +843,7 @@ const reuse=await evaluate(`(()=>{
  sort.value='recent'
  sort.dispatchEvent(new Event('change'))
  localStorage.removeItem('wishcrate:plan:')
- return {queued,focused,stable,sorted,filtered,reused:body.rows[10].querySelector('img')===cover}
+ return {queued,focused,stable,sorted,filtered,reused:body.rows[body.rows.length-1].querySelector('img')===cover}
 })()`)
 check('queue edits preserve table nodes and focus',reuse.queued&&reuse.focused&&reuse.stable,JSON.stringify(reuse))
 check('sorting and filtering reuse release rows and artwork',reuse.sorted&&reuse.filtered&&reuse.reused,JSON.stringify(reuse))
@@ -851,7 +851,7 @@ check('sorting and filtering reuse release rows and artwork',reuse.sorted&&reuse
 await evaluate(`document.querySelector('tbody [data-action=toggle]').focus()`)
 await press('ArrowDown',40)
 check('Down focuses the same action on the next release',await evaluate(`document.activeElement.matches('[data-action=toggle]') &&
- document.activeElement.closest('tr').sectionRowIndex===1 && document.activeElement.getAttribute('aria-label').includes('Dead Jungle')`))
+ document.activeElement.closest('tr').sectionRowIndex===1 && document.activeElement.getAttribute('aria-label').includes('Volume 1')`))
 await press('ArrowUp',38)
 await press('Enter',13)
 check('keyboard queue edits announce the release and preserve focus',await evaluate(`document.activeElement.closest('tr')?.classList.contains('queued') &&
@@ -868,7 +868,7 @@ check('removing a queue item leaves focus on its neighbour',await evaluate(`docu
 await evaluate(`document.querySelector('#hide').click();document.querySelector('tbody [data-action=skip]').focus()`)
 await press('Enter',13)
 check('hiding a skipped row keeps the next skip button focused',await evaluate(`document.activeElement===document.querySelector('tbody [data-action=skip]') &&
- document.activeElement.getAttribute('aria-label').includes('Dead Jungle')`))
+ document.activeElement.getAttribute('aria-label').includes('Volume 1')`))
 await evaluate(`document.querySelector('#hide').click();localStorage.removeItem('wishcrate:plan:')`)
 await reload()
 
@@ -949,7 +949,7 @@ await evaluate(`localStorage.setItem('wishcrate:plan:offline','{"queue":[],"skip
 await previewBackup(backup)
 await evaluate(`document.querySelector('#apply-restore').click()`)
 await waitFor(`document.readyState==='complete' && !document.querySelector('#restore')?.open &&
- document.querySelectorAll('tbody tr').length===11 && document.querySelector('#currency').value===${JSON.stringify(backup.currency)}`)
+ document.querySelectorAll('tbody tr').length===13 && document.querySelector('#currency').value===${JSON.stringify(backup.currency)}`)
 check('confirmed restore recovers plans and preferences without replacing unrelated plans',
  await evaluate(`read('plan:offline').queue[0]==='a123' && read('plan:other').queue[0]==='t99' && read('currency')===${JSON.stringify(backup.currency)}`))
 
@@ -1009,13 +1009,13 @@ const cancelled=await evaluate(`(async()=>{
  } finally {window.fetch=realFetch}
 })()`)
 check('switching lists cancels obsolete wishlist, pagination and detail requests',
- cancelled.aborted.join(',')==='/api/wishlist,/api/more,/api/details'&&cancelled.rows===11&&!cancelled.notice,JSON.stringify(cancelled))
+ cancelled.aborted.join(',')==='/api/wishlist,/api/more,/api/details'&&cancelled.rows===13&&!cancelled.notice,JSON.stringify(cancelled))
 
 check('the demo hides the wishlist link',await evaluate(`document.querySelector('#permalink').hidden`))
 await send('Page.navigate',{url:ORIGIN+'/?user=empty'})
 await waitFor(`document.querySelector('#permalink')?.search==='?user=empty'`)
 await evaluate(`document.querySelector('#demo').click()`)
-await waitFor(`document.querySelectorAll('tbody tr').length===11`)
+await waitFor(`document.querySelectorAll('tbody tr').length===13`)
 check('leaving a shared wishlist removes its username',await evaluate(`!location.search`))
 await evaluate(`document.querySelector('[data-action=return]').click()`)
 await waitFor(`!document.querySelector('#permalink').hidden`)
