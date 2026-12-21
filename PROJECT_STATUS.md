@@ -709,6 +709,24 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-21 (thirty-fifth deployment) - centred the floating Buy next
+banner content and replaced the social preview image with a screenshot
+of the application itself. The floating banner title now sits centred
+in the panel; the crate artwork and drag handle keep their absolute
+positions. The og image is regenerated from a capture of the demo in
+dark mode at the standard 1200x630, and the sharing metadata gained
+`og:site_name`, `og:image:type` and `twitter:image:alt` while the alt
+text was rewritten to describe the screenshot rather than the logo it
+replaced. Checked the candidate HTML byte for byte against the local
+build, matched all four hashed assets and the og image, and verified
+the wishlist API before promoting `dpl_2dtAioeX17WWsZViDTT15d9fQLyx`
+to https://bandcamp-wishlist-list.vercel.app/. Build `2e96b54399`
+passed all 25 production checks. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 855 releases, 100 on the next page and live details
+with tags and prices. Local checks: 104 development browser, 105 built
+browser and 19 parser tests passed.
+
 2026-12-21 (thirty-fourth deployment) - stopped the floating Buy next
 panel from burying the mobile header. Below the mobile container width
 the floating placement now falls back to the in-flow layout, since the
