@@ -1153,7 +1153,7 @@ function fitLayoutWidth(wraps,releaseWidths,tagWidths,defaultWidth) {
   html.classList.toggle('wide',preferReleases)
   html.classList.toggle('nowrap',preferTags)
   if (!expandedTable||expandedTable<=defaultTable) return
-  const fixed=head[2].offsetWidth+head[3].offsetWidth
+  const fixed=table.tHead.querySelector('th.price').offsetWidth+head[head.length-1].offsetWidth
   const tagsShare=Math.max(0,defaultTable-fixed-defaultWidth)
   const extraRelease=preferReleases?Math.max(0,Math.min(releaseWidths.at(-1)+2,500)-defaultWidth):0
   const extraTags=preferTags?Math.max(0,Math.max(...tagWidths)+4-tagsShare):0
