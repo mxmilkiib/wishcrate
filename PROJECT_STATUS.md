@@ -709,6 +709,26 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-21 (thirty-sixth deployment) - narrowed the floating banner
+centring to vertical only and rebuilt test server lifecycle management.
+The floating Buy next banner keeps its content vertically centred but
+the title returned to its natural left alignment. The browser suite now
+finds port occupants by socket lookup and validates the process cmdline
+before killing, replacing the pgrep pattern matching that could never
+distinguish a server from the shell running it; the built-mode server is
+always replaced rather than reused since it registers hashed asset paths
+at startup and cannot see a rebuild, while the dev server reads public/
+fresh per request and is reused as before. Checked the candidate HTML
+byte for byte against the local build, matched all four hashed assets
+and the og image, and verified the wishlist API before promoting
+`dpl_D7upK566cAVJcMSebjyiJmkNBvWH` to
+https://bandcamp-wishlist-list.vercel.app/. Build `bf532f5acc` passed
+all 25 production checks. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 855 releases, 100 on the next page and live details
+with tags and prices. Local checks: 104 development browser, 105 built
+browser and 19 parser tests passed.
+
 2026-12-21 (thirty-fifth deployment) - centred the floating Buy next
 banner content and replaced the social preview image with a screenshot
 of the application itself. The floating banner title now sits centred
