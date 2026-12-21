@@ -575,7 +575,7 @@ async function load(name, refresh=false, navigating=false) {
     return {...item,...(fresh?detail:null)}
   })
   byId=new Map(items.map(item=>[item.id,item]))
-  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['a1902707586','a312948975','t1020888406','t1109542170','t2391810483','a360243932'],skipped:['t438181214']})
+  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['a312948975','t1109542170','t2391810483','a360243932'],skipped:['t438181214','t1020888406']})
   queue=plan.queue.filter(id=>byId.has(id))
   skipped=new Set(plan.skipped)
   $('#hide').checked=!!plan.hide

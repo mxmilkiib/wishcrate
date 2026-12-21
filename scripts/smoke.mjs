@@ -364,7 +364,7 @@ const reset=await evaluate(`(async()=>{
 check('reset link restores default view state without erasing plan',reset.keys===0&&reset.hash===''&&reset.zoom==='1.35'&&
  reset.theme===''&&!reset.dark&&reset.convert&&reset.compactTable&&reset.tagsAll&&reset.widthOptions&&!reset.hide&&
  reset.placement==='floating'&&reset.compactQueue&&!reset.folded&&reset.queuePosition==='fixed'&&reset.bottom===64&&
- reset.rows===12&&reset.queued===6&&reset.skipped===1&&reset.storedSkipped===1,JSON.stringify(reset))
+ reset.rows===12&&reset.queued===4&&reset.skipped===2&&reset.storedSkipped===2,JSON.stringify(reset))
 await setAppearance({})
 
 // Keyboard movement and persistence, measured with the player closed so the
@@ -913,7 +913,7 @@ const reuse=await evaluate(`(()=>{
  mutations.observe(body,{childList:true})
  toggle.focus()
  toggle.click()
- const queued=first.classList.contains('queued') && toggle.textContent==='7'
+ const queued=first.classList.contains('queued') && toggle.textContent==='5'
  const focused=document.activeElement===toggle
  toggle.click()
  const stable=!mutations.takeRecords().length && !first.classList.contains('queued')
