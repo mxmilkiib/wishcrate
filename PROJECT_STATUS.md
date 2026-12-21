@@ -709,6 +709,24 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-21 (thirty-first deployment) - fixed the marginal balance
+escape the thirtieth deployment's harness caught and swapped the demo
+POLO LILLI track. Tag chips are now measured fractionally through
+zoom-normalised bounding rectangles rather than integer-rounded offset
+widths, closing the band where a row's true width overflows while its
+measured width fits; the live Getstacked EP row that wrapped greedily
+now balances. The demo list replaces the Re-Rewind edit with Tell Me
+What You Want (Spice Girls - Wannabe RMX), another free eleven-tag
+Bristol track. Checked the candidate HTML byte for byte against the
+local build, matched all four hashed assets and verified the wishlist
+API before promoting `dpl_B7n9bL8MGzVbwj8o38nAz1ScMJWN` to
+https://bandcamp-wishlist-list.vercel.app/. Build `819a909fc6` passed
+all 25 production checks. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 855 releases, 100 on the next page and live details
+with tags and prices. Local checks: 104 development browser, 105 built
+browser and 19 parser tests passed.
+
 2026-12-21 (thirtieth deployment) - added a price-before-tags column
 order option and finished the demo curation. The new appearance switch
 moves the price column ahead of the genre tags, unpinning it from the
