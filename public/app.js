@@ -265,12 +265,23 @@ $('#fold').onclick=()=>{
   if (!appearance.folded && !floatingActive()) $('#queue').scrollIntoView({block:'nearest'})
 }
 const viewSwitches=[...document.querySelectorAll('#appearance input[type=checkbox]:not(#hide):not(#dark)')]
+function orderColumns() {
+  const first=$('#price-first').checked
+  const table=$('table')
+  for (const row of [table.tHead.rows[0],...table.tBodies[0].rows]) {
+    const price=[...row.cells].find(cell=>cell.classList.contains('price'))
+    if (!price) continue
+    if (first&&price.cellIndex===2) row.insertBefore(price,row.cells[1])
+    else if (!first&&price.cellIndex===1) row.insertBefore(price,row.cells[3])
+  }
+}
 function applyViewSwitch(input,value,sideEffects=true) {
   input.checked=value
   document.documentElement.classList.toggle(input.id,value)
   if (!sideEffects) return
   if (input.id==='compact-table') measuredReleases.clear()
-  if (['hover-actions','wide','nowrap','tight','compact-table'].includes(input.id)) fitColumns()
+  if (input.id==='price-first') orderColumns()
+  if (['hover-actions','wide','nowrap','tight','compact-table','price-first'].includes(input.id)) fitColumns()
   if (input.id==='convert') render()
 }
 for (const input of viewSwitches) {
@@ -281,6 +292,7 @@ for (const input of viewSwitches) {
     applyViewSwitch(input,input.checked)
   }
 }
+orderColumns()
 // Follow the browser's dark mode until the user picks a side explicitly.
 const systemDark=matchMedia('(prefers-color-scheme: dark)')
 function applyDark() {
@@ -889,12 +901,14 @@ function syncRow(item,genre=$('#genre').value) {
     const row=document.createElement('tr')
     row.draggable=true
     row.dataset.id=item.id
+    const priceCell='<td class="price"></td>'
+    const first=$('#price-first').checked
     row.innerHTML=`<td><div class="release">${icon('grip')}${release(item)}</div></td>
-      <td><div class="tags"></div></td><td class="price"></td>
+      ${first?priceCell:''}<td><div class="tags"></div></td>${first?'':priceCell}
       <td><div class="actions"><button data-action="toggle"></button>
       ${item.url?`<a class="buy" href="${esc(item.url)}" target="_blank" rel="noopener" title="Buy on Bandcamp" aria-label="Buy ${esc(item.title)} on Bandcamp"></a>`:'<span class="buy unavailable" aria-hidden="true">-</span>'}
       <button data-action="skip"></button></div></td>`
-    view={row,buy:row.querySelector('a.buy')}
+    view={row,buy:row.querySelector('a.buy'),priceCell:row.querySelector('td.price')}
     rowViews.set(item,view)
   }
   syncPlan(view,item.id)
@@ -905,7 +919,7 @@ function syncRow(item,genre=$('#genre').value) {
   }
   const shown=price(item)
   if (shown!==view.price) {
-    view.row.cells[2].innerHTML=shown
+    view.priceCell.innerHTML=shown
     if (view.buy) {
       const unavailable=purchaseUnavailable(item)
       view.buy.textContent=currencySymbol(item.currency)
@@ -1149,11 +1163,12 @@ function fitLayoutWidth(wraps,releaseWidths,tagWidths,defaultWidth) {
 function fitTableColumns() {
   const table=$('table')
   const head=table.tHead.rows[0].cells
+  const priceHead=table.tHead.querySelector('th.price')
   const wraps=[...document.querySelectorAll('.wrap')]
   if (document.body.clientWidth<701) {
     table.style.width=''
     head[0].style.width=''
-    head[2].style.width=''
+    priceHead.style.width=''
     for (const wrap of wraps) wrap.style.width=''
     return
   }
@@ -1169,7 +1184,7 @@ function fitTableColumns() {
     if (priceText) widestPrice=Math.max(widestPrice,measurePrice(priceText))
   }
   // Leave room for the cell padding and rounding at fractional interface sizes.
-  head[2].style.width=Math.min(Math.max(44,widestPrice+4),110)+'px'
+  priceHead.style.width=Math.min(Math.max(44,widestPrice+4),110)+'px'
   const tagWidths=measureTagWidths(rows)
   releaseWidths.sort((a,b)=>a-b)
   const typicalRelease=releaseWidths[Math.ceil(releaseWidths.length*.85)-1]
@@ -1179,7 +1194,7 @@ function fitTableColumns() {
   fitLayoutWidth(wraps,releaseWidths,tagWidths,Math.min(typicalRelease+2,500,Math.round(width*0.45)))
   width=table.parentElement.clientWidth
   const defaultWidth=Math.min(typicalRelease+2,500,Math.round(width*0.45))
-  const flexible=width-head[2].offsetWidth-head[3].offsetWidth
+  const flexible=width-priceHead.offsetWidth-head[3].offsetWidth
   const releaseWidth=balancedReleaseWidth(releaseWidths,releaseTextWidths,tagWidths,flexible,defaultWidth,releaseOverhead)
   head[0].style.width=releaseWidth+'px'
   table.style.width=''

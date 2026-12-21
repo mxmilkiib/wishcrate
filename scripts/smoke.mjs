@@ -148,7 +148,7 @@ check('help exposes a build or local-development marker',await evaluate(`/^(Loca
 check('footer reports local publication state',await evaluate(`/^(Local development build|Build [0-9a-f]{10} - not published)$/.test(document.querySelector('#published').textContent)`))
 check('footer publication age handles fresh and elapsed builds',await evaluate(`publicationAge(999)==='just now' && publicationAge(120e3)==='2 minutes ago'`))
 check('view menu groups appearance, wishlist, buy next and plan options in order',await evaluate(`(()=>{
- const expected=['theme','dark','ui-size','tight','compact-table','hover-actions','hide','tag-count','nowrap','wide','convert','queue-position','compact-queue','backups','reset-view']
+ const expected=['theme','dark','ui-size','tight','compact-table','hover-actions','hide','tag-count','nowrap','wide','price-first','convert','queue-position','compact-queue','backups','reset-view']
  const menu=document.querySelector('#appearance')
  const actual=[...menu.children].map(element=>element.id||(element.classList.contains('switch')&&element.querySelector('input')?.id)||element.classList[0]).filter(Boolean)
  const headings=[...menu.querySelectorAll(':scope>strong,.backups>strong')].map(element=>element.textContent)
@@ -725,6 +725,25 @@ const hoverDesktop=await evaluate(`(()=>{
 })()`)
 check('hover-only actions overlay prices on desktop',hoverDesktop.position==='absolute'&&hoverDesktop.opacity==='0'&&hoverDesktop.priceRight==='0px',JSON.stringify(hoverDesktop))
 
+// Price before genre tags reorders the columns and unpins the price.
+const priceFirst=await evaluate(`(async()=>{
+ document.querySelector('#price-first').click()
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+ const row=document.querySelector('tbody tr')
+ const on={head:[...document.querySelectorAll('thead th')].map(th=>th.textContent).join('|'),
+  orderCorrect:[...document.querySelectorAll('tbody tr')].every(r=>r.cells[1].classList.contains('price')&&r.cells[2].querySelector('.tags')),
+  priceStatic:getComputedStyle(document.querySelector('td.price')).position==='static',
+  actionsSticky:getComputedStyle(document.querySelector('tbody td:last-child')).position==='sticky',
+  priced:row.cells[1].textContent.trim().length>0}
+ document.querySelector('#price-first').click()
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+ const off={restored:[...document.querySelectorAll('tbody tr')].every(r=>r.cells[2].classList.contains('price')&&r.cells[1].querySelector('.tags')),
+  stickyAgain:getComputedStyle(document.querySelector('td.price')).position==='sticky'}
+ return {on,off}
+})()`)
+check('price-before-tags reorders header and rows and unpins the price',
+ priceFirst.on.orderCorrect&&priceFirst.on.priceStatic&&priceFirst.on.actionsSticky&&priceFirst.on.priced&&
+ priceFirst.on.head==='Release|Price|Genre tags|Actions'&&priceFirst.off.restored&&priceFirst.off.stickyAgain,JSON.stringify(priceFirst))
 await evaluate(`document.querySelector('input[name=uiSize][value="1.9"]').click()`)
 await emulate(701)
 const zoomedMobile=await evaluate(`(()=>{

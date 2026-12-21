@@ -197,13 +197,13 @@ td {height:84px;border-top:1px solid #eae9e4;padding:11px 0}
 tbody tr {background:var(--surface)}
 tbody tr:hover {background:color-mix(in oklch,var(--accent) 7%,var(--surface))}
 @container (min-width:701px) {
-  th:nth-child(3),td.price {position:sticky;right:128px}
+  :where(html:not(.price-first)) th.price,:where(html:not(.price-first)) td.price {position:sticky;right:128px}
   th:last-child,tbody td:last-child {position:sticky;right:0}
   .actions {padding-right:10px}
-  th:nth-child(3),th:last-child {z-index:1;background:#f1f0eb}
+  :where(html:not(.price-first)) th.price,th:last-child {z-index:1;background:#f1f0eb}
   td.price,tbody td:last-child {background:inherit}
   tbody td:last-child {z-index:1}
-  .dark th:nth-child(3),.dark th:last-child {background:#30312f}
+  :where(.dark:not(.price-first)) th.price,.dark th:last-child {background:#30312f}
 }
 [draggable=true] {cursor:grab}
 .release,.entry {padding:0 10px;gap:10px}
@@ -433,7 +433,7 @@ dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underli
 
 @media(hover:hover) {
   @container (min-width:701px) {
-    .hover-actions th:nth-child(3),.hover-actions td.price {right:0}
+    .hover-actions th.price,.hover-actions td.price {right:0}
     .hover-actions th:last-child {width:0;padding-right:0;font-size:0}
     .hover-actions td:last-child .actions {
       position:absolute;top:50%;right:7px;transform:translateY(-50%);

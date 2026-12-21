@@ -93,6 +93,7 @@
       </fieldset>
       <label class="switch">Try not to wrap genre tags<input type="checkbox" id="nowrap"></label>
       <label class="switch">Try not to wrap release names<input type="checkbox" id="wide"></label>
+      <label class="switch">Price before genre tags<input type="checkbox" id="price-first"></label>
       <label class="switch">Convert currencies<input type="checkbox" id="convert" checked></label>
       <strong>Buy next</strong>
       <fieldset id="queue-position">
@@ -138,7 +139,7 @@
       <div class="foot" hidden><span id="results"></span><button id="retry-failed" hidden></button><button id="details"></button></div>
       <div class="panel">
         <table aria-label="Wishlist releases">
-          <thead><tr><th scope="col">Release</th><th scope="col">Genre tags</th><th scope="col">Price</th><th scope="col">Actions</th></tr></thead>
+          <thead><tr><th scope="col">Release</th><th scope="col">Genre tags</th><th scope="col" class="price">Price</th><th scope="col">Actions</th></tr></thead>
           <tbody></tbody>
         </table>
         <p id="empty" hidden></p>
