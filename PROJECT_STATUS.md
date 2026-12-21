@@ -709,6 +709,19 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-21 (thirty-second deployment) - seeded Tell Me What You Want
+(Spice Girls - Wannabe RMX) in the first-use Buy next queue after
+Ahuacatl, growing the demo queue to six entries in list order. Checked
+the candidate HTML byte for byte against the local build, matched all
+four hashed assets and verified the wishlist API before promoting
+`dpl_8rSdnP79s1xqLu1teiFS9nTtj5Yg` to
+https://bandcamp-wishlist-list.vercel.app/. Build `0973c6cb3c` passed
+all 25 production checks. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 855 releases, 100 on the next page and live details
+with tags and prices. Local checks: 104 development browser, 105 built
+browser and 19 parser tests passed.
+
 2026-12-21 (thirty-first deployment) - fixed the marginal balance
 escape the thirtieth deployment's harness caught and swapped the demo
 POLO LILLI track. Tag chips are now measured fractionally through

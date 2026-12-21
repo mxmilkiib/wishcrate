@@ -9,7 +9,7 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-const EXPECTED_BUILD='819a909fc6'
+const EXPECTED_BUILD='0973c6cb3c'
 const ORIGIN='https://bandcamp-wishlist-list.vercel.app'
 const FAN='mxmilkiib'
 const CHROME=process.env.CHROMIUM_BIN||'chromium'
