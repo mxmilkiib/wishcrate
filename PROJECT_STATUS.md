@@ -709,6 +709,24 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-21 (thirty-third deployment) - trimmed the first-use queue
+and fixed the restore dialog race the browser suite traced last session.
+Eyes of Madness left the seeds and Ahuacatl moved to the skipped set,
+leaving Plasticman, the Wannabe remix, Charlie B and Green Boson queued
+with EXTENDED and Ahuacatl skipped. The restore dialog no longer
+releases its backup when a cancel's asynchronous close event arrives
+after a later preview has already reopened it, ending the intermittent
+built-suite timeout whose trace showed incoming nulled before the apply
+click. Checked the candidate HTML byte for byte against the local
+build, matched all four hashed assets and verified the wishlist API
+before promoting `dpl_89QmKXh1kgn5dhvodE7wAAhyGHXT` to
+https://bandcamp-wishlist-list.vercel.app/. Build `c1d41d1d00` passed
+all 25 production checks. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 855 releases, 100 on the next page and live details
+with tags and prices. Local checks: 104 development browser, 105 built
+browser and 19 parser tests passed.
+
 2026-12-21 (thirty-second deployment) - seeded Tell Me What You Want
 (Spice Girls - Wannabe RMX) in the first-use Buy next queue after
 Ahuacatl, growing the demo queue to six entries in list order. Checked
