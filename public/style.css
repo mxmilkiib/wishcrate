@@ -189,7 +189,7 @@ th:first-child {padding-left:48px;width:38%}
 @container (min-width:1001px) {
   .wide .banner,.nowrap .banner {--crate-width:42%}
 }
-th:nth-child(3) {width:44px}
+th.price {width:44px}
 td.price {padding-right:2px}
 th:last-child {width:128px;text-align:center;padding-right:10px}
 td,th {padding:0}
@@ -399,7 +399,7 @@ dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underli
   tr {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px}
   tr+tr {border-top:1px solid var(--line)}
   td {height:auto;min-width:0;border:none;padding:0}
-  td:nth-child(3) {grid-column:2;grid-row:1;text-align:right}
+  td.price {grid-column:2;grid-row:1;text-align:right}
   .release {padding:0;gap:12px}
   .release img {width:46px;height:46px}
   .release .meta span {white-space:normal;overflow-wrap:anywhere}
