@@ -974,19 +974,6 @@ function measurePrice(text) {
   }
   return measuredPrices.get(text)
 }
-const measuredTags=new Map()
-let textMeasure
-function measureChip(chip,style) {
-  const font=style.font
-  const padding=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)
-  const key=`${font}|${padding}|${chip.textContent}`
-  if (!measuredTags.has(key)) {
-    textMeasure??=document.createElement('canvas').getContext('2d')
-    textMeasure.font=font
-    measuredTags.set(key,Math.ceil(textMeasure.measureText(chip.textContent).width+padding))
-  }
-  return measuredTags.get(key)
-}
 function measureTagWidths(rows) {
   const chipStyles=new Map()
   const chipStyle=chip=>{
@@ -1002,7 +989,7 @@ function measureTagWidths(rows) {
     const chips=[...row.querySelector('.tags').querySelectorAll('.tag,.more')]
     if (!chips.length) return 0
     const spacing=parseFloat(chipStyle(chips[0]).marginRight)||0
-    const width=chips.reduce((width,chip)=>width+measureChip(chip,chipStyle(chip)),padding+spacing*(chips.length-1))
+    const width=chips.reduce((width,chip)=>width+chip.offsetWidth,padding+spacing*(chips.length-1))
     return Math.ceil(width)
   })
 }
@@ -1037,7 +1024,7 @@ function balanceTagLines() {
     }
     const desired=[]
     if (chips.length>=2) {
-      const widths=chips.map(chip=>measureChip(chip,chipStyle(chip)))
+      const widths=chips.map(chip=>chip.offsetWidth)
       // Line widths include inter-chip margins but not the trailing one.
       const lineWidth=(from,to)=>{
         let width=0
@@ -1201,7 +1188,6 @@ document.fonts?.ready.then(()=>{
   if (!$('tbody').rows.length) return
   measuredReleases.clear()
   measuredPrices.clear()
-  measuredTags.clear()
   fitColumns()
 })
 function render() {

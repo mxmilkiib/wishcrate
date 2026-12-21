@@ -171,20 +171,22 @@ replacing plans. The file never goes to the server.
   110px maximum. The genre tags column absorbs the remaining width.
 - Wrapped genre tags balance their lines by exact partitioning. Firefox's
   `text-wrap:balance` is a no-op for atomic inline-boxes, so the column
-  fitting pass measures chip widths on canvas, binary-searches the narrowest
-  width still wrapping to the minimum line count and forces the split with
-  explicit break elements. Only rows whose computed split changes are
-  rewritten, and trimmed tags never enter the DOM so the measured inventory
-  always matches what renders.
+  fitting pass binary-searches the narrowest width still wrapping to the
+  minimum line count and forces the split with explicit break elements.
+  Chip widths come from layout (`offsetWidth`), never canvas text metrics:
+  in Firefox `measureText` undershoots shaped glyph widths by enough that
+  rows marginally wider than the column escaped the balancing gate entirely
+  and rendered greedy, one-chip overflow lines. Only rows whose computed
+  split changes are rewritten, and trimmed tags never enter the DOM so the
+  measured inventory always matches what renders.
 - Try not to wrap genre tags and Try not to wrap release names expand the
   desktop wishlist into 12px outer margins once at least 701px of layout width
   remains after interface zoom, but only as far as the content needs. The
   fitting pass measures the natural no-wrap widths, adds what the default
   layout lacks and clamps the expanded width back down to exactly that -
   content that already fits changes nothing. They use a 330px sidebar when
-  Buy next sits alongside the wishlist. Natural tag-chip widths are measured
-  with canvas text metrics. The allocator compares candidate Release widths
-  against the
+  Buy next sits alongside the wishlist. Natural tag-chip widths are layout
+  measurements. The allocator compares candidate Release widths against the
   flexible space, using the average estimated number of extra wrapped lines in
   each column. Tags-only never spends the extra width on Release, release-only
   never narrows Release below the default, and enabling both weights the two
