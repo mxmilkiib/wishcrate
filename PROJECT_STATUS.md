@@ -709,6 +709,27 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-21 (twenty-ninth deployment) - fixed the unbalanced tag wrapping
+reported from Firefox and refreshed the demo list again. Tag chip widths
+now come from layout rather than canvas, closing the gate escape that left
+marginally overflowing rows greedy in Firefox; verified end to end in
+Firefox 162 over WebDriver BiDi with every wrapping production row carrying
+forced breaks at line ratios near 0.9. The demo list replaces Dead Jungle
+with Volume 1, Fiber-Optic Fur with Flaming June and Charlie B with Green
+Boson E.P., then reinserts Charlie B and adds the audient void ahead of it
+for thirteen rows. Tests now select their last row at runtime instead of
+naming index ten, and the production harness relaxed its every-row tag
+minimum since the curated list deliberately includes sparse rows. Checked
+the candidate HTML byte for byte against the local build, matched all four
+hashed assets and verified wishlist and pagination responses before
+promoting `dpl_91YwVKMR8yWumuwEdHXakSfWWpg3` to
+https://bandcamp-wishlist-list.vercel.app/. Build `cb8b1ff2d2` passed all
+25 production checks. HTML revalidates, all four assets are immutable and
+the wishlist API answered from the edge cache. Live endpoints returned 855
+releases, 100 on the next page and live details with tags and prices.
+Local checks: 103 development browser, 104 built browser and 19 parser
+tests passed.
+
 2026-12-21 (twenty-eighth deployment) - swapped four demo albums for
 tag-rich tracks from @mxmilkiib's wishlist: EXTENDED - DJ Sliink (Football
 Anthem), Ahuacatl, Charlie B - Little Man 160 Rework and the POLO LILLI

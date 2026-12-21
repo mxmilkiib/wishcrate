@@ -9,7 +9,7 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-const EXPECTED_BUILD='234eff856d'
+const EXPECTED_BUILD='cb8b1ff2d2'
 const ORIGIN='https://bandcamp-wishlist-list.vercel.app'
 const FAN='mxmilkiib'
 const CHROME=process.env.CHROMIUM_BIN||'chromium'
@@ -124,7 +124,7 @@ async function waitFor(expression,timeout=20000) {
 }
 async function reload() {
   await send('Page.navigate',{url:ORIGIN+'/'})
-  await waitFor('document.readyState==="complete" && document.querySelectorAll("tbody tr").length===11')
+  await waitFor('document.readyState==="complete" && document.querySelectorAll("tbody tr").length===13')
   await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
 }
 
@@ -145,7 +145,7 @@ const defaults=await evaluate(`(()=>{
   tagCounts:[...document.querySelectorAll('tbody tr')].map(row=>row.querySelectorAll('.tags .tag').length)}
 })()`)
 check('first-use defaults compact the wishlist and queue at Medium zoom',defaults.zoom==='1.35'&&defaults.compact&&defaults.compactQueue&&defaults.tagsAll,JSON.stringify(defaults))
-check('demo renders 11 rows with 9 or more tags each',defaults.rows===11&&defaults.tagCounts.every(count=>count>=9),JSON.stringify(defaults.tagCounts))
+check('demo renders 13 rows with tags throughout',defaults.rows===13&&defaults.tagCounts.every(count=>count>=1)&&defaults.tagCounts.filter(count=>count>=9).length>=8,JSON.stringify(defaults.tagCounts))
 const pulse=await evaluate(`(()=>{
  const view=document.querySelector('#view')
  const style=getComputedStyle(view)
