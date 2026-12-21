@@ -9,7 +9,7 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-const EXPECTED_BUILD='0973c6cb3c'
+const EXPECTED_BUILD='c1d41d1d00'
 const ORIGIN='https://bandcamp-wishlist-list.vercel.app'
 const FAN='mxmilkiib'
 const CHROME=process.env.CHROMIUM_BIN||'chromium'
@@ -39,8 +39,12 @@ check('wishlist page one returns live releases',first.total>800&&first.items.len
 check('wishlist items carry artwork and urls',first.items.every(item=>item.art&&item.url&&item.id&&item.title))
 const second=await fetch(`${ORIGIN}/api/more?fan=${first.fan}&token=${first.next}`).then(r=>r.json())
 check('pagination returns the next page',second.items?.length===100,`items ${second.items?.length}`)
-const detail=await fetch(`${ORIGIN}/api/details?url=${encodeURIComponent(first.items[0].url)}`).then(r=>r.json())
-check('release details carry tags and prices',Array.isArray(detail.tags)&&detail.tags.length>=1&&detail.price>0,`tags ${detail.tags?.length} price ${detail.price} ${detail.currency}`)
+// The fan's wishlist head moves: probe several items so one free release
+// cannot masquerade as broken pricing.
+const details=await Promise.all(first.items.slice(0,4).map(item=>
+ fetch(`${ORIGIN}/api/details?url=${encodeURIComponent(item.url)}`).then(r=>r.json())))
+check('release details carry tags and prices',details.every(d=>Array.isArray(d.tags)&&d.tags.length>=1)
+ &&details.some(d=>d.price>0),details.map(d=>`tags ${d.tags?.length} price ${d.price}`).join(' | '))
 const cacheProbe=await fetch(`${ORIGIN}/api/wishlist?name=${FAN}`)
 const cacheHit=cacheProbe.headers.get('x-vercel-cache')
 check('wishlist api answers from the edge cache',cacheHit==='HIT',`x-vercel-cache ${cacheHit}`)
