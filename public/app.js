@@ -459,7 +459,9 @@ $('#backup-file').onchange=async event=>{
   restoreDialog.showModal()
 }
 $('#cancel-restore').onclick=()=>restoreDialog.close()
-restoreDialog.onclose=()=>{incoming=null}
+// The close event is asynchronous: a cancel's event can arrive after a
+// later preview has already reopened the dialog with fresh backup data.
+restoreDialog.onclose=()=>{if (!restoreDialog.open) incoming=null}
 $('#apply-restore').onclick=()=>{
   try {
     restoreBackup(incoming,$('#restore-settings').checked)
