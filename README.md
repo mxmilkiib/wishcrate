@@ -70,8 +70,10 @@ New profiles start at Medium (135%) with compact wishlist and Buy next rows,
 and show every tag for each release. Saved choices take precedence. Queued rows
 use the theme colour and show their position. When Buy next is floating, drag
 the vertical-arrow control in its header to move it up or down the right edge;
-the position is stored in the browser. Compact Buy next hides the floating
-panel's explanatory text to keep its header short. When folded and pinned,
+the position is stored in the browser. On small screens the floating placement
+yields to the in-flow order, since the bottom-anchored panel would otherwise
+cover the page header. Compact Buy next hides the floating panel's explanatory
+text to keep its header short. When folded and pinned,
 the strip keeps the same right-edge clearance as the expanded floating panel.
 Tighter section spacing also compacts the search controls, slims the page
 header and drops the tagline.
@@ -85,6 +87,9 @@ available desktop width. The first biases space toward complete tag rows; the
 second biases it toward complete release names. With both enabled, Wishcrate
 measures the rows and balances the two columns. Extremely long rows can still
 wrap, but the table never scrolls under the sticky prices and actions.
+Price before genre tags moves the price column ahead of the tags. In that
+order only the actions stay pinned to the right edge; in the default order
+the price column is pinned beside them.
 
 Tabbing from the top of the page reveals shortcuts to the wishlist search,
 Buy next and the player. In the wishlist, Up and Down move the same kind of

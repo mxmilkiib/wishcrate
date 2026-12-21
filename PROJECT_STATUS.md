@@ -131,7 +131,8 @@ in memory for this tab; export a backup before leaving if a warning appears.
   the same user pick up plan changes live through storage events.
 - `appearance` stores theme, dark mode, interface size, tag count, table width,
   compact rows and queue, spacing, conversion, row-action visibility, tag
-  wrapping and Buy next placement, folding and floating vertical position.
+  wrapping, price column order and Buy next placement, folding and floating
+  vertical position.
   `currency` stores the display choice, including Original. `help-seen`
   stops the help icon's ripple and white pulse after the first opening, and
   `view-seen` does the same for the View button.
@@ -169,14 +170,16 @@ replacing plans. The file never goes to the server.
   titles balance their line lengths where the browser supports it. Price fits
   the widest visible formatted amount plus 4px, with a 44px minimum and a
   110px maximum. The genre tags column absorbs the remaining width.
-- Wrapped genre tags balance their lines by exact partitioning. Firefox's
-  `text-wrap:balance` is a no-op for atomic inline-boxes, so the column
+- Wrapped genre tags balance their lines by exact partitioning. Native
+  balancing does not even out rows of atomic inline-boxes, so the column
   fitting pass binary-searches the narrowest width still wrapping to the
-  minimum line count and forces the split with explicit break elements.
-  Chip widths come from layout (`offsetWidth`), never canvas text metrics:
-  in Firefox `measureText` undershoots shaped glyph widths by enough that
-  rows marginally wider than the column escaped the balancing gate entirely
-  and rendered greedy, one-chip overflow lines. Only rows whose computed
+  minimum line count and forces the split with explicit break elements in
+  every browser. Chip widths are fractional layout measurements normalised
+  for interface zoom. Integer widths and canvas text metrics both
+  undershoot - the rounding accumulates across a row, and Firefox shapes
+  glyphs wider than `measureText` reports - either error leaving rows
+  marginally wider than the column outside the balancing gate to render
+  greedy, one-chip overflow lines. Only rows whose computed
   split changes are rewritten, and trimmed tags never enter the DOM so the
   measured inventory always matches what renders.
 - Try not to wrap genre tags and Try not to wrap release names expand the
@@ -203,7 +206,10 @@ replacing plans. The file never goes to the server.
   without rebuilding the table, so artwork, expanded tags and focus survive.
 - Buy next placement applies while the panel is expanded. Top places it before
   the wishlist, Floating overlays the right edge of the viewport, End places
-  it after the wishlist, and Side keeps the original sticky sidebar. The
+  it after the wishlist, and Side keeps the original sticky sidebar. At mobile
+  container widths Floating falls back to the in-flow layout, since the
+  bottom-anchored panel otherwise reaches over the page header on short
+  viewports. The floating banner centres its content vertically. The
   floating panel's vertical-arrow slider can be dragged or adjusted with the
   arrow keys. Its distance from the bottom of the viewport is remembered and
   clamped in layout pixels after accounting for interface zoom. An open
@@ -242,8 +248,10 @@ replacing plans. The file never goes to the server.
   sticky column by default. Purchase actions remain links for valid release
   URLs; once details load, a release without a digital purchase option shows a
   struck-through currency symbol rather than replacing the action with text.
-  The price column is sticky beside it, keeping both available if the table
-  ever scrolls horizontally within its panel. Show
+  The price column is sticky beside it in the default column order, keeping
+  both available if the table ever scrolls horizontally within its panel.
+  With Price before genre tags the price moves ahead of the tags and unpins,
+  while the actions stay pinned in either order. Show
   row actions on hover only removes the action column's width when at least
   701px of post-zoom layout width remains on hover-capable devices; the
   buttons appear over the price on row hover or focus, hiding it. Devices
@@ -299,7 +307,11 @@ also fail on browser exceptions and security or Content Security Policy reports.
 
 Before deploying, run `node scripts/smoke.mjs` for the layout regression
 checks and `python3 -m unittest discover -s tests` for the parser tests.
-The smoke script starts the Python server if needed, drives headless
+The smoke script reuses a running development server, but always replaces a
+built-mode one - it registers hashed asset paths at startup and cannot see a
+rebuild - finding occupants by socket lookup and validating the process
+cmdline before killing, so no pgrep pattern can ever match the invoking
+shell. It drives headless
 Chromium against the deterministic demo list and exits non-zero on failure.
 The demo rows carry real tag-rich releases from @mxmilkiib, so width tests
 first neutralise every row's tags and titles, then craft the rows they

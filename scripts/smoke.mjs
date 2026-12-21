@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Browser smoke test. Starts the Python server if needed, drives headless
-// Chromium over CDP against the demo and simulated wishlist responses,
-// then exits non-zero if any check fails.
+// Browser smoke test. Reuses or replaces the Python server as its mode
+// requires, drives headless Chromium over CDP against the demo and
+// simulated wishlist responses, then exits non-zero if any check fails.
 // Usage: node scripts/smoke.mjs [--built]
 
 import {execSync,spawn} from 'node:child_process'

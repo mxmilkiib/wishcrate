@@ -1011,8 +1011,8 @@ function measureTagWidths(rows) {
     return Math.ceil(width)
   })
 }
-// Chromium balances wrapped chips itself, but Firefox leaves atomic inline
-// boxes greedy, so work out the evenest split here and force it with breaks.
+// Browsers wrap atomic inline boxes greedily, so work out the evenest split
+// here and force it with breaks.
 function balanceTagLines() {
   const rows=[...$('tbody').rows]
   if (!rows.length) return
