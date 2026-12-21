@@ -128,7 +128,7 @@ async function press(key,code) {
 }
 async function reload() {
   await send('Page.navigate',{url:ORIGIN+'/'})
-  await waitFor('document.readyState==="complete" && document.querySelectorAll("tbody tr").length===13')
+  await waitFor('document.readyState==="complete" && document.querySelectorAll("tbody tr").length===12')
   await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
 }
 async function setAppearance(appearance) {
@@ -256,7 +256,7 @@ const base=await evaluate(`(()=>{
   lightDeep:getComputedStyle(document.documentElement).getPropertyValue('--accent-deep').trim(),
   playerPadding:getComputedStyle(document.querySelector('#player')).paddingTop
  }})()`)
-check('demo renders 13 rows',base.rows===13,`got ${base.rows}`)
+check('demo renders 12 rows',base.rows===12,`got ${base.rows}`)
 check('default placement is floating with fixed queue',base.placement==='floating'&&base.queuePosition==='fixed',JSON.stringify(base))
 check('floating move handle visible',base.handleVisible)
 check('queue starts 64px from bottom',base.bottom===64,`got ${base.bottom}`)
@@ -363,7 +363,7 @@ const reset=await evaluate(`(async()=>{
 check('reset link restores default view state without erasing plan',reset.keys===0&&reset.hash===''&&reset.zoom==='1.35'&&
  reset.theme===''&&!reset.dark&&reset.convert&&reset.compactTable&&reset.tagsAll&&reset.widthOptions&&!reset.hide&&
  reset.placement==='floating'&&reset.compactQueue&&!reset.folded&&reset.queuePosition==='fixed'&&reset.bottom===64&&
- reset.rows===13&&reset.queued===3&&reset.skipped===1&&reset.storedSkipped===1,JSON.stringify(reset))
+ reset.rows===12&&reset.queued===5&&reset.skipped===1&&reset.storedSkipped===1,JSON.stringify(reset))
 await setAppearance({})
 
 // Keyboard movement and persistence, measured with the player closed so the
@@ -474,18 +474,91 @@ check('move handle hidden and inline bottom cleared outside floating',side.handl
 // Measure actual column changes, not just the width of the outer wrapper.
 await emulate(1920,900)
 await setAppearance({placement:'side',folded:false,uiSize:1.35})
-await evaluate(`(()=>{
+// Craft the width-test inputs relative to the measured layout rather than
+// hard-coding tag lists: the windows move with demo content, zoom and fonts.
+// The crafted row lands midway between the default width and the expansion
+// cap, so it wraps at default, fits expanded and expands only partway.
+await evaluate(`(async()=>{
+ const settle=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+ const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
  for (const sample of samples) {
   sample.tags=['electronic','ambient']
-  if (samples.indexOf(sample)>2) {
+  if (samples.indexOf(sample)>1) {
    sample.title='EP'
    sample.artist='A'
   }
  }
- samples[0].tags=['experimental','ambient','avant','experimental electronic','new age','synth','electronic']
- samples[1].tags=['jazz','ambient','ambient jazz','bassoon','electronic jazz','experimental','Brooklyn']
  samples[2].title='A longer title that can use the extra space in the Release column'
- return load('')
+ samples[0].tags=['experimental','ambient','avant','new age','synth','electronic']
+ load('')
+ await settle()
+ const table=()=>document.querySelector('table')
+ const row0=()=>document.querySelectorAll('tbody tr')[0]
+ const row2=()=>document.querySelectorAll('tbody tr')[2]
+ const chips=()=>[...row0().querySelectorAll('.tag')]
+ const margin=parseFloat(getComputedStyle(chips()[0]).marginRight)||0
+ const natural=()=>chips().reduce((w,c)=>w+c.offsetWidth+margin,-margin)
+ const box=()=>row0().querySelector('.tags')
+ const padding=parseFloat(getComputedStyle(box()).paddingRight)||0
+ const available=box().clientWidth-padding-2
+ const defaultRelease=table().tHead.rows[0].cells[0].offsetWidth
+ const overhead=row2().querySelector('.release').offsetWidth-row2().querySelector('.meta a').offsetWidth
+ const titleLink=row2().querySelector('.meta a')
+ const titleWidth=text=>{
+  const clone=titleLink.cloneNode(true)
+  clone.style.cssText='white-space:nowrap;position:absolute;visibility:hidden'
+  clone.textContent=text
+  document.body.appendChild(clone)
+  const width=clone.offsetWidth
+  clone.remove()
+  return width
+ }
+ // Measure the flexible budget at the expansion cap with maximal content.
+ samples[0].tags=Array(12).fill('experimental electronic')
+ load('')
+ await settle()
+ document.querySelector('#nowrap').click()
+ document.querySelector('#wide').click()
+ await settle()
+ const flexible=table().offsetWidth-table().tHead.querySelector('th.price').offsetWidth-table().tHead.rows[0].cells[3].offsetWidth
+ document.querySelector('#nowrap').click()
+ document.querySelector('#wide').click()
+ await settle()
+ // Share the budget: enough release width to unwrap the crafted title, the
+ // rest for tags, with both demands exceeding what the default layout offers.
+ const releaseTarget=Math.round(flexible*0.52)
+ const target=Math.round(flexible*0.44)
+ const titleTarget=releaseTarget-overhead-25
+ // A permanently demanding title: far wider than any achievable release
+ // column, so every extra pixel of width reduces its wrapping and the width
+ // preferences always find release value to weigh against the tags.
+ const baseTitle='A longer title that needs space'
+ samples[2].title=baseTitle+' extra'.repeat(30)
+ const base=['experimental','electronic']
+ samples[0].tags=[...base,'x'.repeat(20)]
+ load('')
+ await settle()
+ const w20=chips().at(-1).offsetWidth
+ samples[0].tags=[...base,'x']
+ load('')
+ await settle()
+ const w1=chips().at(-1).offsetWidth
+ const perChar=(w20-w1)/19,chipOverhead=w1-perChar
+ samples[1].tags=['jazz','ambient']
+ let fillerLength=20
+ for (let attempt=0;attempt<3;attempt++) {
+  samples[0].tags=[...base,'x'.repeat(fillerLength)]
+  load('')
+  await settle()
+  const error=target-natural()
+  if (Math.abs(error)<8) break
+  fillerLength=Math.max(2,fillerLength+Math.round(error/perChar))
+ }
+ samples[0].tags=[...base,'x'.repeat(fillerLength)]
+ load('')
+ await settle()
+ window.__widthCraft={available:Math.round(available),flexible,defaultRelease,overhead,releaseTarget,titleTarget,
+  titleAchieved:titleWidth(samples[2].title),tagsTarget:target,tagsAchieved:Math.round(natural())}
 })()`)
 async function tableLayout(toggle) {
  if(toggle) await evaluate(`document.querySelector('#${toggle}').click()`)
@@ -523,14 +596,11 @@ check('tag-preference rows keep clear of prices',nowrapLayout.minGap>=7,JSON.str
 const wideLayout=await tableLayout('nowrap')
 check('release preference expands further than balanced mode',wideLayout.release>bothLayout.release,JSON.stringify({wideLayout,bothLayout}))
 
-// Moderately long content expands only as much as it needs, not to the cap.
+// The crafted row sits midway in the expansion window, so the layout must
+// widen only partway rather than to the cap.
 const proportion=await evaluate(`(async()=>{
  const settle=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))
- const keep=[samples[0].tags,samples[1].tags]
- samples[0].tags=['experimental','ambient','avant garde','new age','synth','Chicago','electronic']
- samples[1].tags=['jazz','ambient','ambient jazz','bassoon','free jazz','Brooklyn']
  for (const id of ['nowrap','wide']) if (document.querySelector('#'+id).checked) document.querySelector('#'+id).click()
- load('')
  await settle()
  const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
  const tableWidth=()=>document.querySelector('table').getBoundingClientRect().width/zoom
@@ -545,11 +615,7 @@ const proportion=await evaluate(`(async()=>{
  wraps.forEach((w,i)=>w.style.width=saved[i])
  const lines=new Set([...document.querySelectorAll('tbody tr')[0].querySelectorAll('.tag')].map(c=>c.getBoundingClientRect().top)).size
  document.querySelector('#nowrap').click()
- samples[0].tags=keep[0]
- samples[1].tags=keep[1]
- load('')
- await settle()
- return {before:Math.round(before),on:Math.round(on),ceiling:Math.round(ceiling),lines}
+ return {before:Math.round(before),on:Math.round(on),ceiling:Math.round(ceiling),lines,craft:window.__widthCraft}
 })()`)
 check('moderate tag lengths expand only as much as needed',proportion.on>proportion.before+20&&proportion.on<proportion.ceiling-20&&proportion.lines===1,JSON.stringify(proportion))
 
@@ -658,6 +724,7 @@ const hoverDesktop=await evaluate(`(()=>{
   priceRight:getComputedStyle(document.querySelector('td.price')).right}
 })()`)
 check('hover-only actions overlay prices on desktop',hoverDesktop.position==='absolute'&&hoverDesktop.opacity==='0'&&hoverDesktop.priceRight==='0px',JSON.stringify(hoverDesktop))
+
 await evaluate(`document.querySelector('input[name=uiSize][value="1.9"]').click()`)
 await emulate(701)
 const zoomedMobile=await evaluate(`(()=>{
@@ -826,7 +893,7 @@ const reuse=await evaluate(`(()=>{
  mutations.observe(body,{childList:true})
  toggle.focus()
  toggle.click()
- const queued=first.classList.contains('queued') && toggle.textContent==='4'
+ const queued=first.classList.contains('queued') && toggle.textContent==='6'
  const focused=document.activeElement===toggle
  toggle.click()
  const stable=!mutations.takeRecords().length && !first.classList.contains('queued')
@@ -851,14 +918,14 @@ check('sorting and filtering reuse release rows and artwork',reuse.sorted&&reuse
 await evaluate(`document.querySelector('tbody [data-action=toggle]').focus()`)
 await press('ArrowDown',40)
 check('Down focuses the same action on the next release',await evaluate(`document.activeElement.matches('[data-action=toggle]') &&
- document.activeElement.closest('tr').sectionRowIndex===1 && document.activeElement.getAttribute('aria-label').includes('Volume 1')`))
+ document.activeElement.closest('tr').sectionRowIndex===1 && document.activeElement.getAttribute('aria-label').includes(document.querySelectorAll('tbody tr')[1].querySelector('.meta a').textContent)`))
 await press('ArrowUp',38)
 await press('Enter',13)
 check('keyboard queue edits announce the release and preserve focus',await evaluate(`document.activeElement.closest('tr')?.classList.contains('queued') &&
  document.querySelector('#plan-status').textContent.includes('Head First')`))
 await evaluate(`document.querySelector('#list .entry:last-child').focus()`)
 await press('ArrowUp',38)
-check('keyboard reordering follows the moved release',await evaluate(`document.activeElement===document.querySelector('#list').children[2] &&
+check('keyboard reordering follows the moved release',await evaluate(`document.activeElement===document.querySelector('#list').children[document.querySelector('#list').children.length-2] &&
  document.activeElement.getAttribute('aria-label').includes('Head First')`))
 check('queue entries and controls expose release names',await evaluate(`document.activeElement.getAttribute('aria-label').includes('Head First by Akuratyde') &&
  document.activeElement.querySelector('[data-action=toggle]').getAttribute('aria-label').includes('Remove Head First')`))
@@ -868,7 +935,7 @@ check('removing a queue item leaves focus on its neighbour',await evaluate(`docu
 await evaluate(`document.querySelector('#hide').click();document.querySelector('tbody [data-action=skip]').focus()`)
 await press('Enter',13)
 check('hiding a skipped row keeps the next skip button focused',await evaluate(`document.activeElement===document.querySelector('tbody [data-action=skip]') &&
- document.activeElement.getAttribute('aria-label').includes('Volume 1')`))
+ document.activeElement.getAttribute('aria-label').includes(document.activeElement.closest('tr').querySelector('.meta a').textContent)`))
 await evaluate(`document.querySelector('#hide').click();localStorage.removeItem('wishcrate:plan:')`)
 await reload()
 
@@ -949,7 +1016,7 @@ await evaluate(`localStorage.setItem('wishcrate:plan:offline','{"queue":[],"skip
 await previewBackup(backup)
 await evaluate(`document.querySelector('#apply-restore').click()`)
 await waitFor(`document.readyState==='complete' && !document.querySelector('#restore')?.open &&
- document.querySelectorAll('tbody tr').length===13 && document.querySelector('#currency').value===${JSON.stringify(backup.currency)}`)
+ document.querySelectorAll('tbody tr').length===12 && document.querySelector('#currency').value===${JSON.stringify(backup.currency)}`)
 check('confirmed restore recovers plans and preferences without replacing unrelated plans',
  await evaluate(`read('plan:offline').queue[0]==='a123' && read('plan:other').queue[0]==='t99' && read('currency')===${JSON.stringify(backup.currency)}`))
 
@@ -1009,13 +1076,13 @@ const cancelled=await evaluate(`(async()=>{
  } finally {window.fetch=realFetch}
 })()`)
 check('switching lists cancels obsolete wishlist, pagination and detail requests',
- cancelled.aborted.join(',')==='/api/wishlist,/api/more,/api/details'&&cancelled.rows===13&&!cancelled.notice,JSON.stringify(cancelled))
+ cancelled.aborted.join(',')==='/api/wishlist,/api/more,/api/details'&&cancelled.rows===12&&!cancelled.notice,JSON.stringify(cancelled))
 
 check('the demo hides the wishlist link',await evaluate(`document.querySelector('#permalink').hidden`))
 await send('Page.navigate',{url:ORIGIN+'/?user=empty'})
 await waitFor(`document.querySelector('#permalink')?.search==='?user=empty'`)
 await evaluate(`document.querySelector('#demo').click()`)
-await waitFor(`document.querySelectorAll('tbody tr').length===13`)
+await waitFor(`document.querySelectorAll('tbody tr').length===12`)
 check('leaving a shared wishlist removes its username',await evaluate(`!location.search`))
 await evaluate(`document.querySelector('[data-action=return]').click()`)
 await waitFor(`!document.querySelector('#permalink').hidden`)

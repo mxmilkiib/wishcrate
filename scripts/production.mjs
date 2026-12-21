@@ -124,7 +124,7 @@ async function waitFor(expression,timeout=20000) {
 }
 async function reload() {
   await send('Page.navigate',{url:ORIGIN+'/'})
-  await waitFor('document.readyState==="complete" && document.querySelectorAll("tbody tr").length===13')
+  await waitFor('document.readyState==="complete" && document.querySelectorAll("tbody tr").length===12')
   await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
 }
 
@@ -145,7 +145,7 @@ const defaults=await evaluate(`(()=>{
   tagCounts:[...document.querySelectorAll('tbody tr')].map(row=>row.querySelectorAll('.tags .tag').length)}
 })()`)
 check('first-use defaults compact the wishlist and queue at Medium zoom',defaults.zoom==='1.35'&&defaults.compact&&defaults.compactQueue&&defaults.tagsAll,JSON.stringify(defaults))
-check('demo renders 13 rows with tags throughout',defaults.rows===13&&defaults.tagCounts.every(count=>count>=1)&&defaults.tagCounts.filter(count=>count>=9).length>=8,JSON.stringify(defaults.tagCounts))
+check('demo renders 12 rows with tags throughout',defaults.rows===12&&defaults.tagCounts.every(count=>count>=1)&&defaults.tagCounts.filter(count=>count>=9).length>=8,JSON.stringify(defaults.tagCounts))
 const pulse=await evaluate(`(()=>{
  const view=document.querySelector('#view')
  const style=getComputedStyle(view)
