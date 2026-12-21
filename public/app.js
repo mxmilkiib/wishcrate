@@ -1000,11 +1000,12 @@ function measureTagWidths(rows) {
   if (!firstTags) return rows.map(()=>0)
   const style=getComputedStyle(firstTags)
   const padding=parseFloat(style.paddingRight)||0
+  const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
   return rows.map(row=>{
     const chips=[...row.querySelector('.tags').querySelectorAll('.tag,.more')]
     if (!chips.length) return 0
     const spacing=parseFloat(chipStyle(chips[0]).marginRight)||0
-    const width=chips.reduce((width,chip)=>width+chip.offsetWidth,padding+spacing*(chips.length-1))
+    const width=chips.reduce((width,chip)=>width+chip.getBoundingClientRect().width/zoom,padding+spacing*(chips.length-1))
     return Math.ceil(width)
   })
 }
@@ -1039,14 +1040,17 @@ function balanceTagLines() {
     }
     const desired=[]
     if (chips.length>=2) {
-      const widths=chips.map(chip=>chip.offsetWidth)
+      // Measure fractionally: integer chip widths can undershoot the true row
+      // width enough to leave a marginally overflowing row greedily wrapped.
+      const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1
+      const widths=chips.map(chip=>chip.getBoundingClientRect().width/zoom)
       // Line widths include inter-chip margins but not the trailing one.
       const lineWidth=(from,to)=>{
         let width=0
         for (let index=from;index<to;index++) width+=widths[index]+(index>from?margin:0)
         return width
       }
-      const available=box.clientWidth-inset-1
+      const available=box.getBoundingClientRect().width/zoom-inset-0.5
       if (available>=40&&lineWidth(0,widths.length)>available) {
         const linesFor=width=>{
           let lines=1,used=0
