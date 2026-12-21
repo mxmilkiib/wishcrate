@@ -721,6 +721,28 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-21 (thirty-seventh deployment) - corrected the width fitting
+under Price before genre tags, refreshed stale comments and docs, and
+linked Harmonic Wheel at the bottom of the help. The layout width
+fitting had kept a positional reference to the third and fourth header
+cells as the fixed-width columns, so with the reorder active it counted
+the tags column as fixed rather than the price; both are now found by
+class and end position, measuring 184px in either order where the
+positional assumption read 902 reordered. The tag balancing comment no
+longer claims only Firefox needs manual breaks, the measurement notes
+describe fractional layout widths rather than integer, and the help,
+README and architecture notes now cover the mobile floating fallback,
+the price column order and the see-also link. Checked the candidate HTML
+byte for byte against the local build, matched all four hashed assets
+and verified the wishlist API before promoting
+`dpl_8pKVN9qgyntovodCnM2ax1K45eWA` to
+https://bandcamp-wishlist-list.vercel.app/. Build `42080ba0e7` passed
+all 25 production checks. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 855 releases, 100 on the next page and live details
+with tags and prices. Local checks: 104 development browser, 105 built
+browser and 19 parser tests passed.
+
 2026-12-21 (thirty-sixth deployment) - narrowed the floating banner
 centring to vertical only and rebuilt test server lifecycle management.
 The floating Buy next banner keeps its content vertically centred but
