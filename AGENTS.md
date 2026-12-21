@@ -23,6 +23,12 @@ once left three deploys behind; do not let it drift again.
 
 ## Environment traps
 
+- The restore-dialog `close` event is asynchronous in Chromium. The
+  intermittent built-suite restore failure was traced: cancel-test close
+  events can fire after a later preview has already set `incoming`,
+  nulling it before the apply click. Null the data synchronously in the
+  cancel path rather than in `onclose` when fixing.
+
 - `server.py` implements only GET. `curl -I` (HEAD) probes return 501;
   use `curl -s -D- -o /dev/null` instead.
 - Port 8787 is used by an unrelated long-running process of the user's;
