@@ -477,7 +477,7 @@ html:not(.folded) [data-placement="floating"] #queue {
   box-shadow:0 8px 36px #0003
 }
 html:not(.folded) [data-placement="floating"] .banner {height:auto;padding:14px 18px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  display:flex;flex-direction:column;justify-content:center}
 html.compact-queue:not(.folded) [data-placement="floating"] .banner {height:40px;padding:5px 14px}
 html.compact-queue:not(.folded) [data-placement="floating"] .banner h2 {font-size:19px;letter-spacing:-.7px}
 html.compact-queue:not(.folded) [data-placement="floating"] .banner p {display:none}
