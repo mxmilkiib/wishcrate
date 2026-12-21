@@ -324,9 +324,8 @@ dialog p {line-height:1.55;margin:16px 0}
 dialog .legal {font-size:14px;color:var(--muted)}
 dialog .legal a {display:inline;color:var(--accent-deep);text-decoration:underline;text-underline-offset:2px}
 #close {float:right}
-#build {display:block;margin-top:16px;color:var(--muted);font-variant-numeric:tabular-nums}
-#page-footer {padding:0 16px 18px;color:var(--muted);font-size:12px;text-align:center}
-#published {font-variant-numeric:tabular-nums}
+.build-meta small {color:var(--muted);font-variant-numeric:tabular-nums}
+#demo {display:block;width:fit-content;margin-inline:auto}
 #notice {margin-top:18px;background:var(--banner);padding:14px 18px;border-radius:4px}
 [hidden] {display:none}
 @media (hover:none) {

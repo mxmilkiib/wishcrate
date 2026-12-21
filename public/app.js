@@ -76,21 +76,20 @@ function publicationAge(elapsed) {
 }
 function updatePublished() {
   const element=$('#published')
-  const build=$('#build').textContent
   element.removeAttribute('datetime')
   if (['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)) {
-    element.textContent=build==='Local development'?'Local development build':build+' - not published'
+    element.textContent='- not published'
     element.title='This page is being served locally.'
     return
   }
   const published=Date.parse(document.lastModified)
   if (!Number.isFinite(published)) {
-    element.textContent=build+' - publish time unavailable'
+    element.textContent='- publish time unavailable'
     return
   }
   const elapsed=Math.max(0,Date.now()-published)
   const stamp=new Date(published)
-  element.textContent=`${build} published ${publicationAge(elapsed)}`
+  element.textContent=`published ${publicationAge(elapsed)}`
   element.dateTime=stamp.toISOString()
   element.title=`Published ${stamp.toUTCString()}`
 }

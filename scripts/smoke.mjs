@@ -173,8 +173,8 @@ await send('Network.setBlockedURLs',{urls:['https://*']})
 await emulate(1440)
 await reload()
 check('help exposes a build or local-development marker',await evaluate(`/^(Local development|Build [0-9a-f]{10})$/.test(document.querySelector('#build').textContent)`))
-check('footer reports local publication state',await evaluate(`/^(Local development build|Build [0-9a-f]{10} - not published)$/.test(document.querySelector('#published').textContent)`))
-check('footer publication age handles fresh and elapsed builds',await evaluate(`publicationAge(999)==='just now' && publicationAge(120e3)==='2 minutes ago'`))
+check('help build line reports local publication state',await evaluate(`/^(Local development|Build [0-9a-f]{10}) - not published$/.test(document.querySelector('.build-meta').textContent.replace(/\\s+/g,' '))`))
+check('publication age handles fresh and elapsed builds',await evaluate(`publicationAge(999)==='just now' && publicationAge(120e3)==='2 minutes ago'`))
 check('view menu groups appearance, wishlist, buy next and plan options in order',await evaluate(`(()=>{
  const expected=['theme','dark','ui-size','tight','compact-table','hover-actions','hide','tag-count','nowrap','wide','price-first','convert','queue-position','compact-queue','backups','reset-view']
  const menu=document.querySelector('#appearance')
