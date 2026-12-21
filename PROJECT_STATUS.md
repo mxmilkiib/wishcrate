@@ -722,6 +722,23 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-21 (thirty-eighth deployment) - moved the build publication line
+into the help dialog and centred its demo button, and linked the AGPL
+rationale from the license line. The page footer is gone; the bottom of
+the help now reads the build label and age as one line, locally stating
+not published as before. The license line gained a parenthetical link to
+the case for the AGPL, the demo wishlist button sits centred, and the
+help keeps the Harmonic Wheel see-also below it. Checked the candidate
+HTML byte for byte against the local build, matched all four hashed
+assets and verified the wishlist API before promoting
+`dpl_27CX5JXCdMhDhGbajbxL67zq7QKh` to
+https://bandcamp-wishlist-list.vercel.app/. Build `1b0ee664f3` passed
+all 25 production checks. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 855 releases, 100 on the next page and live details
+with tags and prices. Local checks: 104 development browser, 105 built
+browser and 19 parser tests passed.
+
 2026-12-21 (thirty-seventh deployment) - corrected the width fitting
 under Price before genre tags, refreshed stale comments and docs, and
 linked Harmonic Wheel at the bottom of the help. The layout width
