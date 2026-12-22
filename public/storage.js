@@ -67,20 +67,50 @@ const cache=(()=>{
 })()
 
 // Import only plan data and recognised settings, never arbitrary storage keys.
+// The plan is shared across wishlists: version 1 backups kept one plan per
+// username, so they validate here and normalise into the version 2 shape by
+// merging their queues and skips in file order.
 function validateBackup(data) {
   function require(valid) {
     if (!valid) throw new Error('Invalid or unsupported Wishcrate backup.')
   }
-  require(data?.format==='wishcrate' && data.version===1 && Array.isArray(data.plans))
-  const users=new Set()
-  for (const plan of data.plans) {
-    require(typeof plan?.user==='string' && /^[a-z0-9_-]{0,80}$/.test(plan.user))
-    require(!users.has(plan.user) && typeof plan.hide==='boolean')
-    users.add(plan.user)
-    for (const ids of [plan.queue,plan.skipped]) {
-      require(Array.isArray(ids) && new Set(ids).size===ids.length)
-      require(ids.every(id=>typeof id==='string' && /^[at]\d+$/.test(id)))
+  function validIds(ids) {
+    require(Array.isArray(ids) && new Set(ids).size===ids.length)
+    require(ids.every(id=>typeof id==='string' && /^[at]\d+$/.test(id)))
+  }
+  function validMeta(meta) {
+    require(meta && typeof meta==='object' && !Array.isArray(meta))
+    for (const [id,snapshot] of Object.entries(meta)) {
+      require(/^[at]\d+$/.test(id) && snapshot && typeof snapshot.title==='string' && typeof snapshot.artist==='string')
     }
+  }
+  require(data?.format==='wishcrate' && (data.version===1 || data.version===2))
+  let plan
+  if (data.version===2) {
+    require(data.plan && typeof data.plan==='object')
+    validIds(data.plan.queue)
+    validIds(data.plan.skipped)
+    require(typeof data.plan.hide==='boolean')
+    validMeta(data.plan.meta||{})
+    plan={queue:data.plan.queue,skipped:data.plan.skipped,hide:data.plan.hide,meta:data.plan.meta||{}}
+  } else {
+    require(Array.isArray(data.plans))
+    const users=new Set()
+    for (const entry of data.plans) {
+      require(typeof entry?.user==='string' && /^[a-z0-9_-]{0,80}$/.test(entry.user))
+      require(!users.has(entry.user) && typeof entry.hide==='boolean')
+      users.add(entry.user)
+      validIds(entry.queue)
+      validIds(entry.skipped)
+    }
+    const queue=[],skipped=new Set()
+    let hide=false
+    for (const entry of data.plans) {
+      for (const id of entry.queue) if (!queue.includes(id)) queue.push(id)
+      for (const id of entry.skipped) skipped.add(id)
+      hide=hide||entry.hide
+    }
+    plan={queue,skipped:[...skipped],hide,meta:{}}
   }
   require(typeof data.currency==='string' && (!data.currency || /^[A-Z]{3}$/.test(data.currency)))
   require(data.appearance && typeof data.appearance==='object' && !Array.isArray(data.appearance))
@@ -96,11 +126,11 @@ function validateBackup(data) {
       require(options.some(input=>input.name===key && input.value===String(value)))
     }
   }
-  return data
+  return {format:'wishcrate',version:2,plan,appearance:data.appearance,currency:data.currency}
 }
 
 function restoreBackup(data,settings) {
-  const entries=data.plans.map(({user,queue,skipped,hide})=>['plan:'+user,{queue,skipped,hide}])
+  const entries=[['plan',data.plan]]
   if (settings) entries.push(['appearance',data.appearance],['currency',data.currency])
   const written=[]
   try {
