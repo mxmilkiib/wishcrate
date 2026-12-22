@@ -375,7 +375,7 @@ const reset=await evaluate(`(async()=>{
  document.querySelector('#reset-view').click()
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  const appearance=JSON.parse(localStorage.getItem('wishcrate:appearance')||'{}')
- const plan=JSON.parse(localStorage.getItem('wishcrate:plan:')||'{}')
+ const plan=JSON.parse(localStorage.getItem('wishcrate:plan')||'{}')
  const q=document.querySelector('#queue')
  return {keys:Object.keys(appearance).length,hash:location.hash,
   zoom:getComputedStyle(document.documentElement).getPropertyValue('--ui-size').trim(),
@@ -956,7 +956,7 @@ const reuse=await evaluate(`(()=>{
  search.dispatchEvent(new Event('input'))
  sort.value='recent'
  sort.dispatchEvent(new Event('change'))
- localStorage.removeItem('wishcrate:plan:')
+ localStorage.removeItem('wishcrate:plan')
  return {queued,focused,stable,sorted,filtered,reused:body.rows[body.rows.length-1].querySelector('img')===cover}
 })()`)
 check('queue edits preserve table nodes and focus',reuse.queued&&reuse.focused&&reuse.stable,JSON.stringify(reuse))
@@ -983,7 +983,7 @@ await evaluate(`document.querySelector('#hide').click();document.querySelector('
 await press('Enter',13)
 check('hiding a skipped row keeps the next skip button focused',await evaluate(`document.activeElement===document.querySelector('tbody [data-action=skip]') &&
  document.activeElement.getAttribute('aria-label').includes(document.activeElement.closest('tr').querySelector('.meta a').textContent)`))
-await evaluate(`document.querySelector('#hide').click();localStorage.removeItem('wishcrate:plan:')`)
+await evaluate(`document.querySelector('#hide').click();localStorage.removeItem('wishcrate:plan')`)
 await reload()
 
 const filtered=await evaluate(`(()=>{
@@ -994,7 +994,8 @@ const filtered=await evaluate(`(()=>{
 })()`)
 check('filtering updates player navigation',filtered)
 
-// Start with the old localStorage layout, then let startup migrate the cache.
+// Start with the old localStorage layout, then let startup migrate the cache
+// and merge the per-user plan into the shared one.
 await evaluate(`(()=>{
  const item={id:'a123',title:'Offline',artist:'Test',url:'https://example.bandcamp.com/album/test'}
  localStorage.setItem('wishcrate:list:offline',JSON.stringify([item]))
@@ -1002,12 +1003,23 @@ await evaluate(`(()=>{
  localStorage.setItem('wishcrate:list:empty','[]')
  localStorage.setItem('wishcrate:avatar:empty','0')
  localStorage.setItem('wishcrate:plan:offline',JSON.stringify({queue:['a123'],skipped:['t456'],hide:true}))
+ localStorage.removeItem('wishcrate:plan')
 })()`)
 await reload()
-check('cache migration preserves plans in localStorage',await evaluate(`(async()=>{
+check('cache migration moves lists and legacy plans merge into the shared plan',await evaluate(`(async()=>{
  const [list,avatar]=await cache.getMany(['list:offline','avatar:offline'])
+ const plan=JSON.parse(localStorage.getItem('wishcrate:plan')||'{}')
  return list?.[0].id==='a123' && avatar===0 && !localStorage.getItem('wishcrate:list:offline')
-  && JSON.parse(localStorage.getItem('wishcrate:plan:offline')).queue[0]==='a123'
+  && !localStorage.getItem('wishcrate:plan:offline')
+  && plan.queue?.[0]==='a123' && plan.hide===true && plan.skipped?.includes('t456')
+})()`))
+check('migration enriches queue metadata from cached lists',await evaluate(`(()=>{
+ const meta=JSON.parse(localStorage.getItem('wishcrate:plan'))?.meta?.a123
+ return meta?.title==='Offline' && meta.artist==='Test' && !!meta.url
+})()`))
+check('foreign queue entries render in other wishlists',await evaluate(`(()=>{
+ const entry=document.querySelector('#list .entry')
+ return entry?.textContent.includes('Offline') && entry.textContent.includes('Test')
 })()`))
 
 // Capture the actual download in the temporary profile without writing a file.
@@ -1022,9 +1034,9 @@ const backup=await evaluate(`(async()=>{
  }
  return await download
 })()`)
-check('export includes plans and preferences but no cache',backup.plans[0].hide &&
- backup.plans[0].skipped[0]==='t456' && backup.appearance.uiSize===1 &&
- !JSON.stringify(backup).includes('example.bandcamp.com'))
+check('export includes the shared plan and preferences but no cache',backup.version===2 && !backup.plans &&
+ backup.plan.hide && backup.plan.skipped.includes('t456') && backup.plan.queue.includes('a123') &&
+ backup.plan.meta?.a123?.title==='Offline' && backup.appearance.uiSize===1)
 await evaluate(`(()=>{
  window.__restoreTrace=[]
  document.querySelector('#restore').addEventListener('close',()=>window.__restoreTrace.push('close'))
@@ -1041,7 +1053,7 @@ async function previewBackup(data) {
   window.__restoreTrace?.push('preview-end incoming:'+(typeof incoming==='object'&&incoming?'set':'null'))
  })()`)
 }
-await previewBackup({...backup,plans:[{...backup.plans[0],queue:['bad-id']}]})
+await previewBackup({...backup,plan:{...backup.plan,queue:['bad-id']}})
 check('malformed import rejected before preview',await evaluate(`!document.querySelector('#restore').open && !document.querySelector('#backup-status').hidden`))
 await evaluate(`document.querySelector('#appearance').hidePopover()`)
 await previewBackup(backup)
@@ -1052,27 +1064,26 @@ check('restore preview can be cancelled',await evaluate(`(()=>{
 })()`))
 check('quota failure rolls back earlier plan writes',await evaluate(`(()=>{
  const original=Storage.prototype.setItem
- const key='wishcrate:plan:offline',before=localStorage.getItem(key)
+ const key='wishcrate:plan',before=localStorage.getItem(key)
  Storage.prototype.setItem=function(k,v){
   if(k==='wishcrate:appearance') throw new DOMException('Full','QuotaExceededError')
   original.call(this,k,v)
  }
  try {
-  restoreBackup({plans:[{user:'offline',queue:[],skipped:[],hide:false}],appearance:{}},true)
+  restoreBackup({plan:{queue:[],skipped:[],hide:false,meta:{}},appearance:{},currency:''},true)
   return false
  } catch {return localStorage.getItem(key)===before}
  finally {Storage.prototype.setItem=original}
 })()`))
-await evaluate(`localStorage.setItem('wishcrate:plan:offline','{"queue":[],"skipped":[],"hide":false}')
- localStorage.setItem('wishcrate:plan:other','{"queue":["t99"],"skipped":[],"hide":false}')
+await evaluate(`localStorage.setItem('wishcrate:plan','{"queue":["t99"],"skipped":[],"hide":false,"meta":{}}')
  localStorage.setItem('wishcrate:currency','"EUR"')`)
 await previewBackup(backup)
 await evaluate(`window.__restoreTrace?.push('apply incoming:'+(typeof incoming==='object'&&incoming?'set':'null'))
 document.querySelector('#apply-restore').click()`)
 await waitFor(`document.readyState==='complete' && !document.querySelector('#restore')?.open &&
  document.querySelectorAll('tbody tr').length===12 && document.querySelector('#currency').value===${JSON.stringify(backup.currency)}`)
-check('confirmed restore recovers plans and preferences without replacing unrelated plans',
- await evaluate(`read('plan:offline').queue[0]==='a123' && read('plan:other').queue[0]==='t99' && read('currency')===${JSON.stringify(backup.currency)}`))
+check('confirmed restore replaces the shared plan and recovers preferences',
+ await evaluate(`read('plan').queue.includes('a123') && !read('plan').queue.includes('t99') && read('currency')===${JSON.stringify(backup.currency)}`))
 
 // Simulate a detail outage without relying on Bandcamp or a live fan.
 await evaluate(`(()=>{
