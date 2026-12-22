@@ -2,21 +2,26 @@
 
 ## Deploy ritual
 
-Run `node scripts/stamp.mjs --stage` before uploading. The Python preset
-collects static paths before the build. Use `vercel deploy --prod --skip-domain`,
-verify the HTML, all four hashed assets and API with `vercel curl`, then
-`vercel promote <deployment-id>` before the public production checks.
+Run `node scripts/deploy.mjs`. It executes the whole mechanical ritual in
+order: both browser suites, `stamp.mjs --stage` and `--write`, the Vercel
+upload with output captured to a file (parse the deployment id from that
+stream, never re-invoke the deploy command - re-invoking redeploys), byte
+verification of the candidate against dist, promotion, the `EXPECTED_BUILD`
+update, propagation polling and the production harness. It exits non-zero
+at the first failing step.
+
 `--stage` writes hashed assets into the gitignored `public/assets/` and
 produces no committable output; `--write` rebuilds `dist/` for the local
 built suite and must be re-run after any source change, or the byte
-comparison against the candidate uses a stale baseline. Update
-`EXPECTED_BUILD` in `scripts/production.mjs` with each deployment.
+comparison against the candidate uses a stale baseline. Both modes wipe
+their output assets directory first, since every file in it is generated
+and content-addressed.
 
-Every `vercel deploy --prod` is a three-step unit of work, never just the
-deploy: deploy, verify against production (endpoints plus a headless-browser
-pass when client code changed), then write the deployment log entry in
-`PROJECT_STATUS.md` in the same batch of commits. The log is manual and was
-once left three deploys behind; do not let it drift again.
+Every deployment is a unit of work, never just the script: run it, then
+write the deployment log entry in `PROJECT_STATUS.md` and commit it together
+with the `EXPECTED_BUILD` update the script leaves in
+`scripts/production.mjs`. The log is manual and was once left three deploys
+behind; do not let it drift again.
 
 ## Verification commands
 
