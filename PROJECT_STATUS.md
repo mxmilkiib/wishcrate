@@ -127,9 +127,16 @@ All remaining localStorage keys start with `wishcrate:`. Failed saves stay
 in memory for this tab; export a backup before leaving if a warning appears.
 
 - `last` remembers the last real username.
-- `plan:<username>` holds queue order, skipped IDs and the hide-skipped setting.
-  Neither skipping nor reordering changes Bandcamp. Other open tabs following
-  the same user pick up plan changes live through storage events.
+- `plan` holds the shared Buy next: one queue order, skipped IDs and the
+  hide-skipped setting across every wishlist, plus a `meta` map of metadata
+  snapshots (title, artist, artwork, url) for queued releases so entries from
+  other lists render anywhere. Entries without snapshots can arrive from
+  version 1 backups; they render as placeholders until their wishlist is
+  visited and never write themselves into `meta`. Neither skipping nor
+  reordering changes Bandcamp. Other open tabs pick up plan changes live
+  through storage events. Startup merges legacy per-username `plan:<username>`
+  keys into the shared plan once, preferring the last-opened user's queue
+  order, and enriches snapshots from every cached list those keys name.
 - `appearance` stores theme, dark mode, interface size, tag count, table width,
   compact rows and queue, spacing, conversion, row-action visibility, tag
   wrapping, price column order and Buy next placement, folding and floating
@@ -140,20 +147,22 @@ in memory for this tab; export a backup before leaving if a warning appears.
 
 ### Portable backups
 
-View > Plan backups exports JSON with `format: "wishcrate"`, `version: 1`,
-`plans`, `appearance` and `currency`. Each plan contains `user` (empty for
-the demo), ordered `queue`, `skipped` and `hide`. Import validates the file
-and shows which plans it will add or replace before asking for confirmation.
-It leaves unlisted plans, caches, `last` and `help-seen` alone. Preferences
-are optional on restore. A failed write triggers rollback of completed writes;
-localStorage does not support a transaction across tabs. Export before
-replacing plans. The file never goes to the server.
+View > Plan backups exports JSON with `format: "wishcrate"`, `version: 2`,
+`plan`, `appearance` and `currency`. The plan contains the ordered `queue`,
+`skipped`, `hide` and the `meta` snapshots. Import validates the file and
+previews the queued and skipped counts before asking for confirmation, then
+replaces the saved plan. Version 1 files still validate: their per-username
+`plans` merge into one queue in file order, without snapshots. Restore leaves
+caches, `last` and `help-seen` alone. Preferences are optional on restore.
+A failed write triggers rollback of completed writes; localStorage does not
+support a transaction across tabs. Export before replacing the plan. The file
+never goes to the server.
 
 ## Interface behaviour
 
 - The header holds the loaded release count beside the user identity and the
-  display-currency selector. Hide skipped remains a per-user filter but is
-  exposed in the View menu rather than stored as an appearance preference.
+  display-currency selector. Hide skipped remains part of the plan rather
+  than an appearance preference, exposed in the View menu.
   Reset view options restores the menu defaults, expands Buy next and returns
   it to the default floating position, clears the explicit dark-mode choice so
   the browser setting applies, and turns Hide skipped off without deleting

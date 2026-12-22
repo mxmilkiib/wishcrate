@@ -99,17 +99,21 @@ help and playing indicators stop animating when reduced motion is requested.
 
 ## Back up and restore
 
-Open **View > Plan backups > Export JSON** to download all saved plans,
-including Buy next order, skipped releases, Hide skipped and the browser's
-appearance and currency preferences. The file contains usernames and release
-IDs, not cached wishlists, prices, tags or artwork. Keep it private.
+Open **View > Plan backups > Export JSON** to download the saved plan:
+the shared Buy next order, skipped releases, Hide skipped and the browser's
+appearance and currency preferences. Buy next is one queue across every
+wishlist, so releases queued from one list stay in place while browsing
+others; the file carries a small metadata snapshot (title, artist, artwork
+and link) for each queued release so they render anywhere, plus release
+IDs. It contains no cached wishlists, prices or tags. Keep it private.
 
 On another browser or device, choose **Import JSON** in the same menu.
-Review the usernames and counts, optionally untick **Restore appearance and
-currency**, then choose **Restore**. This replaces the listed plans, preserves
-other plans and reloads the page. Open the corresponding Bandcamp username
-to see the restored queue. Releases no longer on that wishlist cannot be shown.
-Import and export run locally. Clearing site data still removes saved plans.
+Review the queued and skipped counts, optionally untick **Restore appearance
+and currency**, then choose **Restore**. This replaces the saved plan and
+reloads the page; queued releases render in any wishlist view from their
+snapshots. Backups made before the queue became shared still import: their
+per-username queues merge in file order. Import and export run locally.
+Clearing site data still removes the saved plan.
 
 ## Data and hosting
 
