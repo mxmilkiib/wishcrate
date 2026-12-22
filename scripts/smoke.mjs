@@ -145,6 +145,8 @@ async function waitFor(expression,timeout=15000) {
     state=JSON.stringify(await evaluate(`(()=>({ready:document.readyState,dialog:!!document.querySelector('#restore')?.open,
      rows:document.querySelectorAll('tbody tr').length,currency:document.querySelector('#currency')?.value,
      err:document.querySelector('#restore-error')?.textContent||'',url:location.href,
+     hist:JSON.stringify(history.state),
+     pops:(window.__popSpy||[]).join(' '),
      notice:document.querySelector('#notice')?.textContent||'',
      trace:(window.__restoreTrace||[]).join(' ')}))()`))
   } catch (e) { state='probe failed: '+e.message }
@@ -1161,6 +1163,13 @@ await waitFor(`document.querySelectorAll('tbody tr').length===12`)
 check('leaving a shared wishlist removes its username',await evaluate(`!location.search`))
 await evaluate(`document.querySelector('[data-action=return]').click()`)
 await waitFor(`!document.querySelector('#permalink').hidden`)
+// Spy on the traversal itself: if forward ever stalls in CI again, the
+// timeout probe's hist and pops fields say whether the browser moved at
+// all, and whether the app heard about it.
+await evaluate(`window.__popSpy=[]
+addEventListener('popstate',()=>window.__popSpy.push('pop:'+JSON.stringify(history.state)))
+const origReplace=history.replaceState.bind(history)
+history.replaceState=(state,...rest)=>{window.__popSpy.push('replace:'+JSON.stringify(state));return origReplace(state,...rest)}`)
 await evaluate('history.back()')
 await waitFor(`document.querySelector('#permalink').hidden`)
 await evaluate('history.forward()')
