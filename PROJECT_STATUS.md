@@ -731,6 +731,30 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-22 (thirty-ninth deployment) - made Buy next one shared queue
+across wishlists. The per-user queues silently dropped entries absent
+from the open list on every load and save, so visiting another wishlist
+lost them; the queue now persists under one shared key, entries carry
+metadata snapshots (title, artist, artwork and link) so releases from
+other lists render anywhere, and startup merges legacy per-user plans
+once, preferring the last-opened user's order and enriching snapshots
+from the cached lists the legacy keys name. Entries arriving without
+snapshots from version 1 backups render as placeholders that heal when
+their wishlist is visited. Backups are version 2 with the shared plan;
+version 1 files still import, merging their per-username queues in file
+order. The migration itself is exercised end to end in the smoke suite:
+cache move, key merge, enrichment and foreign rendering in the demo.
+Checked the candidate HTML byte for byte against the local build,
+matched all four hashed assets and the og image, and verified the
+wishlist API before promoting `dpl_3rqUx8LB12aXKMKAuDrpy4AbEsXi` to
+https://bandcamp-wishlist-list.vercel.app/. Build `1dd580751a` passed
+all 25 production checks. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 857 releases and live details with tags and prices.
+Local checks: 106 development browser, 107 built browser and a ten-step
+cross-user browser pass covering persistence into a live wishlist view,
+snapshot rendering, the round trip back and a reload.
+
 2026-12-21 (thirty-eighth deployment) - moved the build publication line
 into the help dialog and centred its demo button, and linked the AGPL
 rationale from the license line. The page footer is gone; the bottom of
