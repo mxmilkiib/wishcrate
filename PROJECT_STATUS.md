@@ -731,6 +731,26 @@ and the wishlist API answered from the edge cache. Live endpoints returned
 Local checks: 103 development browser, 104 built browser and 19 parser
 tests passed.
 
+2026-12-22 (fortieth deployment) - retried exchange-rate fetches with
+widening gaps and scripted the deployment pipeline. A failed frankfurter
+fetch at page load had stranded conversion for the whole session; the
+fetch now retries after two, eight and thirty seconds, verified with
+network-level interception failing two full batches before recovery. The
+stamp now wipes its generated asset directories rather than accumulating
+stale hashes, and this deployment was the first end-to-end run of
+`scripts/deploy.mjs`: both suites, stamping, upload with output captured
+to a file, byte verification against dist, promotion, the EXPECTED_BUILD
+update, propagation polling and this harness, exiting at the first
+failure. Checked the candidate HTML byte for byte against the local
+build, matched all four hashed assets and the og image, and verified
+the wishlist API before promoting `dpl_4hnGnvL111gZAwBMnrWxDdEXJU4u` to
+https://bandcamp-wishlist-list.vercel.app/. Build `85e385ce59` passed
+all 25 production checks. HTML revalidates, all four assets are
+immutable and the wishlist API answered from the edge cache. Live
+endpoints returned 857 releases and live details with tags and prices.
+Local checks: 106 development browser and 107 built browser, both run
+inside the pipeline itself.
+
 2026-12-22 (thirty-ninth deployment) - made Buy next one shared queue
 across wishlists. The per-user queues silently dropped entries absent
 from the open list on every load and save, so visiting another wishlist
