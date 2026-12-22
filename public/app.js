@@ -96,6 +96,7 @@ function updatePublished() {
 updatePublished()
 setInterval(updatePublished,15000)
 let user, items, queue, skipped, byId, dragging, loadingAll, listController, switching
+let meta={}
 const appearance=read('appearance')||{}
 let interfaceZoom=1
 const placement=$('#queue-position')
@@ -216,12 +217,10 @@ window.addEventListener('resize',()=>{
   applyFloatBottom()
 })
 window.addEventListener('storage',e=>{
-  if (!byId?.size || e.key!=='wishcrate:plan:'+user) return
-  const plan=read('plan:'+user)
+  if (!byId?.size || e.key!=='wishcrate:plan') return
+  const plan=read('plan')
   if (!plan) return
-  queue=plan.queue.filter(id=>byId.has(id))
-  skipped=new Set(plan.skipped)
-  $('#hide').checked=!!plan.hide
+  applyPlan(plan)
   render()
 })
 new ResizeObserver(updateScrollControls).observe(document.body)
@@ -393,25 +392,82 @@ $('#reset-view').onclick=event=>{
   resetViewOptions()
 }
 const queuedItems = () => queue.map(id => byId.get(id))
+// The plan is shared across wishlists: the local browser user carries one
+// Buy next queue and one skip set no matter whose list is open. Queued
+// releases snapshot their metadata so they still render when their source
+// list is not open; those foreign entries join byId without joining items,
+// so the table never shows them but prices and playback keep working.
+function applyPlan(plan) {
+  queue=[...plan.queue]
+  meta=plan.meta||{}
+  skipped=new Set(plan.skipped)
+  $('#hide').checked=!!plan.hide
+  for (const id of queue) {
+    if (byId.has(id)) continue
+    // Version 1 backups carry no snapshots, so those entries render with a
+    // placeholder until a visit to their wishlist captures real metadata.
+    byId.set(id,{id,title:'Unknown release',artist:'',art:'',url:'',...meta[id]})
+  }
+}
 function persist() {
-  save('plan:'+user,{queue,skipped:[...skipped],hide:$('#hide').checked})
+  if (!queue) return
+  const snapshots={}
+  for (const id of queue) {
+    const item=byId?.get(id)
+    // Placeholders have no url, so they never write themselves into meta.
+    if (item?.url) snapshots[id]={title:item.title,artist:item.artist,art:item.art,url:item.url}
+  }
+  meta=snapshots
+  save('plan',{queue,skipped:[...skipped],hide:$('#hide').checked,meta})
+}
+// Legacy plans were keyed per username and dropped queued releases absent
+// from the open list. Merge them into the shared plan once, enriching
+// snapshots from every cached list so migrated entries can render anywhere.
+async function migratePlans() {
+  if (read('plan')) return
+  let legacy=[]
+  try {
+    legacy=Object.keys(localStorage)
+      .filter(name=>/^wishcrate:plan:.+/.test(name)||name==='wishcrate:plan:')
+      .map(name=>[name,read(name.slice('wishcrate:'.length))])
+      .filter(([,plan])=>plan&&Array.isArray(plan.queue))
+  } catch { return }
+  if (!legacy.length) return
+  const order=legacy.findIndex(([name])=>name==='wishcrate:plan:'+(read('last')||''))
+  if (order>0) legacy.unshift(...legacy.splice(order,1))
+  const queue=[],skipset=new Set()
+  let hide=false
+  const ids=new Set()
+  for (const [,plan] of legacy) {
+    for (const id of plan.queue) if (!ids.has(id)) { ids.add(id);queue.push(id) }
+    for (const id of plan.skipped||[]) skipset.add(id)
+    hide=hide||!!plan.hide
+  }
+  // Each legacy plan names its username, and cached lists key by the same
+  // names, so the plans themselves index the enrichment sources.
+  const snapshots={}
+  try {
+    const users=[...new Set(legacy.map(([name])=>name.slice('wishcrate:plan:'.length)).filter(Boolean))]
+    const cachedLists=await cache.getMany(users.map(name=>'list:'+name))
+    for (const releases of cachedLists) {
+      if (!Array.isArray(releases)) continue
+      for (const item of releases) {
+        if (ids.has(item.id) && !snapshots[item.id] && item.title) {
+          snapshots[item.id]={title:item.title,artist:item.artist,art:item.art,url:item.url}
+        }
+      }
+    }
+  } catch { /* Enrichment is best-effort; the open list fills gaps later. */ }
+  save('plan',{queue,skipped:[...skipset],hide,meta:snapshots})
+  for (const [name] of legacy) {
+    try { localStorage.removeItem(name) } catch {}
+  }
 }
 function makeBackup() {
-  const keys=new Set(unsaved.keys())
-  try {
-    for (const name of Object.keys(localStorage)) {
-      if (name.startsWith('wishcrate:plan:')) keys.add(name.slice('wishcrate:'.length))
-    }
-  } catch {
-    if (!keys.size) throw new Error('Browser storage is unavailable.')
-  }
-  const plans=[]
-  for (const key of keys) if (key.startsWith('plan:')) {
-    const plan=read(key)
-    if (!plan) throw new Error('A saved plan could not be read.')
-    plans.push({user:key.slice(5),queue:plan.queue,skipped:plan.skipped,hide:plan.hide??false})
-  }
-  return validateBackup({format:'wishcrate',version:1,plans,appearance,currency})
+  persist()
+  const plan=read('plan')
+  if (!plan) throw new Error('The saved plan could not be read.')
+  return validateBackup({format:'wishcrate',version:2,plan,appearance,currency})
 }
 function backupStatus(message) {
   $('#backup-status').hidden=false
@@ -426,7 +482,7 @@ $('#export-plans').onclick=()=>{
     link.download=`wishcrate-${new Date().toISOString().slice(0,10)}.json`
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
-    backupStatus(`Exported ${data.plans.length} saved plans and preferences.`)
+    backupStatus(`Exported the saved plan and preferences.`)
   } catch (error) { backupStatus(error.message) }
 }
 const restoreDialog=$('#restore')
@@ -442,17 +498,16 @@ $('#backup-file').onchange=async event=>{
     backupStatus('Choose a valid Wishcrate JSON backup. Nothing changed.')
     return
   }
-  $('#restore-summary').textContent=incoming.plans.length
-    ? 'Review the saved plans in this backup:'
+  const count=incoming.plan.queue.length+incoming.plan.skipped.length
+  $('#restore-summary').textContent=count
+    ? 'Review the saved plan in this backup:'
     : 'This backup contains preferences only.'
-  $('#restore-list').replaceChildren(...incoming.plans.map(plan=>{
-    const row=document.createElement('li')
-    const action=read('plan:'+plan.user)?'Replace':'Add'
-    row.textContent=`${action} ${plan.user?'@'+plan.user:'demo'}: ${plan.queue.length} queued, ${plan.skipped.length} skipped`
-    return row
-  }))
+  const row=document.createElement('li')
+  const action=read('plan')?'Replace':'Add'
+  row.textContent=`${action} Buy next: ${incoming.plan.queue.length} queued, ${incoming.plan.skipped.length} skipped`
+  $('#restore-list').replaceChildren(row)
   $('#restore-settings').checked=true
-  $('#restore-settings').disabled=!incoming.plans.length
+  $('#restore-settings').disabled=!count
   $('#restore-error').hidden=true
   $('#appearance').hidePopover()
   restoreDialog.showModal()
@@ -576,10 +631,20 @@ async function load(name, refresh=false, navigating=false) {
     return {...item,...(fresh?detail:null)}
   })
   byId=new Map(items.map(item=>[item.id,item]))
-  const plan=read('plan:'+user) || (user ? {queue:[],skipped:[]} : {queue:['a312948975','t1109542170','t2391810483','a360243932'],skipped:['t438181214','t1020888406']})
-  queue=plan.queue.filter(id=>byId.has(id))
-  skipped=new Set(plan.skipped)
-  $('#hide').checked=!!plan.hide
+  const plan=read('plan') || (user ? {queue:[],skipped:[],hide:false,meta:{}} : {queue:['a312948975','t1109542170','t2391810483','a360243932'],skipped:['t438181214','t1020888406'],hide:false,meta:{}})
+  applyPlan(plan)
+  // Foreign queue entries resolve through byId but miss the bulk detail read,
+  // so merge their cached details here rather than refetching every session.
+  const listed=new Set(releases.map(item=>item.id))
+  const foreignItems=queue.map(id=>byId.get(id)).filter(item=>item&&!listed.has(item.id)&&item.tags==null)
+  if (foreignItems.length) {
+    const foreignDetails=refresh?[]:await cache.getMany(foreignItems.map(item=>'detail:'+item.id))
+    if (signal.aborted) return
+    foreignItems.forEach((item,index)=>{
+      const detail=foreignDetails[index]
+      if (detail&&Date.now()-(detail.time||0)<14*86400000) Object.assign(item,detail)
+    })
+  }
   const last=read('last')
   $('#source').innerHTML=user
     ? ''
@@ -1424,4 +1489,9 @@ $('#close').onclick=()=>$('dialog').close()
 $('#demo').onclick=()=>{$('dialog').close();load('')}
 fetchRates()
 addEventListener('popstate',()=>load(currentWishlist(),false,true))
-load(currentWishlist(),false,true)
+;(async()=>{
+  // A migration failure must never cost the app its startup: the legacy
+  // keys survive a throw, so the migration simply retries on the next load.
+  try { await migratePlans() } catch {}
+  load(currentWishlist(),false,true)
+})()
