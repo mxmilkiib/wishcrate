@@ -862,28 +862,33 @@ async function fetchRates() {
     if (items) render()
     if (Date.now()-saved<86400000) return
   }
-  try {
-    const [ratesRes,metaRes]=await Promise.all([
-      fetch('https://api.frankfurter.dev/v2/rates?base=GBP',{signal:AbortSignal.timeout(10000)}),
-      fetch('https://api.frankfurter.dev/v2/currencies',{signal:AbortSignal.timeout(10000)})
-    ])
-    if (!ratesRes.ok || !metaRes.ok) throw new Error()
-    const quotes=await ratesRes.json()
-    const meta=await metaRes.json()
-    const fiat=new Set(meta.filter(c=>c.type==='currency'&&c.iso_code!=='XDR').map(c=>c.iso_code))
-    const next={GBP:1}
-    for (const {quote,rate} of quotes) {
-      if (fiat.has(quote) && rate>0) next[quote]=rate
-    }
-    if (!next.USD || !next.EUR) throw new Error()
-    rates=next
-    cache.put([['rates',rates],['ratesTime',Date.now()]])
-    updateCurrencies()
-    if (items) render()
-  } catch {
-    $('#rates-status').hidden=false
-    $('#rates-status').textContent=cached?'Using cached exchange rates.':'Exchange rates unavailable. Showing original prices.'
+  // A flaky connection at page load would otherwise strand conversion for
+  // the whole session, so retry with widening gaps before admitting defeat.
+  for (const delay of [0,2000,8000,30000]) {
+    if (delay) await new Promise(resolve=>setTimeout(resolve,delay))
+    try {
+      const [ratesRes,metaRes]=await Promise.all([
+        fetch('https://api.frankfurter.dev/v2/rates?base=GBP',{signal:AbortSignal.timeout(10000)}),
+        fetch('https://api.frankfurter.dev/v2/currencies',{signal:AbortSignal.timeout(10000)})
+      ])
+      if (!ratesRes.ok || !metaRes.ok) throw new Error()
+      const quotes=await ratesRes.json()
+      const meta=await metaRes.json()
+      const fiat=new Set(meta.filter(c=>c.type==='currency'&&c.iso_code!=='XDR').map(c=>c.iso_code))
+      const next={GBP:1}
+      for (const {quote,rate} of quotes) {
+        if (fiat.has(quote) && rate>0) next[quote]=rate
+      }
+      if (!next.USD || !next.EUR) throw new Error()
+      rates=next
+      cache.put([['rates',rates],['ratesTime',Date.now()]])
+      updateCurrencies()
+      if (items) render()
+      return
+    } catch { /* Try again after the next gap. */ }
   }
+  $('#rates-status').hidden=false
+  $('#rates-status').textContent=cached?'Using cached exchange rates.':'Exchange rates unavailable. Showing original prices.'
 }
 currencySelect.onchange=()=>{
   currency=currencySelect.value
