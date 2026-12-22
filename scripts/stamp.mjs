@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-import {cpSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {cpSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 
 // Embed the ID in the page itself so an old tab never reports a newer build.
 const root=new URL('../',import.meta.url)
@@ -12,7 +12,12 @@ const output=new URL(stage||publish?'public/':'dist/',root)
 let html=readFileSync(new URL('public/index.html',root),'utf8')
 const marker='<small id="build">Local development</small>'
 if (!html.includes(marker)) throw new Error('Missing local build marker in index.html')
-if (write||stage) mkdirSync(new URL('assets/',output),{recursive:true})
+// Assets are content-addressed and wholly generated, so stale hashes from
+// earlier builds are safe - and worth removing - rather than shipped forever.
+if (write||stage) {
+  rmSync(new URL('assets/',output),{recursive:true,force:true})
+  mkdirSync(new URL('assets/',output),{recursive:true})
+}
 for (const file of ['app.js','storage.js','style.css','crate.svg']) {
   const bytes=input('public/'+file)
   const digest=createHash('sha256').update(bytes).digest('hex').slice(0,16)
