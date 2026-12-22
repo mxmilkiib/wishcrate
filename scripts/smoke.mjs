@@ -78,22 +78,28 @@ if (!reusable) {
   }
 }
 
+// The browser's own stderr is the only evidence when it cannot start at
+// all, and CI runners can be slow enough that a cold start outlives a
+// short probe - keep the output and give the start thirty seconds.
 browser=spawn(CHROME,[
   '--headless=new','--no-first-run','--disable-session-crashed-bubble',
   '--hide-crash-restore-bubble','--disable-gpu',
   '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
   `--remote-debugging-port=${port}`,
   `--user-data-dir=${profile}`,'about:blank'
-],{stdio:'ignore'})
+],{stdio:['ignore','ignore','pipe']})
+let browserErr=''
+browser.stderr.on('data',chunk=>{ browserErr=(browserErr+chunk).slice(-4000) })
 {
   const start=Date.now()
   let up=false
-  while (Date.now()-start<15000) {
+  while (Date.now()-start<30000) {
     try { await fetch(`http://127.0.0.1:${port}/json/version`); up=true; break }
     catch { await new Promise(r=>setTimeout(r,200)) }
   }
   if (!up) {
     console.error('Could not start headless Chromium')
+    if (browserErr.trim()) console.error('browser stderr:',browserErr.trim().slice(-1500))
     cleanup()
     process.exit(2)
   }
@@ -139,9 +145,13 @@ async function waitFor(expression,timeout=15000) {
     state=JSON.stringify(await evaluate(`(()=>({ready:document.readyState,dialog:!!document.querySelector('#restore')?.open,
      rows:document.querySelectorAll('tbody tr').length,currency:document.querySelector('#currency')?.value,
      err:document.querySelector('#restore-error')?.textContent||'',url:location.href,
+     notice:document.querySelector('#notice')?.textContent||'',
      trace:(window.__restoreTrace||[]).join(' ')}))()`))
   } catch (e) { state='probe failed: '+e.message }
-  throw new Error('Timed out waiting for '+expression+' state '+state)
+  // Page exceptions are captured node-side, not in the page, so append them
+  // here rather than in the probe - a crashing load is otherwise invisible.
+  const thrown=exceptions.length?' exceptions: '+exceptions.join(' | ').slice(0,500):''
+  throw new Error('Timed out waiting for '+expression+' state '+state+thrown)
 }
 async function emulate(width,height=850) {
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<701})
